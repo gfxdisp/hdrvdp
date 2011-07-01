@@ -1,0 +1,17 @@
+??  HDR-VDP 2.2
+
+   * Fixed CSF formula in the code to be consistent with the
+     paper. The CSF fitting parameters were updated as well.
+
+17 June 2011  HDR-VDP 2.1
+
+   * Extened model: CSF measured at 0.002 cd/m^2
+   * New fit: fit to the new CSF measurements
+   * New measurements: csfla dataset
+   * New measurements: complexfest dataset
+   * Bug fixed: nCSF did not change below 1 cd/m^2
+
+28 April 2011  HDR-VDP 2.0
+
+   This is the initial release, included with the supplementary
+   materials of the SIGGRAPH'11 paper.
