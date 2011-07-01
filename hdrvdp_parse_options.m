@@ -38,6 +38,7 @@ metric_par.do_spatial_pooling = true;
 metric_par.noise_model = true;
 metric_par.do_quality_raw_data = false; % for development purposes only
 
+metric_par.do_cisdm = false; % contrast indepenent structural difference metric
 
 metric_par.steerpyr_filter = 'sp3Filters';
 

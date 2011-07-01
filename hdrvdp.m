@@ -223,19 +223,17 @@ metric_par.spectral_emission = IMG_E;
 
 L_adapt = (L_adapt_test + L_adapt_reference)./2;
 
-% precompute CSF
-csf_la = logspace( -5, 5, 256 );
-csf_log_la = log10( csf_la );
 b_count = length(B_T.sz);
 
-CSF = zeros( length(csf_la), b_count );
+% precompute CSF
+CSF.csf_la = logspace( -5, 5, 256 );
+CSF.csf_log_la = log10( CSF.csf_la );
+
+CSF.S = zeros( length(CSF.csf_la), b_count );
 for b=1:b_count
-    CSF(:,b) = hdrvdp_ncsf( band_freq(b), csf_la', metric_par );
+    CSF.S(:,b) = hdrvdp_ncsf( band_freq(b), CSF.csf_la', metric_par );
 end
-%CSF(:,:) = 1;
-
-
-log_La = log10(clamp( L_adapt, csf_la(1), csf_la(end) ));
+CSF.log_La = log10(clamp( L_adapt, CSF.csf_la(1), CSF.csf_la(end) ));
 
 D_bands = B_T;
 
@@ -263,9 +261,9 @@ for b = 1:b_count
         mask_xo = mask_xo + mutual_masking( b, o ); %min( abs(B_T{b,o}), abs(B_R{b,o}) );
     end
     
-    log_La_rs = clamp( imresize(log_La,get_band_size(B_T,b,1)), csf_log_la(1), csf_log_la(end) );
+    log_La_rs = clamp( imresize(CSF.log_La,get_band_size(B_T,b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
     % per-pixel contrast sensitivity
-    CSF_b = interp1( csf_log_la, CSF(:,b), log_La_rs );
+    CSF_b = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_rs );
     
     % Transform CSF linear sensitivity to the non-linear space of the
     % photoreceptor response
@@ -367,6 +365,10 @@ res.C_max = max( S_map(:) );
 res.Q = Q;
 res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
 
+if( metric_par.do_cisdm )
+    res.cisdm = cisdm( B_T, B_R, CSF, metric_par );
+end
+
 if( metric_par.do_quality_raw_data )
     res.qres = qres;
 end
@@ -436,3 +438,75 @@ M = [ 3.240708 -1.537259 -0.498570;
 RGB = reshape( (M * reshape( XYZ, [size(XYZ,1)*size(XYZ,2) 3] )')', ...
     [size(XYZ,1) size(XYZ,2) 3] );
 end
+
+
+function R = cisdm( B_T, B_R, CSF, metric_par )
+% This is the adaptation of the dynamic range independent quality metric to
+% HDR-VDP-2. It is rebranded as a Contrast Idenependent Structural
+% Difference Metric to avoid confusion with the original paper.
+
+pf = 10.^metric_par.psych_func_slope;
+a = (-log(0.5)).^(1/pf);
+
+P_vis = 0.5;
+%P_vis = 0.95;
+c_vis = (log(1-P_vis)/-a^pf)^(1/pf);
+P_invis = 0.5;
+c_invis = (log(1-P_invis)/-a^pf)^(1/pf);
+
+P_loss = B_T;
+P_ampl = B_T;
+
+b_count = length(B_T.sz);
+
+
+for b = 1:b_count
+    
+    band_norm = 2^(b-1); % = 1/n_f from the paper
+    
+    log_La_rs = clamp( imresize(CSF.log_La,get_band_size(B_T,b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
+    % per-pixel contrast sensitivity
+    CSF_b = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_rs );    
+
+    for o=1:B_T.sz(b)
+
+        if( b == b_count )
+            % base band
+            N_nCSF = 1;
+        else
+            N_nCSF = (1./CSF_b);
+        end
+        
+        test = get_band(B_T,b,o);
+        ref = get_band(B_R,b,o);
+        
+        epsilon = 1e-8;
+        % P of test visible = (1-exp(-c)) 
+        P_t_v = psych_func(test./N_nCSF/c_vis);
+        P_t_iv = 1-psych_func(test./N_nCSF/c_invis);
+
+        P_r_v = psych_func(ref./N_nCSF/c_vis);
+        P_r_iv = 1-psych_func(ref./N_nCSF/c_invis);
+        
+        % To get actual probability (for debugging)
+        % pfsview( 1-exp(P_t_v) )
+        
+%        DD{b} = (P_r_v + P_t_iv);
+        P_loss = set_band( P_loss, b, o, log(1 - P_r_v .* P_t_iv + epsilon)*band_norm );
+        P_ampl = set_band( P_ampl, b, o, log(1 - P_r_iv .* P_t_v + epsilon)*band_norm );
+    end
+end
+
+R.loss = 1-exp(-abs(reconSpyr( P_loss.pyr, P_loss.pind, metric_par.steerpyr_filter )));
+R.ampl = 1-exp(-abs(reconSpyr( P_ampl.pyr, P_ampl.pind, metric_par.steerpyr_filter )));
+
+    function y = norm_pow( x, e )
+        y = (abs(x)/band_norm).^e * band_norm;
+    end
+
+    function P = psych_func( contrast )
+        P = 1.0 - exp( -(abs(a*contrast)).^pf);
+    end
+
+end
+
