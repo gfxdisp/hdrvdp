@@ -456,6 +456,7 @@ c_invis = (log(1-P_invis)/-a^pf)^(1/pf);
 
 P_loss = B_T;
 P_ampl = B_T;
+P_rev = B_T;
 
 b_count = length(B_T.sz);
 
@@ -493,12 +494,15 @@ for b = 1:b_count
         
 %        DD{b} = (P_r_v + P_t_iv);
         P_loss = set_band( P_loss, b, o, log(1 - P_r_v .* P_t_iv + epsilon)*band_norm );
-        P_ampl = set_band( P_ampl, b, o, log(1 - P_r_iv .* P_t_v + epsilon)*band_norm );
+        P_ampl = set_band( P_ampl, b, o, log(1 - P_r_iv .* P_t_v + epsilon)*band_norm );                
+        rev_map = get_band( B_T, b, o ).*get_band( B_R, b, o );
+        P_rev = set_band( P_rev, b, o, log(1 - P_t_v .* P_r_v .* (rev_map<0) + epsilon)*band_norm );
     end
 end
 
 R.loss = 1-exp(-abs(reconSpyr( P_loss.pyr, P_loss.pind, metric_par.steerpyr_filter )));
 R.ampl = 1-exp(-abs(reconSpyr( P_ampl.pyr, P_ampl.pind, metric_par.steerpyr_filter )));
+R.rev = 1-exp(-abs(reconSpyr( P_rev.pyr, P_rev.pind, metric_par.steerpyr_filter )));
 
     function y = norm_pow( x, e )
         y = (abs(x)/band_norm).^e * band_norm;
