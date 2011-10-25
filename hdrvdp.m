@@ -331,7 +331,7 @@ for b = 1:b_count
         % Quality prediction
         w_f = interp1( metric_par.quality_band_freq, metric_par.quality_band_w, ...
             clamp( band_freq(b), metric_par.quality_band_freq(end), metric_par.quality_band_freq(1) ) );
-        epsilon = 0.00001;
+        epsilon = 1e-12;
         
         % Mask the pixels that are almost identical in test and
         % reference images. Improves predictions for small localized
@@ -354,7 +354,7 @@ S_map = abs(reconSpyr( D_bands.pyr, D_bands.pind, metric_par.steerpyr_filter ));
 %S_map = S_map .* double(diff_mask);
 
 if( metric_par.do_spatial_pooling )
-    S_map = sum(S_map(:))/max(S_map(:))*S_map;
+    S_map = sum(S_map(:))/max(S_map(:)+1e-12)*S_map;
 end
 
 res.P_map = 1 - exp( log(0.5)*S_map );
