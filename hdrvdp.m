@@ -232,8 +232,6 @@ CSF = zeros( length(csf_la), b_count );
 for b=1:b_count
     CSF(:,b) = hdrvdp_ncsf( band_freq(b), csf_la', metric_par );
 end
-%CSF(:,:) = 1;
-
 
 log_La = log10(clamp( L_adapt, csf_la(1), csf_la(end) ));
 
@@ -267,13 +265,10 @@ for b = 1:b_count
     % per-pixel contrast sensitivity
     CSF_b = interp1( csf_log_la, CSF(:,b), log_La_rs );
     
-    % Transform CSF linear sensitivity to the non-linear space of the
+    % REMOVED: Transform CSF linear sensitivity to the non-linear space of the
     % photoreceptor response
 %    CSF_b = CSF_b .* 1./hdrvdp_joint_rod_cone_sens_diff( 10.^log_La_rs, metric_par );
-    
-    % correct activity for this particular band
-    %    band_mask_xc = mask_xc - mask_xo;
-    
+        
     band_norm = 2^(b-1); % = 1/n_f from the paper
     band_mult = 1; %2^-(b-1);
     
@@ -281,11 +276,7 @@ for b = 1:b_count
         
         %excitation difference
         band_diff = (get_band(B_T,b,o) - get_band(B_R,b,o))*band_mult;
-%        if( b == b_count )
-%            ex_diff = band_diff;
-%        else
-         ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
-%        end
+        ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
         
         if( b == b_count )
             % base band
@@ -353,6 +344,11 @@ end
 
 S_map = abs(reconSpyr( D_bands.pyr, D_bands.pind, metric_par.steerpyr_filter ));
 
+% TODO: localized distortions may cause prediction of visibilble differences
+% in other parts of an image because they affect low frequencies. This is
+% especially apparent for super-threshold differences. A mechanism to
+% restrict location of such changes is needed.
+%
 %S_map = S_map .* double(diff_mask);
 
 if( metric_par.do_spatial_pooling )
