@@ -352,7 +352,7 @@ S_map = abs(reconSpyr( D_bands.pyr, D_bands.pind, metric_par.steerpyr_filter ));
 %S_map = S_map .* double(diff_mask);
 
 if( metric_par.do_spatial_pooling )
-    S_map = sum(S_map(:))/(max(S_map(:))+1e-12)*S_map;
+    S_map = sum(S_map(:))/max(S_map(:)+1e-12)*S_map;
 end
 
 res.P_map = 1 - exp( log(0.5)*S_map );
