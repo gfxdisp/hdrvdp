@@ -97,7 +97,7 @@ metric_par.quality_band_w = [0.2963    0.2111    0.1737    0.0581   -0.0280    0
 metric_par.quality_logistic_q1 = 4.446;
 metric_par.quality_logistic_q2 = 0.8994;
 
-metric_par.calibration_date = '29 Jul 2011';
+metric_par.calibration_date = '30 Aug 2011';
 
 metric_par.surround_l = -1; %use mean image luminance
 

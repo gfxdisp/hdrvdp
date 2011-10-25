@@ -37,7 +37,7 @@ hdrvdp_visualize.m and hdrvdp_pix_per_deg.m
 
 
 -----------------------------------------------------------------
-Citiations:
+Citations:
 
 If you find this metric useful, please cite the paper:
 
@@ -45,13 +45,19 @@ HDR-VDP-2: A calibrated visual metric for visibility and quality predictions in 
 Rafał Mantiuk, Kil Joong Kim, Allan G. Rempel and Wolfgang Heidrich.
 In: ACM Transactions on Graphics (Proc. of SIGGRAPH'11), 30(4), article no. 40, 2011
 
-AND the current version of the metric, for example HDR-VDP 2.0. Check
+AND the version of the metric you used, for example "HDR-VDP 2.1.1". Check
 ChangeLog.txt for the current version of the metric.
 
 -----------------------------------------------------------------
 Contact:
 
+If possible, please post your question to the google group:
 http://groups.google.com/group/hdrvdp
+
+If the communication needs to be confidential, contact me
+directly. Please include "[n0t5pam]" in the subject line so that your
+e-mail is not filtered out by the SPAM filter).
+
 Rafal Mantiuk <mantiuk@gmail.com>
 
 -----------------------------------------------------------------

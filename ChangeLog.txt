@@ -1,4 +1,4 @@
-??  HDR-VDP 2.2
+30 August 2011 HDR-VDP 2.1.1
 
    * Fixed CSF formula in the code to be consistent with the
      paper. The CSF fitting parameters were updated as well.
