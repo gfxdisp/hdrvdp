@@ -1,3 +1,8 @@
+27 October 2011 HDR-VDP 2.1.2
+
+   * Updated "epsilon" values that prevent NaN due to log of 0, but
+     also cause Q_MOS to be relatively low for two identical images
+
 30 August 2011 HDR-VDP 2.1.1
 
    * Fixed CSF formula in the code to be consistent with the

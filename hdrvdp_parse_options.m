@@ -83,7 +83,7 @@ metric_par.csf_lums = [ 0.002 0.02 0.2 2 20 150];
 
 metric_par.csf_sa = [30.162 4.0627 1.6596 0.2712];
 
-metric_par.csf_sr_par = [1.1732 1.1478 1.2167 0.5547 2.9899 1.1]; % rod sensitivity function
+metric_par.csf_sr_par = [1.1732 1.1478 1.2167 0.5547 2.9899 1.1414]; % rod sensitivity function
 
 par = [0.061466549455263 0.99727370023777070]; % old parametrization of MTF
 metric_par.mtf_params_a = [par(2)*0.426 par(2)*0.574 (1-par(2))*par(1) (1-par(2))*(1-par(1))];
