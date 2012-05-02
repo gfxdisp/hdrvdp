@@ -278,6 +278,10 @@ for b = 1:b_count
         band_diff = (get_band(B_T,b,o) - get_band(B_R,b,o))*band_mult;
         ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
         
+        if( b > 4 )
+            ex_diff = zeros(size(ex_diff));
+        end
+        
         if( b == b_count )
             % base band
             N_nCSF = 1;
@@ -308,12 +312,14 @@ for b = 1:b_count
                 k_mask_xo*(band_mask_xo./N_nCSF/band_norm).^q + ...
                 k_mask_xn*(mask_xn./N_nCSF).^q);
             
+                      
             
             D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
 %            if( b == b_count )
 %                D_bands = set_band( D_bands, b, o, D );
 %            else
-                D_bands = set_band( D_bands, b, o, sign_pow(D/band_norm, pf)*band_norm );
+
+            D_bands = set_band( D_bands, b, o, sign_pow(D/band_norm, pf)*band_norm );
 %            end
         else
             % NO masking
@@ -341,6 +347,7 @@ for b = 1:b_count
     end
     
 end
+
 
 S_map = abs(reconSpyr( D_bands.pyr, D_bands.pind, metric_par.steerpyr_filter ));
 

@@ -2405,6 +2405,7 @@ fitseq{t}.fit_params = { 'peak_sensitivity', 2.4 };
 fitseq{t}.extra_options = { }; 
 end
 
+if( 0 )
 fitseq{t}.name = 'mask fit';
 fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
 fitseq{t}.subset = {  };
@@ -2413,13 +2414,22 @@ fitseq{t}.fit_params = { '*peak_sensitivity', [ 2.2 2.2 2.2 ], ...
     'mask_self', 0.189065, 'mask_xo', 0.449199, 'mask_xn', 1.52512, 'mask_q', 0.49576 };
 fitseq{t}.extra_options = {  };
 t = t+1;
-
+end
 
 %'do_masking', false, ...
 %    'do_mtf', true, 'psych_func_slope', 0, 'mask_p', 0, ...
 %    'do_spatial_pooling', false }; %'peak_sensitivity', 4
 % 'psych_func_slope', 0, 'mask_p', 0,
 %    'do_spatial_pooling', false,  ...
+t = t+1;
+
+fitseq{t}.name = 'mask fit';
+fitseq{t}.test_set = { 'complexfest' };
+fitseq{t}.subset = {  };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', [ 2.2 ], ...
+    'do_spatial_pooling', false };
+fitseq{t}.extra_options = {  };
 t = t+1;
 
 

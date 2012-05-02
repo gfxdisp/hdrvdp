@@ -84,7 +84,10 @@ else
     error( 'Unknown target: %s', target );
 end
 
-    
+P(P<0) = 0;
+P(P>1) = 1;
+
+
     if( strcmp( colormap, 'trichromatic' ) || strcmp( colormap, 'print' ) )
         
         color_map = [0.2  0.2  1.0;
