@@ -23,6 +23,7 @@ high_s = metric_par.csf_sr_par(4);
 high_exp = metric_par.csf_sr_par(5);
 rod_sens = metric_par.csf_sr_par(6);
 
+
 ss = la>peak_l; 
 S(ss) = exp( -abs(log10(la(ss)/peak_l)).^high_exp/high_s );
 S(~ss) = exp( -abs(log10(la(~ss)/peak_l)).^low_exp/low_s );
