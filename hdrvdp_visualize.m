@@ -46,6 +46,14 @@ function map = hdrvdp_visualize( P, img, target, colormap )
 %
 % The function returns a gamma-corrected sRGB image.
 %
+% Example:
+%
+% reference = logspace( log10(0.1), log10(1000), 512 )' * ones( 1, 512 );
+% test = reference .* (1 + (rand( 512, 512 )-0.5)*0.02);
+% res = hdrvdp( test, reference, 'luminance', 30 );
+%
+% imshow( hdrvdp_visualize( res.P_map, test ) )
+%
 % Legend for the color-scales can be found in the color_scales
 % directory.
 %
