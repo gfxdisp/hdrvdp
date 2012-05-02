@@ -111,7 +111,7 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 %
 % reference = logspace( log10(0.1), log10(1000), 512 )' * ones( 1, 512 );
 % test = reference .* (1 + (rand( 512, 512 )-0.5)*0.02);
-% [P_det P_map pe_corr] = hdrvdp( test, reference, { 'pixels_per_degree', 30, 'viewing_distance', 1 } );
+% res = hdrvdp( test, reference, 'luminance', 30 );
 %
 % BUGS and LIMITATIONS:
 %
@@ -198,11 +198,11 @@ if( img_channels == 3 && ~isfield( metric_par, 'rgb_display' ) )
 end
 
 if( ~isempty( metric_par.spectral_emission ) )
-    [~, IMG_E] = load_spectral_resp( [metric_par.base_dir '/' metric_par.spectral_emission] );
+    [tmp, IMG_E] = load_spectral_resp( [metric_par.base_dir '/' metric_par.spectral_emission] );
 elseif( isfield( metric_par, 'rgb_display' ) )
-    [~, IMG_E] = load_spectral_resp( sprintf( 'emission_spectra_%s.csv', metric_par.rgb_display ) );
+    [tmp, IMG_E] = load_spectral_resp( sprintf( 'emission_spectra_%s.csv', metric_par.rgb_display ) );
 elseif( img_channels == 1 )
-    [~, IMG_E] = load_spectral_resp( 'd65.csv' );
+    [tmp, IMG_E] = load_spectral_resp( 'd65.csv' );
 else
     error( '"spectral_emissiom" option needs to be specified' );
 end
