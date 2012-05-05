@@ -1,3 +1,11 @@
+? HDR-VDP 2.1.3
+
+   * Updated documentation
+   * Better compatibility with earlier versions of matlab
+   * Better handling of surround_l - if computed automatically, it is kept 
+     the same for both reference and test images. This avoids false detection
+     at the image boarder.
+
 27 October 2011 HDR-VDP 2.1.2
 
    * Updated "epsilon" values that prevent NaN due to log of 0, but

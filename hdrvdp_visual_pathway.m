@@ -1,4 +1,4 @@
-function [bands, L_adapt, band_freq] = hdrvdp_visual_pathway( img, name, metric_par )
+function [bands, L_adapt, band_freq, bb_padvalue] = hdrvdp_visual_pathway( img, name, metric_par, bb_padvalue )
 % HDRVDP_VISUAL_PATHWAY (internal) Process image along the visual pathway
 % to compute normalized perceptual response
 %
@@ -84,11 +84,8 @@ pn_jnd{2} = pn_jnd{2} * metric_par.sensitivity_correction;
 L_O = zeros( size(img) );
 for k=1:img_ch  % for each color channel
     if( metric_par.do_mtf )
-        if( metric_par.surround_l == -1 )
-            pad_value = mean(mean( img(:,:,k) ));
-        else
-            pad_value = metric_par.surround_l;
-        end
+        % Use per-channel or one per all channels surround value
+        pad_value = metric_par.surround_l( k );
         L_O(:,:,k) =  clamp( fast_conv_fft( double(img(:,:,k)), mtf_filter, pad_value ), 1e-5, 1e10 );
     else
         % NO mtf
@@ -105,12 +102,14 @@ end
 M_img_lmsr = zeros( img_ch, 4 ); % Color space transformation matrix
 for k=1:4
     for l=1:img_ch
-        M_img_lmsr(l,k) = trapz( lambda, LMSR_S(:,k).*IMG_E(:,l) );
+        M_img_lmsr(l,k) = trapz( lambda, LMSR_S(:,k).*IMG_E(:,l) );                
     end
 end
 
 % Color space conversion
 R_LMSR = reshape( reshape( L_O, width*height, img_ch )*M_img_lmsr, height, width, 4 );
+
+%surround_LMSR = metric_par.surround_l * M_img_lmsr;
 
 % =================================
 % Adapting luminance
@@ -122,26 +121,10 @@ L_adapt = R_LMSR(:,:,1) + R_LMSR(:,:,2);
 % Photoreceptor non-linearity
 % =================================
 
-La = mean( L_adapt(:) );
+%La = mean( L_adapt(:) );
 
-if( 0 )
-   
 P_LMR = zeros(height, width, 4);
-for k=[1:2 4] % ignore S - does not influence luminance   
-    if( k==4 )
-        pS = interp1( log10(c_l), s_R, log10(La) ) * metric_par.sensitivity_correction;
-        ii = 3;
-    else
-        pS = interp1( log10(c_l), s_C, log10(La) ) * metric_par.sensitivity_correction;
-        ii = k;
-    end
-    
-    P_LMR(:,:,ii) = R_LMSR(:,:,k) * pS/La;    
-    
-end
-    
-else
-P_LMR = zeros(height, width, 4);
+%surround_P_LMR = zeros(1,4);
 for k=[1:2 4] % ignore S - does not influence luminance   
     if( k==4 )
         ph_type = 2; % rod
@@ -153,8 +136,9 @@ for k=[1:2 4] % ignore S - does not influence luminance
     
     P_LMR(:,:,ii) = pointOp( log10( clamp(R_LMSR(:,:,k), 10^pn_Y{ph_type}(1), 10^pn_Y{ph_type}(end)) ), ...
         pn_jnd{ph_type}, pn_Y{ph_type}(1), pn_Y{ph_type}(2)-pn_Y{ph_type}(1), 0 );
-end
-
+    
+%    surround_P_LMR(ii) = interp1( pn_Y{ph_type}, pn_jnd{ph_type}, ...
+%        log10( clamp(surround_LMSR(k), 10^pn_Y{ph_type}(1), 10^pn_Y{ph_type}(end)) ) );
 end
 
 % =================================
@@ -178,6 +162,8 @@ P_R = P_LMR(:,:,3) - mm;
 
 P = P_C + P_R;
 
+%surround_P = surround_P_LMR(1)+surround_P_LMR(2)+surround_P_LMR(3);
+
 % =================================
 % Multi-channel decomposition
 % =================================
@@ -192,20 +178,17 @@ band_freq = 2.^-(0:(spyrHt( bands.pind )+1)) * metric_par.pix_per_deg / 2;
 % CSF-filter the base band
 L_mean = mean( L_adapt(:) );
     
-if( 1 )
 BB = pyrBand( bands.pyr, bands.pind, sum(bands.sz) );
 % I wish to know why sqrt(2) works better, as it should be 2
 rho_bb = create_cycdeg_image( size(BB)*2, band_freq(end)*2*sqrt(2) ); 
 csf_bb = hdrvdp_ncsf( rho_bb, L_mean, metric_par );
     
-if( metric_par.surround_l == -1 )
-    pad_value = mean(BB(:));
-else
-    pad_value = metric_par.surround_l;
+% pad value must be the same for test and reference images. 
+if( bb_padvalue == -1 )
+    bb_padvalue = mean(BB(:));
 end
     
-bands.pyr(pyrBandIndices(bands.pind,sum(bands.sz))) = fast_conv_fft( BB, csf_bb, pad_value );
-end
+bands.pyr(pyrBandIndices(bands.pind,sum(bands.sz))) = fast_conv_fft( BB, csf_bb, bb_padvalue );
 
 
 if( 0 )

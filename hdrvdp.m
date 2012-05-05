@@ -193,6 +193,14 @@ elseif( strcmp( metric_par.color_encoding, 'generic' ) )
     end
 end
 
+if( metric_par.surround_l == -1 )
+    % If surround_l missing, use the geometric (log) mean of each color
+    % channel of the reference image
+    metric_par.surround_l = geomean( reshape( reference, [size(reference,1)*size(reference,2) size(reference,3)] ) );
+elseif( length(surround_l) == 1 )
+    metric_par.surround_l = repmat( metric_par.surround_l, [1 img_channels] );
+end
+
 if( img_channels == 3 && ~isfield( metric_par, 'rgb_display' ) )
     metric_par.rgb_display = 'ccfl-lcd';
 end
@@ -218,8 +226,9 @@ end
 metric_par.spectral_emission = IMG_E;
 
 % Compute spatially- and orientation-selective bands
-[B_T L_adapt_test band_freq] = hdrvdp_visual_pathway( test, 'test', metric_par );
-[B_R L_adapt_reference] = hdrvdp_visual_pathway( reference, 'reference', metric_par );
+% Process reference first to reuse bb_padvalue
+[B_R L_adapt_reference band_freq bb_padvalue] = hdrvdp_visual_pathway( reference, 'reference', metric_par, -1 );
+[B_T L_adapt_test] = hdrvdp_visual_pathway( test, 'test', metric_par, bb_padvalue );
 
 L_adapt = (L_adapt_test + L_adapt_reference)./2;
 
