@@ -278,9 +278,9 @@ for b = 1:b_count
         band_diff = (get_band(B_T,b,o) - get_band(B_R,b,o))*band_mult;
         ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
         
-        if( b > 4 )
-            ex_diff = zeros(size(ex_diff));
-        end
+%        if( b > 4 )
+%            ex_diff = zeros(size(ex_diff));
+%        end
         
         if( b == b_count )
             % base band
@@ -382,8 +382,11 @@ end
         m = min( abs(get_band(B_T,b,o)), abs(get_band(B_R,b,o)) );
         % simplistic phase-uncertainty mechanism 
         % TODO - improve it
-        F = ones( 3, 3 );
-        m = conv2( m, F/numel(F), 'same');
+%        F = ones( 9, 9 );
+%        m = conv2( m, F/numel(F), 'same');
+
+        m = imdilate( m, strel('disk',6) );
+
     end
 
 end
