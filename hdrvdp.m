@@ -327,7 +327,9 @@ for b = 1:b_count
         D_bands = set_band( D_bands, b, o, sign_pow(D/band_norm, pf)*band_norm );
         
         if( isfield(metric_par, 'dump_band_diff' ) )
-            res.band_diff{b,o} = D;
+            if( ~isempty( D ) )                                   
+              res.band_diff{b,o} = D;
+            end
         end
         
         % Quality prediction
