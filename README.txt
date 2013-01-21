@@ -15,7 +15,9 @@ ChangeLog.txt.
 -----------------------------------------------------------------
 To install the metric:
 
-1. Download matlabPyrTools from http://www.cns.nyu.edu/~lcv/software.html
+1. Download matlabPyrTools from http://www.cns.nyu.edu/~lcv/software.html or 
+   from the hdrvdp web page (http://hdrvdp.sourceforge.net/). 
+
 2. Add matlabPyrTools to the matlab path
 
    It is important to compile and installed MEX files for
@@ -26,6 +28,9 @@ To install the metric:
    If you are using matlabPyrTools 1.4, you will need to install a
    patch. Refer to the project web-site
    (http://hdrvdp.sourceforge.net/) for more information.
+
+   The matlabPyrTools downloaded from the hdrvdp web pages is already 
+   patched.
 
 3. Add the hdrvdp directory to the matlab path
 

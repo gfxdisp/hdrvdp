@@ -1,4 +1,4 @@
-? HDR-VDP 2.1.3
+21 January 2013 HDR-VDP 2.1.3
 
    * Updated documentation
    * Better compatibility with earlier versions of matlab
