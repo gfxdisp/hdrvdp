@@ -88,7 +88,12 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 % Default values are given in square brackets.
 %
 %   'surround_l' - [mean value of each color channel] luminance/intensity of the
-%      surround, which is assumed to be uniform outside the input images
+%      surround, which is assumed to be uniform outside the input images.
+%      The default value is 1e-5 (10^-5), which corresponds to almost
+%      absolute darkness. Note that surround_l=0 should be avoided. It is 
+%      unrealistic to expect absolutely no light in physically plausible 
+%      environment. The special value -1 makes the surround surround_l
+%      equal to the geometric mean of the image.
 %   'spectral_emission' - name of the comma separated file that contains
 %      spectral emission curves of color channels of reference and test
 %      images.
@@ -196,10 +201,10 @@ elseif( strcmp( metric_par.color_encoding, 'generic' ) )
 end
 
 if( metric_par.surround_l == -1 )
-    % If surround_l missing, use the geometric (log) mean of each color
+    % If surround_l is set to -1, use the geometric (log) mean of each color
     % channel of the reference image
     metric_par.surround_l = geomean( reshape( reference, [size(reference,1)*size(reference,2) size(reference,3)] ) );
-elseif( length(surround_l) == 1 )
+elseif( length(metric_par.surround_l) == 1 )
     metric_par.surround_l = repmat( metric_par.surround_l, [1 img_channels] );
 end
 

@@ -98,7 +98,7 @@ metric_par.quality_logistic_q2 = 0.8994;
 
 metric_par.calibration_date = '30 Aug 2011';
 
-metric_par.surround_l = -1; %use mean image luminance
+metric_par.surround_l = 1e-5; 
 
 % process options
 i = 1;
