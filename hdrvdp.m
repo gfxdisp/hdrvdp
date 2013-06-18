@@ -232,6 +232,20 @@ if( img_channels ~= size( IMG_E, 2 ) )
 end
 metric_par.spectral_emission = IMG_E;
 
+% ==== Age-related effect ====
+
+if( metric_par.do_asl )
+  % Adjust sensitivity for the age related sensitivity loss
+  % TODO - this should be wavelength dependent effect
+  
+  age_lut = [20  30    40    50    60    70];
+  ASL_lut = [.0  .078  .156  .234  .312  .39];
+
+  asl = interp1( age_lut, ASL_lut, clamp( metric_par.age, age_lut(1), age_lut(end) ) );
+  metric_par.sensitivity_correction = metric_par.sensitivity_correction / 10^asl;
+  
+end
+
 % Compute spatially- and orientation-selective bands
 % Process reference first to reuse bb_padvalue
 [B_R L_adapt_reference band_freq bb_padvalue] = hdrvdp_visual_pathway( reference, 'reference', metric_par, -1 );

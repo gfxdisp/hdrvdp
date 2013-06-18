@@ -26,6 +26,11 @@ metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.4;
 
 metric_par.view_dist = 0.5;
 
+% Age related effects
+metric_par.age = 20;
+metric_par.do_asl = true; % Age related sensitivity loss [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
+metric_par.do_sl = true; % Senile miosis (smaller pupil at old age and low light) [Sloane 1988]
+
 metric_par.spectral_emission = [];
 
 
@@ -119,5 +124,7 @@ while( i <= length( options ) )
     end
     i = i+1;
 end
+
+
 
 end
