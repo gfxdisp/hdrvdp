@@ -246,6 +246,14 @@ if( metric_par.do_asl )
   
 end
 
+if( metric_par.do_aesl )
+    
+    % Empirical (neural) sensitivity loss as a function of age
+    sens_loss = 10^(metric_par.aesl_slope * max(0, metric_par.age-20));    
+    metric_par.sensitivity_correction = metric_par.sensitivity_correction / sens_loss;
+    
+end
+
 % Compute spatially- and orientation-selective bands
 % Process reference first to reuse bb_padvalue
 [B_R L_adapt_reference band_freq bb_padvalue] = hdrvdp_visual_pathway( reference, 'reference', metric_par, -1 );

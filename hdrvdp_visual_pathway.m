@@ -96,6 +96,48 @@ end
 %TODO - MTF reduces luminance values
 
 % =================================
+% Age-related spectral luminous efficiency loss - wavelength-dependent
+% effect
+% =================================
+
+if( metric_par.do_aslw )
+
+    lam = 420:50:670;  % a few lambda samples
+    beta = - [.0163  .0122  .0055  0  .0060  .0068];  % est. from Fig.4
+
+    % age-related transmission filter. The effect is simulated as an optical
+    % filter which reduces light at certain wavelengths.
+    trans_filter = 10.^((metric_par.age-30) * interp1( lam, beta, lambda, 'cubic', 'extrap' ));
+    %trans_filter = 10.^((metric_par.age-35) * interp1( lam, beta, lambda, 'cubic', 'extrap' ));
+
+    IMG_E = IMG_E .* repmat( trans_filter', [1 size(IMG_E,2)] );
+
+end
+
+if( metric_par.do_aod )
+
+    lam = [400 410 420 430 440 450 460 470 480 490 500 510 520 530 540 550 560 570 580 590 600 610 620 630 640 650];
+    TL1 = [0.600 0.510 0.433 0.377 0.327 0.295 0.267 0.233 0.207 0.187 0.167 0.147 0.133 0.120 0.107 0.093 0.080 0.067 0.053 0.040 0.033 0.027 0.020 0.013 0.007 0.000];
+    TL2 = [1.000 0.583 0.300 0.116 0.033 0.005 zeros(1,20)];
+    
+    OD_y = TL1 + TL2;
+%    trans_y = 10.^-interp1( lam, OD_y, lambda, 'cubic', 'extrap' );
+    
+    if metric_par.age <= 60
+        OD = TL1 .* (1 + .02*(metric_par.age-32)) + TL2;
+    else
+        OD = TL1 .* (1.56 + .0667*(metric_par.age-60)) + TL2; 
+    end
+    
+%    trans_filter = min( (10.^-interp1( lam, OD, lambda, 'cubic', 'extrap' ))./trans_y, 1 );
+
+    trans_filter = 10.^-interp1( lam, OD-OD_y, clamp( lambda, lam(1), lam(end)), 'cubic' );
+    
+    IMG_E = IMG_E .* repmat( trans_filter', [1 size(IMG_E,2)] );
+
+end
+
+% =================================
 % Photoreceptor spectral sensitivity
 % =================================
 

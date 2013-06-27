@@ -2437,6 +2437,7 @@ fitseq{t}.extra_options = { 'do_spatial_pooling', false };
 t = t+1;
 end
 
+if( 0 )
 
 fitseq{t}.name = 'test masking';
 fitseq{t}.test_set = { 'black_level' };
@@ -2447,6 +2448,15 @@ fitseq{t}.extra_options = { 'mask_self', 0.184418, 'mask_xo', 0.44451, 'mask_xn'
     'do_spatial_pooling', false };
 t = t+1;
 
+end
 
+
+fitseq{t}.name = 'test aging';
+fitseq{t}.test_set = { 'aging_sloane' };
+fitseq{t}.subset = { }; %'young'
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { };
+fitseq{t}.extra_options = { 'peak_sensitivity', 2.050792 , 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', true };
+t = t+1;
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );
