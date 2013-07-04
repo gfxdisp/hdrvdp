@@ -43,7 +43,15 @@ img_ch = size(img,3); % number of color channels
 rho2 = create_cycdeg_image( img_sz*2, metric_par.pix_per_deg ); % spatial frequency for each FFT coefficient, for 2x image size
 
 if( metric_par.do_mtf )
-    mtf_filter = hdrvdp_mtf( rho2, metric_par ); % only the last param is adjusted
+    if( metric_par.do_cie_glare )
+        psf_cie_wrap = @( theta, pix_area ) psf_cie99( theta, metric_par.age, 0.5 );
+        psf_filter = psf2filter( size(rho2), metric_par.pix_per_deg, metric_par.view_dist, psf_cie_wrap );
+        psf_filter = psf_filter / sum( psf_filter(:) );
+        mtf_filter = fft2( psf_filter );
+        mtf_filter = abs( mtf_filter );
+    else
+        mtf_filter = hdrvdp_mtf( rho2, metric_par ); % only the last param is adjusted
+    end
 else
     mtf_filter = ones( size(rho2) );
 end

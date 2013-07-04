@@ -2456,7 +2456,7 @@ fitseq{t}.test_set = { 'aging_sloane' };
 fitseq{t}.subset = { }; %'young'
 fitseq{t}.test_subset = {  };
 fitseq{t}.fit_params = { };
-fitseq{t}.extra_options = { 'peak_sensitivity', 2.050792 , 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', true };
+fitseq{t}.extra_options = { 'peak_sensitivity', 2.050792 , 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', true };
 t = t+1;
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );

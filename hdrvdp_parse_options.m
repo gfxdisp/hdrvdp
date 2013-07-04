@@ -33,6 +33,7 @@ metric_par.do_aslw = true; % Age related sensitivity loss - wavelength dependent
 metric_par.do_sl = true; % Senile miosis (smaller pupil at old age and low light) [Sloane 1988]
 metric_par.do_aesl = true; % Empirical (neural) sensitivity loss as a function of age
 metric_par.do_aod = true; % Aging optical density (Pokorny 1987).
+metric_par.do_cie_glare = true;
 
 metric_par.aesl_slope = 0.4/50; % Slope of the sensitivity loss in log-10 sensitivity units per year (starting at 20 years)
 
