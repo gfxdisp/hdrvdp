@@ -51,6 +51,29 @@ if( metric_par.do_mtf )
         mtf_filter = abs( mtf_filter );
     else
         mtf_filter = hdrvdp_mtf( rho2, metric_par ); % only the last param is adjusted
+                
+        if( metric_par.do_mtf_aging )
+            
+            f = linspace( 0, max(rho2(:)), 1024 );
+            
+            s = .02;
+            a = 1.3;
+            % MTF for 64 years mean observer
+            mtf_64 = (1 - s + a*f.^.5) ./ (1 + a*f.^.5 + .6*f.^2.) + s;
+
+            s = .0;
+            a = 1.;
+            % MTF for 29 years mean observer
+            mtf_29 = (1 - s + a*f.^.5) ./ (1 + a*f.^.5 + .1*f.^2.) + s;
+            
+            alpha = clamp( (metric_par.age-29)/(64-29), 0, 1 );
+            mtf_a = (1-alpha)*mtf_29 + alpha*mtf_64;
+            
+            mtf_filter = mtf_filter + interp1( f, mtf_a-mtf_29, rho2 );            
+            
+        end
+            
+        
     end
 else
     mtf_filter = ones( size(rho2) );
@@ -115,7 +138,9 @@ if( metric_par.do_aslw )
 
     % age-related transmission filter. The effect is simulated as an optical
     % filter which reduces light at certain wavelengths.
-    trans_filter = 10.^((metric_par.age-30) * interp1( lam, beta, lambda, 'cubic', 'extrap' ));
+    
+    age_r = max( 15, metric_par.age );    
+    trans_filter = 10.^((age_r-25) * interp1( lam, beta, lambda, 'cubic', 'extrap' ));
     %trans_filter = 10.^((metric_par.age-35) * interp1( lam, beta, lambda, 'cubic', 'extrap' ));
 
     IMG_E = IMG_E .* repmat( trans_filter', [1 size(IMG_E,2)] );
@@ -178,6 +203,21 @@ if( metric_par.do_sl )
     d = 4.6 - 2.8*tanh(0.4 * log10(0.625*L_a));   % pupil diam. (as in barten_csf)
     dslope = -.05 ./ (1 + ((.0025 .* L_a).^.5)); % Watson Fig.15b
     lum_reduction = ( d + dslope.*(clamp( metric_par.age, 20, 80 )-20) ).^2 ./ d.^2;
+    
+    R_LMSR = R_LMSR * lum_reduction;    
+end
+
+if( metric_par.do_slum )
+    % light reduction due to senile miosis (Unified Formula based on
+    % the Stanley and Davies function [Watson & Yellott 2012]
+    
+    L_a = geomean( L_adapt(:) );
+    area = size(img,1)*size(img,2)/metric_par.pix_per_deg^2;
+            
+    d_ref = pupil_d_unified( L_a, area, 28 );
+    d_age = pupil_d_unified( L_a, area, metric_par.age );
+    
+    lum_reduction = d_age.^2 ./ d_ref.^2;
     
     R_LMSR = R_LMSR * lum_reduction;    
 end

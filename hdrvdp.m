@@ -246,13 +246,6 @@ if( metric_par.do_asl )
   
 end
 
-if( metric_par.do_aesl )
-    
-    % Empirical (neural) sensitivity loss as a function of age
-    sens_loss = 10^(metric_par.aesl_slope * max(0, metric_par.age-20));    
-    metric_par.sensitivity_correction = metric_par.sensitivity_correction / sens_loss;
-    
-end
 
 % Compute spatially- and orientation-selective bands
 % Process reference first to reuse bb_padvalue
@@ -270,6 +263,24 @@ CSF = zeros( length(csf_la), b_count );
 for b=1:b_count
     CSF(:,b) = hdrvdp_ncsf( band_freq(b), csf_la', metric_par );
 end
+
+if( metric_par.do_aesl )
+    
+    % Empirical (neural) sensitivity loss as a function of age
+    
+%    sens_loss = 10.^( (10^metric_par.aesl_slope_age + 10^metric_par.aesl_slope_freq*max(0,log2(band_freq)) )*max(0, metric_par.age-24) );    
+
+%    sens_loss = 10.^( (10^metric_par.aesl_slope_age + 10^metric_par.aesl_slope_freq*log2(band_freq).^2 )*max(0, metric_par.age-24) );    
+    
+    
+%    sens_loss = 10.^( 10^metric_par.aesl_slope_age * max(0, metric_par.age-20) * log10(clamp( band_freq, 0.5, 32 )) * 10^metric_par.aesl_slope_freq );    
+    
+%    CSF = CSF ./ repmat( sens_loss, [size(CSF,1) 1] );
+    
+%    metric_par.sensitivity_correction = metric_par.sensitivity_correction / sens_loss;
+    
+end
+
 
 log_La = log10(clamp( L_adapt, csf_la(1), csf_la(end) ));
 
@@ -315,6 +326,17 @@ for b = 1:b_count
         %excitation difference
         band_diff = (get_band(B_T,b,o) - get_band(B_R,b,o))*band_mult;
         ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
+
+        
+
+        % weight differently low, medium and high frequencies        
+%        if( band_freq(b) <= 1 )
+%            ex_diff = ex_diff * 10^metric_par.w_low;
+%        elseif( band_freq(b) <= 6 )
+%            ex_diff = ex_diff * 10^metric_par.w_med;
+%        else
+%            ex_diff = ex_diff * 10^metric_par.w_high;
+%        end
         
         if( b == b_count )
             % base band
@@ -409,8 +431,15 @@ end
         m = min( abs(get_band(B_T,b,o)), abs(get_band(B_R,b,o)) );
         % simplistic phase-uncertainty mechanism 
         % TODO - improve it
-        F = ones( 3, 3 );
-        m = conv2( m, F/numel(F), 'same');
+        
+        if( metric_par.pu_dilate == -1 )
+        
+            F = ones( 3, 3 );
+            m = conv2( m, F/numel(F), 'same');
+        else
+            m = imdilate( m, strel('disk', metric_par.pu_dilate) );
+        end
+        
     end
 
 end

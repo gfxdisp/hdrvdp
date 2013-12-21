@@ -1,10 +1,11 @@
 clf
 
+
 pix_per_deg = 45;
 view_dist = 0.5;
 
-age = [24 73];
-COLORs = { 'r', 'g' };
+age = [29 64];
+COLORs = { '-r', '--r' };
 
 freq = linspace( 0, 0.5, 255 )*pix_per_deg;
 
@@ -23,9 +24,30 @@ for aa = 1:2
 
 end
 
+s = .0;
+a = 1.;
+mtf = (1 - s + a*f.^.5) ./ (1 + a*f.^.5 + .1*f.^2.) + s;
+plot( f, mtf, '-b' );
+
+f = freq;
+s = .02;
+a = 1.3;
+mtf = (1 - s + a*f.^.5) ./ (1 + a*f.^.5 + .6*f.^2.) + s;
+plot( f, mtf, '--b' );
+
 hold off;
 xlabel( 'Frequency [cpd]' );
 ylabel( 'Modulation' );
 grid on
 
-legend( '24 years', '73 years' );
+set( gca, 'XScale', 'log' );
+set( gca, 'YScale', 'log' );
+
+xlim( [0.1 32] );
+ylim( [0.04 1.1] );
+
+rng = 2.^(-2:1:4);
+set( gca, 'XTick', rng );
+set( gca, 'XTickLabel', num2str( rng', '%.3g' ) );
+
+legend( 'CIE 29 years', 'CIE 64 years', 'Artal et al. - 29 years', 'Artal et al. - 64 years', 'Location', 'Best'  );

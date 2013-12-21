@@ -39,4 +39,12 @@ for k=1:4
 end
 
 S =  par(:,4) .* 1./((1+(par(:,1).*rho).^par(:,2)) .* 1./(1-exp(-(rho/7).^2)).^par(:,3)).^0.5;
+
+if( metric_par.do_aesl )
+
+sens_loss = 10.^( (10^metric_par.aesl_slope_age + 10^metric_par.aesl_slope_freq*log2(max(rho,1)) )*max(0, metric_par.age-24) );    
+S = S./sens_loss;
+
+end
+
 end

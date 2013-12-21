@@ -2451,12 +2451,115 @@ t = t+1;
 end
 
 
+if( 0 )
 fitseq{t}.name = 'test aging';
 fitseq{t}.test_set = { 'aging_sloane' };
 fitseq{t}.subset = { }; %'young'
 fitseq{t}.test_subset = {  };
 fitseq{t}.fit_params = { };
-fitseq{t}.extra_options = { 'peak_sensitivity', 2.050792 , 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', true };
+fitseq{t}.extra_options = { 'do_aslw', false, 'do_sl', false, 'do_aesl', true, 'do_aod', false, ...
+    'do_cie_glare', false, 'do_mtf_aging', false, 'do_sl_unified', false, ...
+    'aod_mod', 0.715131, 'peak_sensitivity', 2.13586, 'aesl_slope_age', -1.0862, 'aesl_slope_freq', -1.15295 };
 t = t+1;
+end
+
+if( 0 )
+fitseq{t}.name = 'test masking';
+fitseq{t}.test_set = { 'complexfest' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 2.86702 }; 
+fitseq{t}.extra_options = { 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_spatial_pooling', false, ...
+    'mask_p', 0, 'mask_q', 0, 'mask_xo', -5, 'mask_xn', -5, 'mask_self', -4 };
+t = t+1;
+end
+
+if( 0 )
+fitseq{t}.name = 'test masking';
+fitseq{t}.test_set = { 'foley' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = { };
+fitseq{t}.fit_params = { 'peak_sensitivity', 3.17559  }; 
+fitseq{t}.extra_options = { 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_spatial_pooling', false, ...
+    'mask_self', -0.518081, 'mask_xo', 0.656122, 'mask_xn', -8.68633, 'mask_p', 2.38073, 'mask_q', 2.33771};
+t = t+1;
+
+end
+
+if( 0 )
+fitseq{t}.name = 'test masking';
+fitseq{t}.test_set = { 'complexfest' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 2.96951, 'mask_self', -0.88114, 'mask_xo', -1, 'mask_xn', -1 }; 
+fitseq{t}.extra_options = { 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_spatial_pooling', false, ...
+    'mask_p', 0, 'mask_q', 0, 'pu_dilate', 3 };
+t = t+1;
+
+fitseq{t}.name = 'test masking';
+fitseq{t}.test_set = { 'complexfest' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 2.96951, 'mask_self', -0.88114, 'mask_xo', -1, 'mask_xn', -1 }; 
+fitseq{t}.extra_options = { 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_spatial_pooling', false, ...
+    'mask_p', 0, 'mask_q', 0, 'pu_dilate', 4 };
+t = t+1;
+
+fitseq{t}.name = 'test masking';
+fitseq{t}.test_set = { 'complexfest' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 2.96951, 'mask_self', -0.88114, 'mask_xo', -1, 'mask_xn', -1 }; 
+fitseq{t}.extra_options = { 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_spatial_pooling', false, ...
+    'mask_p', 0, 'mask_q', 0, 'pu_dilate', 5 };
+t = t+1;
+
+fitseq{t}.name = 'test masking';
+fitseq{t}.test_set = { 'complexfest' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 2.96951, 'mask_self', -0.88114, 'mask_xo', -1, 'mask_xn', -1 }; 
+fitseq{t}.extra_options = { 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_spatial_pooling', false, ...
+    'mask_p', 0, 'mask_q', 0, 'pu_dilate', 6 };
+t = t+1;
+
+fitseq{t}.name = 'test masking';
+fitseq{t}.test_set = { 'complexfest' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 2.96951, 'mask_self', -0.88114, 'mask_xo', -1, 'mask_xn', -1 }; 
+fitseq{t}.extra_options = { 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_spatial_pooling', false, ...
+    'mask_p', 0, 'mask_q', 0, 'pu_dilate', 7 };
+t = t+1;
+
+end
+
+if( 0 )
+fitseq{t}.name = 'test masking';
+fitseq{t}.test_set = { 'complexfest' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 3.17559, 'mask_self', -0.518081, 'mask_xo', 0.656122, 'mask_xn', -8.68633, 'mask_p', 2.38073, 'mask_q', 2.33771 }; 
+fitseq{t}.extra_options = { 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_spatial_pooling', false, ...
+    'pu_dilate', 6 };
+t = t+1;
+end
+
+
+fitseq{t}.name = 'aging final';
+fitseq{t}.test_set = { 'aging_sloane' };
+fitseq{t}.subset = { 'no107' }; % 'young'
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'aesl_slope_age', -2.856204, 'aesl_slope_freq', -2.821819 };
+fitseq{t}.extra_options = { 'peak_sensitivity', 2.055765, 'do_aslw', false, 'do_sl', false, 'do_aesl', true, 'do_aod', true, ...
+    'do_cie_glare', true, 'do_mtf_aging', false, 'do_slum', true, 'do_asl', false, ...
+    'do_mtf_aging', false, ...
+    'aod_mod', 1 }; % 'aesl_slope_age', -1.0862,
+
+%
+
+% 'aod_mod', 0.715131
+t = t+1;
+
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );

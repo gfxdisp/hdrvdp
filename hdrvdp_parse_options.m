@@ -27,18 +27,26 @@ metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.4;
 metric_par.view_dist = 0.5;
 
 % Age related effects
-metric_par.age = 20;
+metric_par.age = 24;
 metric_par.do_asl = false; % Age related sensitivity loss - averaged [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
-metric_par.do_aslw = true; % Age related sensitivity loss - wavelength dependent (note, do not use both do_asl and do_aslw) [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
-metric_par.do_sl = true; % Senile miosis (smaller pupil at old age and low light) [Sloane 1988]
+metric_par.do_aslw = false; % Age related sensitivity loss - wavelength dependent (note, do not use both do_asl and do_aslw) [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
+metric_par.do_sl = false; % Senile miosis (smaller pupil at old age and low light) [Sloane 1988]
 metric_par.do_aesl = true; % Empirical (neural) sensitivity loss as a function of age
 metric_par.do_aod = true; % Aging optical density (Pokorny 1987).
 metric_par.do_cie_glare = true;
+metric_par.do_mtf_aging = false;
+metric_par.do_slum = true; % light reduction due to senile miosis (Unified Formula based on
+    % the Stanley and Davies function [Watson & Yellott 2012]
 
-metric_par.aesl_slope = 0.4/50; % Slope of the sensitivity loss in log-10 sensitivity units per year (starting at 20 years)
+metric_par.aesl_slope_age = -3.85951;
+metric_par.aesl_slope_freq = -2.66862;
+
 
 metric_par.spectral_emission = [];
 
+metric_par.w_low = 0;
+metric_par.w_med = 0;
+metric_par.w_high = 0;
 
 metric_par.orient_count = 4; % the number of orientations to consider
 
@@ -57,6 +65,8 @@ metric_par.mask_self = 0.189065;
 metric_par.mask_xo = 0.449199;
 metric_par.mask_xn = 1.52512;
 metric_par.mask_q = 0.49576;
+
+metric_par.pu_dilate = -1;
 
 metric_par.psych_func_slope = log10(3.5);
 metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
