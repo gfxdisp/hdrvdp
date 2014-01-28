@@ -53,23 +53,17 @@ metric_par.orient_count = 4; % the number of orientations to consider
 % Various optional features
 metric_par.do_masking = true;
 metric_par.do_mtf = true;
-metric_par.do_spatial_pooling = true;
+metric_par.do_spatial_pooling = false;
 metric_par.noise_model = true;
 metric_par.do_quality_raw_data = false; % for development purposes only
 
 
 metric_par.steerpyr_filter = 'sp3Filters';
 
-metric_par.mask_p = 0.544068;
-metric_par.mask_self = 0.189065;
-metric_par.mask_xo = 0.449199;
-metric_par.mask_xn = 1.52512;
-metric_par.mask_q = 0.49576;
+% Masking model
+metric_par.masking_model = 'add_norm';
 
 metric_par.pu_dilate = -1;
-
-metric_par.psych_func_slope = log10(3.5);
-metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
 
 % Spatial summation
 metric_par.si_slope = -0.850147;
@@ -141,6 +135,28 @@ while( i <= length( options ) )
     i = i+1;
 end
 
+% Masking model parameters
+
+switch metric_par.masking_model
+    case 'mul_norm'
+        metric_par.mask_p = 0.544068;
+        metric_par.mask_q = 0.49576;
+        metric_par.mask_self = 0.189065;
+        metric_par.mask_xo = 0.449199;
+        metric_par.mask_xn = 1.52512;
+    case 'add_norm'
+        metric_par.mask_p = 0.544068;
+        metric_par.mask_q = 0.430162;
+        metric_par.mask_self = -0.75845;
+        metric_par.mask_xo = -1.07746;
+        metric_par.mask_xn = -0.98522;
+    otherwise
+        error( 'Unknown masking model' );
+end
+
+% Psychometric function
+metric_par.psych_func_slope = log10(3.5);
+metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
 
 
 end

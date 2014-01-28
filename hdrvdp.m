@@ -295,6 +295,8 @@ end
 
 Q = 0; % quality correlate
 
+DD = {};
+
 % For each band
 for b = 1:b_count
     
@@ -363,13 +365,26 @@ for b = 1:b_count
                         
             % correct activity for this particular channel
             band_mask_xo = max( mask_xo - self_mask, 0 );
-            
-            N_mask = band_norm * (k_mask_self*(max(self_mask-N_nCSF,0)/band_norm).^q + ...
-                k_mask_xo*(max(band_mask_xo-N_nCSF,0)/band_norm).^q + ...
-                k_mask_xn*(max(mask_xn-N_nCSF,0)).^q);
+ 
+
+            switch metric_par.masking_model
+                case 'mul_norm'
+                    N_mask = band_norm * (k_mask_self*(abs(self_mask./N_nCSF)/band_norm).^q + ...
+                        k_mask_xo*(abs(band_mask_xo./N_nCSF)/band_norm).^q + ...
+                        k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
+                case 'add_norm'                                
+                    N_mask = band_norm * (k_mask_self*(abs(self_mask-N_nCSF)/band_norm).^q + ...
+                        k_mask_xo*(abs(band_mask_xo-N_nCSF)/band_norm).^q + ...
+                        k_mask_xn*(abs(mask_xn-N_nCSF)).^q);
+            end
             
             
             D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
+            
+            if( o == 1 )
+                DD{b} = D;
+            end
+            
 %            if( b == b_count )
 %                D_bands = set_band( D_bands, b, o, D );
 %            else

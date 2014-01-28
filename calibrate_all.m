@@ -2546,6 +2546,7 @@ t = t+1;
 end
 
 
+if( 0 )
 fitseq{t}.name = 'aging final';
 fitseq{t}.test_set = { 'aging_sloane' };
 fitseq{t}.subset = { 'no107' }; % 'young'
@@ -2559,6 +2560,16 @@ fitseq{t}.extra_options = { 'peak_sensitivity', 2.055765, 'do_aslw', false, 'do_
 %
 
 % 'aod_mod', 0.715131
+t = t+1;
+end
+
+
+fitseq{t}.name = 'test masking';
+fitseq{t}.test_set = { 'complexfest', 'foley' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { '*peak_sensitivity', [2.98006 3], 'mask_self', 0.30362, 'mask_xo', -1.40724, 'mask_xn', -1.62345, 'mask_q', 0.510761 };
+fitseq{t}.extra_options = { 'do_spatial_pooling', false };
 t = t+1;
 
 
