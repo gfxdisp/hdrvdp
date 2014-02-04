@@ -90,8 +90,8 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 %   'surround_l' - [mean value of each color channel] luminance/intensity of the
 %      surround, which is assumed to be uniform outside the input images.
 %      The default value is 1e-5 (10^-5), which corresponds to almost
-%      absolute darkness. Note that surround_l=0 should be avoided. It is 
-%      unrealistic to expect absolutely no light in physically plausible 
+%      absolute darkness. Note that surround_l=0 should be avoided. It is
+%      unrealistic to expect absolutely no light in physically plausible
 %      environment. The special value -1 makes the surround surround_l
 %      equal to the geometric mean of the image.
 %   'spectral_emission' - name of the comma separated file that contains
@@ -124,8 +124,8 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 %
 % If you suspect the predictions are wrong, check first the Frequently
 % Asked Question section on the HDR-VDP-2 web-site
-% (http://hdrvdp.sourceforge.net). If it does not help, post your problem to 
-% the HDR-VDP discussion group: http://groups.google.com/group/hdrvdp 
+% (http://hdrvdp.sourceforge.net). If it does not help, post your problem to
+% the HDR-VDP discussion group: http://groups.google.com/group/hdrvdp
 % (preffered) or send an e-mail directly to the author.
 %
 % Copyright (c) 2011, Rafal Mantiuk <mantiuk@gmail.com>
@@ -235,15 +235,15 @@ metric_par.spectral_emission = IMG_E;
 % ==== Age-related effect ====
 
 if( metric_par.do_asl )
-  % Adjust sensitivity for the age related sensitivity loss
-  % TODO - this should be wavelength dependent effect
-  
-  age_lut = [20  30    40    50    60    70];
-  ASL_lut = [.0  .078  .156  .234  .312  .39];
-
-  asl = interp1( age_lut, ASL_lut, clamp( metric_par.age, age_lut(1), age_lut(end) ) );
-  metric_par.sensitivity_correction = metric_par.sensitivity_correction / 10^asl;
-  
+    % Adjust sensitivity for the age related sensitivity loss
+    % TODO - this should be wavelength dependent effect
+    
+    age_lut = [20  30    40    50    60    70];
+    ASL_lut = [.0  .078  .156  .234  .312  .39];
+    
+    asl = interp1( age_lut, ASL_lut, clamp( metric_par.age, age_lut(1), age_lut(end) ) );
+    metric_par.sensitivity_correction = metric_par.sensitivity_correction / 10^asl;
+    
 end
 
 
@@ -268,16 +268,16 @@ if( metric_par.do_aesl )
     
     % Empirical (neural) sensitivity loss as a function of age
     
-%    sens_loss = 10.^( (10^metric_par.aesl_slope_age + 10^metric_par.aesl_slope_freq*max(0,log2(band_freq)) )*max(0, metric_par.age-24) );    
-
-%    sens_loss = 10.^( (10^metric_par.aesl_slope_age + 10^metric_par.aesl_slope_freq*log2(band_freq).^2 )*max(0, metric_par.age-24) );    
+    %    sens_loss = 10.^( (10^metric_par.aesl_slope_age + 10^metric_par.aesl_slope_freq*max(0,log2(band_freq)) )*max(0, metric_par.age-24) );
+    
+    %    sens_loss = 10.^( (10^metric_par.aesl_slope_age + 10^metric_par.aesl_slope_freq*log2(band_freq).^2 )*max(0, metric_par.age-24) );
     
     
-%    sens_loss = 10.^( 10^metric_par.aesl_slope_age * max(0, metric_par.age-20) * log10(clamp( band_freq, 0.5, 32 )) * 10^metric_par.aesl_slope_freq );    
+    %    sens_loss = 10.^( 10^metric_par.aesl_slope_age * max(0, metric_par.age-20) * log10(clamp( band_freq, 0.5, 32 )) * 10^metric_par.aesl_slope_freq );
     
-%    CSF = CSF ./ repmat( sens_loss, [size(CSF,1) 1] );
+    %    CSF = CSF ./ repmat( sens_loss, [size(CSF,1) 1] );
     
-%    metric_par.sensitivity_correction = metric_par.sensitivity_correction / sens_loss;
+    %    metric_par.sensitivity_correction = metric_par.sensitivity_correction / sens_loss;
     
 end
 
@@ -295,8 +295,6 @@ end
 
 Q = 0; % quality correlate
 
-DD = {};
-
 % For each band
 for b = 1:b_count
     
@@ -304,7 +302,7 @@ for b = 1:b_count
     p = 10.^metric_par.mask_p;
     q = 10.^metric_par.mask_q;
     pf = (10.^metric_par.psych_func_slope)/p;
-        
+    
     % accumulate masking activity across orientations (cross-orientation
     % masking)
     mask_xo = zeros( get_band_size(B_T,b,1) );
@@ -318,8 +316,8 @@ for b = 1:b_count
     
     % REMOVED: Transform CSF linear sensitivity to the non-linear space of the
     % photoreceptor response
-%    CSF_b = CSF_b .* 1./hdrvdp_joint_rod_cone_sens_diff( 10.^log_La_rs, metric_par );
-        
+    %    CSF_b = CSF_b .* 1./hdrvdp_joint_rod_cone_sens_diff( 10.^log_La_rs, metric_par );
+    
     band_norm = 2^(b-1); % = 1/n_f from the paper
     band_mult = 1; %2^-(b-1);
     
@@ -328,17 +326,15 @@ for b = 1:b_count
         %excitation difference
         band_diff = (get_band(B_T,b,o) - get_band(B_R,b,o))*band_mult;
         ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
-
         
-
-        % weight differently low, medium and high frequencies        
-%        if( band_freq(b) <= 1 )
-%            ex_diff = ex_diff * 10^metric_par.w_low;
-%        elseif( band_freq(b) <= 6 )
-%            ex_diff = ex_diff * 10^metric_par.w_med;
-%        else
-%            ex_diff = ex_diff * 10^metric_par.w_high;
-%        end
+        % weight differently low, medium and high frequencies
+        %        if( band_freq(b) <= 1 )
+        %            ex_diff = ex_diff * 10^metric_par.w_low;
+        %        elseif( band_freq(b) <= 6 )
+        %            ex_diff = ex_diff * 10^metric_par.w_med;
+        %        else
+        %            ex_diff = ex_diff * 10^metric_par.w_high;
+        %        end
         
         if( b == b_count )
             % base band
@@ -350,10 +346,10 @@ for b = 1:b_count
         if( metric_par.do_masking )
             
             k_mask_self = 10.^metric_par.mask_self;
-            k_mask_xo = 10.^metric_par.mask_xo;            
+            k_mask_xo = 10.^metric_par.mask_xo;
             k_mask_xn = 10.^metric_par.mask_xn;
-
-            self_mask = mutual_masking( b, o );            
+            
+            self_mask = mutual_masking( b, o );
             
             mask_xn = zeros( size( self_mask ) );
             if( b > 1 )
@@ -362,55 +358,58 @@ for b = 1:b_count
             if( b < (b_count-1) )
                 mask_xn = mask_xn + max( imresize( mutual_masking( b+1, o ), size( self_mask ) ), 0 )/(band_norm*2);
             end
-                        
+            
             % correct activity for this particular channel
             band_mask_xo = max( mask_xo - self_mask, 0 );
- 
-
+            
+            
             switch metric_par.masking_model
                 case 'mul_norm'
                     N_mask = band_norm * (k_mask_self*(abs(self_mask./N_nCSF)/band_norm).^q + ...
                         k_mask_xo*(abs(band_mask_xo./N_nCSF)/band_norm).^q + ...
                         k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
-                case 'add_norm'                                
+                case 'add_norm'
                     N_mask = band_norm * (k_mask_self*(abs(self_mask-N_nCSF)/band_norm).^q + ...
                         k_mask_xo*(abs(band_mask_xo-N_nCSF)/band_norm).^q + ...
                         k_mask_xn*(abs(mask_xn-N_nCSF)).^q);
+                case 'add_norm_nf'
+                    N_mask = band_norm * (k_mask_self*(max(self_mask-N_nCSF,0)/band_norm).^q + ...
+                        k_mask_xo*(max(band_mask_xo-N_nCSF,0)/band_norm).^q + ...
+                        k_mask_xn*(max(mask_xn-N_nCSF,0)).^q);
             end
             
             
             D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
             
-            if( o == 1 )
-                DD{b} = D;
-            end
             
-%            if( b == b_count )
-%                D_bands = set_band( D_bands, b, o, D );
-%            else
-                D_bands = set_band( D_bands, b, o, sign_pow(D/band_norm, pf)*band_norm );
-%            end
+            %            if( b == b_count )
+            %                D_bands = set_band( D_bands, b, o, D );
+            %            else
+            D_bands = set_band( D_bands, b, o, sign_pow(D/band_norm, pf)*band_norm );
+            %            end
         else
             % NO masking
             D = ex_diff./N_nCSF.^p;
             D_bands = set_band( D_bands, b, o, sign_pow(D/band_norm, pf)*band_norm );
         end
         
-        % Quality prediction
-        w_f = interp1( metric_par.quality_band_freq, metric_par.quality_band_w, ...
-            clamp( band_freq(b), metric_par.quality_band_freq(end), metric_par.quality_band_freq(1) ) );
-        epsilon = 1e-12;
-        
-        % Mask the pixels that are almost identical in test and
-        % reference images. Improves predictions for small localized
-        % differences.
-        diff_mask_b = imresize( double(diff_mask), size( D ) );
-        D_p = D .* diff_mask_b;
-        
-        Q = Q + log( msre( D_p ) + epsilon ) * w_f / sum(D_bands.sz);
-
-        if( metric_par.do_quality_raw_data )
-            qres = quality_pred_band( qres, D_p, b, o );
+        if( metric_par.do_quality )
+            % Quality prediction
+            w_f = interp1( metric_par.quality_band_freq, metric_par.quality_band_w, ...
+                clamp( band_freq(b), metric_par.quality_band_freq(end), metric_par.quality_band_freq(1) ) );
+            epsilon = 1e-12;
+            
+            % Mask the pixels that are almost identical in test and
+            % reference images. Improves predictions for small localized
+            % differences.
+            diff_mask_b = imresize( double(diff_mask), size( D ) );
+            D_p = D .* diff_mask_b;
+            
+            Q = Q + log( msre( D_p ) + epsilon ) * w_f / sum(D_bands.sz);
+            
+            if( metric_par.do_quality_raw_data )
+                qres = quality_pred_band( qres, D_p, b, o );
+            end
         end
         
     end
@@ -435,8 +434,11 @@ res.P_det = max( res.P_map(:) );
 
 res.C_map = S_map;
 res.C_max = max( S_map(:) );
-res.Q = Q;
-res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
+
+if( metric_par.do_quality )
+    res.Q = Q;
+    res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
+end
 
 if( metric_par.do_quality_raw_data )
     res.qres = qres;
@@ -444,11 +446,11 @@ end
 
     function m = mutual_masking( b, o )
         m = min( abs(get_band(B_T,b,o)), abs(get_band(B_R,b,o)) );
-        % simplistic phase-uncertainty mechanism 
+        % simplistic phase-uncertainty mechanism
         % TODO - improve it
         
         if( metric_par.pu_dilate == -1 )
-        
+            
             F = ones( 3, 3 );
             m = conv2( m, F/numel(F), 'same');
         else

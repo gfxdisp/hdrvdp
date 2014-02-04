@@ -2564,6 +2564,7 @@ t = t+1;
 end
 
 
+if( 0 )
 fitseq{t}.name = 'test masking';
 fitseq{t}.test_set = { 'complexfest', 'foley' };
 fitseq{t}.subset = { };
@@ -2571,6 +2572,28 @@ fitseq{t}.test_subset = {  };
 fitseq{t}.fit_params = { '*peak_sensitivity', [2.98006 3], 'mask_self', 0.30362, 'mask_xo', -1.40724, 'mask_xn', -1.62345, 'mask_q', 0.510761 };
 fitseq{t}.extra_options = { 'do_spatial_pooling', false };
 t = t+1;
+end
 
+if( 1 )
+fitseq{t}.name = 'aging final';
+fitseq{t}.test_set = { 'aging_sloane' };
+fitseq{t}.subset = { 'no107' }; % 'young'
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'aesl_slope_freq', -2.79845, 'aesl_base', -0.10544  }; %
+fitseq{t}.extra_options = { 'peak_sensitivity', 3.320854, 'do_aslw', false, 'do_sl', false, 'do_aesl', true, 'do_aod', true, ...
+    'do_cie_glare', true, 'do_mtf_aging', false, 'do_slum', true, 'do_asl', false, ...
+    'aod_mod', 1, 'do_spatial_pooling', false  }; % 'aesl_slope_age', -1.0862,
+t = t+1;
+end
+
+if( 0 )
+fitseq{t}.name = 'test masking';
+fitseq{t}.test_set = { 'complexfest', 'foley' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { '*peak_sensitivity', [3.576875 3.576875], 'mask_self', 1.66823, 'mask_xo', 1.38364, 'mask_xn', -1.87114 };
+fitseq{t}.extra_options = { 'do_spatial_pooling', false };
+t = t+1;
+end
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );
