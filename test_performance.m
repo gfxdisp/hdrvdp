@@ -5,7 +5,7 @@ reference = pfs_read_luminance( 'threshold_stimuli/hex_patterns/stimuli/r_12.exr
 
 tic
 
-options = { 'do_sl', false, 'do_asl', true, 'age', 75 }; %{ 'no_masking', 'true' };
+options = { 'do_sl', false, 'do_asl', true, 'age', 75, 'do_quality', true }; %{ 'no_masking', 'true' };
 
 res = hdrvdp( test, reference, 'luminance', 30, options );
 
