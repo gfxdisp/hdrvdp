@@ -9,7 +9,7 @@ Always check for the latest release of the metric at:
 
 http://hdrvdp.sourceforge.net/
 
-The current version and the list of changes can be found in the
+The current version number and the list of changes can be found in the
 ChangeLog.txt.
 
 -----------------------------------------------------------------
