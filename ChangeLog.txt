@@ -1,6 +1,8 @@
 30 April 2013 HDR-VDP 2.1.4
 
    * New improved hdrvdp_visualize.m
+   * Surround luminance (surround_l) is set to very low luminance (1e-5) by default
+   
 
 
 21 January 2013 HDR-VDP 2.1.3
