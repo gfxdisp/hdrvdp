@@ -2421,8 +2421,9 @@ end
 %    'do_spatial_pooling', false }; %'peak_sensitivity', 4
 % 'psych_func_slope', 0, 'mask_p', 0,
 %    'do_spatial_pooling', false,  ...
-t = t+1;
 
+
+if( 0 )
 fitseq{t}.name = 'mask fit';
 fitseq{t}.test_set = { 'complexfest' };
 fitseq{t}.subset = {  };
@@ -2430,6 +2431,27 @@ fitseq{t}.test_subset = {  };
 fitseq{t}.fit_params = { 'peak_sensitivity', [ 2.2 ], ...
     'do_spatial_pooling', false };
 fitseq{t}.extra_options = {  };
+t = t+1;
+end
+
+if( 0 )
+fitseq{t}.name = 'scotopic';
+fitseq{t}.test_set = { 'csfla' };
+fitseq{t}.subset = {  };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 2.4 };
+fitseq{t}.extra_options = {  };
+t = t+1;
+
+end
+
+fitseq{t}.name = 'test aging';
+fitseq{t}.test_set = { 'aging_sloane' };
+fitseq{t}.subset = { }; %'young'
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { };
+fitseq{t}.extra_options = { 'peak_sensitivity', 2.050792 , 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', false, ...
+    'do_cie_glare', false, 'do_mtf_aging', true };
 t = t+1;
 
 

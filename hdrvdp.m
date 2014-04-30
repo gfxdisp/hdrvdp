@@ -278,9 +278,9 @@ for b = 1:b_count
         band_diff = (get_band(B_T,b,o) - get_band(B_R,b,o))*band_mult;
         ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
         
-%        if( b > 4 )
-%            ex_diff = zeros(size(ex_diff));
-%        end
+        if( b > 4 )
+            ex_diff = zeros(size(ex_diff));
+        end
         
         if( b == b_count )
             % base band

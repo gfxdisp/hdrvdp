@@ -7,6 +7,13 @@ function Y = clamp( X, min, max )
 % This is an experimental code for internal use. Do not redistribute.
 
   Y = X;
-  Y(X<min) = min;
-  Y(X>max) = max;
+
+if( isa( X, 'single' ) )
+  Y(X<min) = single(min);
+  Y(X>max) = single(max);
+else
+  Y(X<min) = double(min);
+  Y(X>max) = double(max);    
+end
+
 end
