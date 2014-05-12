@@ -46,6 +46,7 @@ metric_par.mask_self = 0.189065;
 metric_par.mask_xo = 0.449199;
 metric_par.mask_xn = 1.52512;
 metric_par.mask_q = 0.49576;
+metric_par.si_size = -0.034244;
 
 metric_par.psych_func_slope = log10(3.5);
 metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;

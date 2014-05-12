@@ -292,6 +292,9 @@ for b = 1:b_count
         
         %excitation difference
         band_diff = (get_band(B_T,b,o) - get_band(B_R,b,o))*band_mult;
+        
+        band_diff = blur_gaussian( band_diff, 10^metric_par.si_size );
+        
         ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
         
         if( b == b_count )
@@ -303,9 +306,9 @@ for b = 1:b_count
         
         if( metric_par.do_masking )
             
-            k_mask_self = 10.^metric_par.mask_self;
-            k_mask_xo = 10.^metric_par.mask_xo;            
-            k_mask_xn = 10.^metric_par.mask_xn;
+            k_mask_self = 10.^metric_par.mask_self; % self-masking
+            k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
+            k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
 
             self_mask = mutual_masking( b, o );            
             
@@ -387,8 +390,11 @@ end
         m = min( abs(get_band(B_T,b,o)), abs(get_band(B_R,b,o)) );
         % simplistic phase-uncertainty mechanism 
         % TODO - improve it
-        F = ones( 3, 3 );
-        m = conv2( m, F/numel(F), 'same');
+        
+        m = blur_gaussian( m, 10^metric_par.si_size );
+        
+%        F = ones( 3, 3 );
+%        m = conv2( m, F/numel(F), 'same');
     end
 
 end
