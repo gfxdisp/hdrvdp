@@ -37,7 +37,8 @@ metric_par.do_mtf = true;
 metric_par.do_spatial_pooling = false;
 metric_par.noise_model = true;
 metric_par.do_quality_raw_data = false; % for development purposes only
-
+metric_par.do_si_gauss = true;
+metric_par.si_size = 1.008;
 
 metric_par.steerpyr_filter = 'sp3Filters';
 
