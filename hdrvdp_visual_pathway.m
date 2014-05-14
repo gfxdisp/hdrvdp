@@ -62,19 +62,10 @@ IMG_E = metric_par.spectral_emission;
 % Precompute photoreceptor non-linearity
 % =================================
 
-c_l = logspace( -5, 5, 2048 );
+pn = hdrvdp_get_from_cache( 'pn', [metric_par.rod_sensitivity metric_par.csf_sa], @() create_pn_jnd( metric_par ) );
 
-s_A = hdrvdp_joint_rod_cone_sens( c_l, metric_par );
-s_R = hdrvdp_rod_sens( c_l, metric_par ) * 10.^metric_par.rod_sensitivity;
-
-% s_C = s_L = S_M
-s_C = 0.5 * interp1( c_l, max(s_A-s_R, 1e-3), min( c_l*2, c_l(end) ) );
-
-[pn_Y{1} pn_jnd{1}] = build_jndspace_from_S( log10(c_l), s_C );
-[pn_Y{2} pn_jnd{2}] = build_jndspace_from_S( log10(c_l), s_R );
-
-pn_jnd{1} = pn_jnd{1} * metric_par.sensitivity_correction;
-pn_jnd{2} = pn_jnd{2} * metric_par.sensitivity_correction;
+pn.jnd{1} = pn.jnd{1} * metric_par.sensitivity_correction;
+pn.jnd{2} = pn.jnd{2} * metric_par.sensitivity_correction;
 
 
 % =================================
@@ -134,8 +125,8 @@ for k=[1:2 4] % ignore S - does not influence luminance
         ii = k;
     end
     
-    P_LMR(:,:,ii) = pointOp( log10( clamp(R_LMSR(:,:,k), 10^pn_Y{ph_type}(1), 10^pn_Y{ph_type}(end)) ), ...
-        pn_jnd{ph_type}, pn_Y{ph_type}(1), pn_Y{ph_type}(2)-pn_Y{ph_type}(1), 0 );
+    P_LMR(:,:,ii) = pointOp( log10( clamp(R_LMSR(:,:,k), 10^pn.Y{ph_type}(1), 10^pn.Y{ph_type}(end)) ), ...
+        pn.jnd{ph_type}, pn.Y{ph_type}(1), pn.Y{ph_type}(2)-pn.Y{ph_type}(1), 0 );
     
 %    surround_P_LMR(ii) = interp1( pn_Y{ph_type}, pn_jnd{ph_type}, ...
 %        log10( clamp(surround_LMSR(k), 10^pn_Y{ph_type}(1), 10^pn_Y{ph_type}(end)) ) );
@@ -247,4 +238,20 @@ jnd = cumtrapz( l, dL );
 
 end
 
+function pn = create_pn_jnd( metric_par )
+% Create lookup tables for intensity -> JND mapping
 
+c_l = logspace( -5, 5, 2048 );
+
+s_A = hdrvdp_joint_rod_cone_sens( c_l, metric_par );
+s_R = hdrvdp_rod_sens( c_l, metric_par ) * 10.^metric_par.rod_sensitivity;
+
+% s_C = s_L = S_M
+s_C = 0.5 * interp1( c_l, max(s_A-s_R, 1e-3), min( c_l*2, c_l(end) ) );
+
+pn = struct();
+
+[pn.Y{1} pn.jnd{1}] = build_jndspace_from_S( log10(c_l), s_C );
+[pn.Y{2} pn.jnd{2}] = build_jndspace_from_S( log10(c_l), s_R );
+
+end
