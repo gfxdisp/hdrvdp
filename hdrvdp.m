@@ -349,6 +349,7 @@ for b = 1:b_count
         end
         
         % Quality prediction
+        % test
         w_f = interp1( metric_par.quality_band_freq, metric_par.quality_band_w, ...
             clamp( band_freq(b), metric_par.quality_band_freq(end), metric_par.quality_band_freq(1) ) );
         epsilon = 1e-12;
