@@ -2577,10 +2577,10 @@ end
 
 fitseq{t}.name = 'csf testing';
 fitseq{t}.test_set = { 'csfla' };
-fitseq{t}.subset = { };
-fitseq{t}.test_subset = {};
-fitseq{t}.fit_params = { 'peak_sensitivity', 2.6 };
-fitseq{t}.extra_options = { };
+fitseq{t}.subset = { 'quick'};
+fitseq{t}.test_subset = { };
+fitseq{t}.fit_params = { 'peak_sensitivity', 3.6532 };
+fitseq{t}.extra_options = { 'do_cie_glare', false, 'do_aesl', false, 'do_slum', false, 'masking_model', 'mul_norm' };
 t = t+1;
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );
