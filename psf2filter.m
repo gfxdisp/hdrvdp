@@ -43,9 +43,10 @@ rho = atan( sqrt( XX.^2 + YY.^2 ) / d )*180/pi;
 filt = zeros( size(rho) );
 filt(rho > hd_thresh) = psf( rho(rho > hd_thresh), pix_area ); 
 
-if( 0 )
+if( 0 )    
     psf_mval = psf( hd_thresh, pix_area );
     filt( rho <= hd_thresh ) = psf_mval;
+    % This is a bit of a nonsense - integral should be used instead of sum
     f_sum = sum(filt(:));
     if( psf_mval > (1-f_sum) )
         warning( 'bad PSF filter' );
@@ -64,7 +65,7 @@ d_size = (br-ul)+1;
 size_md2 = size_m2 - [(ul(1)-1) (ul(2)-1)]*pix_m + pix_m/2;
 
 [XX YY] = meshgrid( linspace( -size_md2(2), size_md2(2), d_size(2)*sampl_rate + 1 )-pix_m/2, ...
-                    linspace( -size_md2(1), size_md2(1), d_size(2)*sampl_rate + 1 )-pix_m/2 );
+                    linspace( -size_md2(1), size_md2(1), d_size(1)*sampl_rate + 1 )-pix_m/2 );
                 
 
 rho_d = atan( sqrt( XX.^2 + YY.^2 ) / d )*180/pi;

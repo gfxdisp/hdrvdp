@@ -2563,6 +2563,7 @@ fitseq{t}.extra_options = { 'peak_sensitivity', 2.055765, 'do_aslw', false, 'do_
 t = t+1;
 end
 
+if( 0 )
 
 fitseq{t}.name = 'test masking';
 fitseq{t}.test_set = { 'complexfest', 'foley' };
@@ -2572,5 +2573,14 @@ fitseq{t}.fit_params = { '*peak_sensitivity', [2.98006 3], 'mask_self', 0.30362,
 fitseq{t}.extra_options = { 'do_spatial_pooling', false };
 t = t+1;
 
+end
+
+fitseq{t}.name = 'csf testing';
+fitseq{t}.test_set = { 'csfla' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = {};
+fitseq{t}.fit_params = { 'peak_sensitivity', 2.6 };
+fitseq{t}.extra_options = { };
+t = t+1;
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );
