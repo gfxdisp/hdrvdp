@@ -2449,6 +2449,7 @@ t = t+1;
 
 end
 
+if( 0 )
 fitseq{t}.name = 'test color quantization';
 fitseq{t}.test_set = { 'color_quantization_2b_diff_luma' };
 fitseq{t}.subset = { };
@@ -2464,6 +2465,28 @@ fitseq{t}.test_subset = { };
 fitseq{t}.fit_params = { 'peak_sensitivity', 4.277 };
 fitseq{t}.extra_options = { 'do_spatial_pooling', true, 'do_masking', true, 'do_mtf', true, 'do_si_gauss', false };
 t = t+1;
+end
+
+if( 0 )
+fitseq{t}.name = 'spatial_int';
+fitseq{t}.test_set = { 'csfla' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = { };
+fitseq{t}.fit_params = { 'peak_sensitivity', 2.9, 'si_size', 1.008 };
+fitseq{t}.extra_options = { 'do_si_gauss', true };
+t = t+1;
+
+end
+
+
+fitseq{t}.name = 'masking';
+fitseq{t}.test_set = { 'foley', 'complexfest' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = { };
+fitseq{t}.fit_params = { '*peak_sensitivity', [3 3], 'mask_self', 0.184418, 'mask_xo', 0.44451, 'mask_xn', 1.45171, 'mask_q', 0.513536, 'mm_size', 0.478088 };
+fitseq{t}.extra_options = { 'do_si_gauss', true };
+t = t+1;
+
 
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );

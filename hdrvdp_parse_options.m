@@ -37,17 +37,30 @@ metric_par.do_mtf = true;
 metric_par.do_spatial_pooling = false;
 metric_par.noise_model = true;
 metric_par.do_quality_raw_data = false; % for development purposes only
-metric_par.do_si_gauss = false;
-metric_par.si_size = 1.008;
+metric_par.do_si_gauss = true;
+metric_par.si_size = 0.478088;
 
 metric_par.steerpyr_filter = 'sp3Filters';
 
 metric_par.mask_p = 0.544068;
+
+if( 0 )
 metric_par.mask_self = 0.189065;
 metric_par.mask_xo = 0.449199;
 metric_par.mask_xn = 1.52512;
 metric_par.mask_q = 0.49576;
+end
+
+% Best fit for the current SI & masking model
+metric_par.mask_self = 0.104823;
+metric_par.mask_xo = -0.493116;
+metric_par.mask_xn = 0.056448;
+metric_par.mask_q = 0.402065;
+metric_par.mm_size = 0.378862;
+
 metric_par.si_size = -0.034244;
+
+
 
 metric_par.psych_func_slope = log10(3.5);
 metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;

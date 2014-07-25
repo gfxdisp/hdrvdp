@@ -297,7 +297,8 @@ for b = 1:b_count
             band_scale = size(band_diff,1)/size(test,1);
             % Sigma grows with lower frequencies to subtend a similar number of
             % cycles. Note that the scale differs between the bands.
-            sigma = 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale;
+            sigma = 10^metric_par.si_size * metric_par.pix_per_deg * band_scale;
+%            sigma = 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale;
             local_sum = fast_gauss( abs(band_diff), sigma, false );
             ex_diff = (sign_pow(band_diff/band_norm, p-1) * band_norm) .* local_sum;
         else
@@ -401,7 +402,12 @@ end
         % TODO - improve it
         
         if( metric_par.do_si_gauss ) 
-            m = blur_gaussian( m, 10^metric_par.si_size );
+
+%            band_scale = size(m,1)/size(test,1);
+%            sigma = 10^metric_par.si_size * metric_par.pix_per_deg * band_scale;
+%            m = fast_gauss( m, sigma, true );
+            
+            m = blur_gaussian( m, 10^metric_par.mm_size);
         
         else
             F = ones( 3, 3 );
