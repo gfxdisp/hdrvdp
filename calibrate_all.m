@@ -2565,14 +2565,6 @@ end
 
 if( 0 )
 
-fitseq{t}.name = 'test masking';
-fitseq{t}.test_set = { 'complexfest', 'foley' };
-fitseq{t}.subset = { };
-fitseq{t}.test_subset = {  };
-fitseq{t}.fit_params = { '*peak_sensitivity', [2.98006 3], 'mask_self', 0.30362, 'mask_xo', -1.40724, 'mask_xn', -1.62345, 'mask_q', 0.510761 };
-fitseq{t}.extra_options = { 'do_spatial_pooling', false };
-t = t+1;
-
 end
 
 if( 0 )
@@ -2587,12 +2579,25 @@ t = t+1;
 
 end
 
+if( 0 )
 fitseq{t}.name = 'Rovamo';
 fitseq{t}.test_set = 'rovamo';
 fitseq{t}.subset = { '18'};
 fitseq{t}.fit_params = { 'peak_sensitivity', 3.6532 };
 fitseq{t}.extra_options = { 'do_cie_glare', false, 'do_aesl', false, 'do_slum', false, 'masking_model', 'mul_norm' };
 t = t+1;
+end
+
+fitseq{t}.name = 'test masking';
+fitseq{t}.test_set = { 'foley' };
+%fitseq{t}.test_set = { 'complexfest', 'foley' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = {  };
+%fitseq{t}.fit_params = { '*peak_sensitivity', [2.98006 3] };
+fitseq{t}.fit_params = { 'peak_sensitivity', [2.5], 'mask_self', 1.5, 'mask_xo', 1.5, 'mask_xn', 1.5, 'mask_q', 0.510761 };
+%fitseq{t}.fit_params = { '*peak_sensitivity', [2.5 2.5], 'mask_self', 0.5, 'mask_xo', 0.5, 'mask_xn', 0.5, 'mask_q', 0.510761 };
+fitseq{t}.extra_options = { 'do_spatial_pooling', false };
+t = t+1; 
 
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );
