@@ -293,9 +293,17 @@ for b = 1:b_count
         %excitation difference
         band_diff = (get_band(B_T,b,o) - get_band(B_R,b,o))*band_mult;
         
-        band_diff = blur_gaussian( band_diff, 10^metric_par.si_size );
+        if( metric_par.do_si_gauss )            
+            band_scale = size(band_diff,1)/size(test,1);
+            % Sigma grows with lower frequencies to subtend a similar number of
+            % cycles. Note that the scale differs between the bands.
+            sigma = 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale;
+            local_sum = fast_gauss( abs(band_diff), sigma, false );
+            ex_diff = (sign_pow(band_diff/band_norm, p-1) * band_norm) .* local_sum;
+        else
+            ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
+        end
         
-        ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
         
         if( b == b_count )
             % base band
@@ -341,6 +349,7 @@ for b = 1:b_count
         end
         
         % Quality prediction
+        % test
         w_f = interp1( metric_par.quality_band_freq, metric_par.quality_band_w, ...
             clamp( band_freq(b), metric_par.quality_band_freq(end), metric_par.quality_band_freq(1) ) );
         epsilon = 1e-12;
@@ -391,10 +400,13 @@ end
         % simplistic phase-uncertainty mechanism 
         % TODO - improve it
         
-        m = blur_gaussian( m, 10^metric_par.si_size );
+        if( metric_par.do_si_gauss ) 
+            m = blur_gaussian( m, 10^metric_par.si_size );
         
-%        F = ones( 3, 3 );
-%        m = conv2( m, F/numel(F), 'same');
+        else
+            F = ones( 3, 3 );
+            m = conv2( m, F/numel(F), 'same');
+        end
     end
 
 end
@@ -453,4 +465,16 @@ M = [ 3.240708 -1.537259 -0.498570;
 
 RGB = reshape( (M * reshape( XYZ, [size(XYZ,1)*size(XYZ,2) 3] )')', ...
     [size(XYZ,1) size(XYZ,2) 3] );
+end
+
+
+function Y = spatial_summation( X, sigma )
+% Essentilally a non-normalized Gaussian filter
+% 
+
+ksize = round(sigma*6);
+h = fspecial( 'gaussian', ksize, sigma );
+h = h / max(h(:));
+Y = imfilter( X, h, 'replicate' );
+    
 end

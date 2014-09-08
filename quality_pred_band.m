@@ -2,7 +2,7 @@ function qres = quality_pred_band( qres, B, b, o )
 
 metrics = { @msre, @minkowski_01, @minkowski_05, @minkowski_4, @minkowski_8, @minkowski_16, @max, @sigmoid };
 
-band_w = [ 11.3641 5.5057 4.1138 0.7908 -0.7049 2.4934 6.4972 ];
+band_w = [ 11.3641 5.5057 4.1138 0.7908 -0.7049 2.4934 6.4972 1 1 1 ];
     
 for mm=1:length(metrics)
     if( ischar( b ) )
