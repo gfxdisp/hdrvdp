@@ -22,7 +22,8 @@ function metric_par = hdrvdp_parse_options( options )
 % Peak contrast from Daly's CSF for L_adapt = 30 cd/m^2
 daly_peak_contrast_sens = 0.006894596;
 
-metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.355708; 
+%metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.355708; 
+metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.5; 
 
 metric_par.view_dist = 0.5;
 
@@ -92,7 +93,10 @@ metric_par.mtf_params_b = [0.028 0.37 37 360];
 
 metric_par.quality_band_freq = [15 7.5 3.75 1.875 0.9375 0.4688 0.2344];
 
-metric_par.quality_band_w = [0.2963    0.2111    0.1737    0.0581   -0.0280    0.0586    0.2302];
+%metric_par.quality_band_w = [0.2963    0.2111    0.1737    0.0581   -0.0280    0.0586    0.2302];
+
+% New quality calibration: LDR + HDR datasets - paper to be published
+metric_par.quality_band_w = [0.2832    0.2142    0.2690    0.0398    0.0003    0.0003    0.0002 ];
 
 metric_par.quality_logistic_q1 = 4.446;
 metric_par.quality_logistic_q2 = 0.8994;
