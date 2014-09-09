@@ -1,9 +1,9 @@
-30 April 2013 HDR-VDP 2.1.4
+9 September 2014 HDR-VDP 2.1.4
 
    * New improved hdrvdp_visualize.m
    * Surround luminance (surround_l) is set to very low luminance (1e-5) by default
-   
-
+   * Improved quality predictions (pooling function optimized for HDR quality data set).
+   * Minor performance improvement (caching)
 
 21 January 2013 HDR-VDP 2.1.3
 

@@ -23,7 +23,7 @@ function metric_par = hdrvdp_parse_options( options )
 daly_peak_contrast_sens = 0.006894596;
 
 %metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.355708; 
-metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.5; 
+metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.4; 
 
 metric_par.view_dist = 0.5;
 
@@ -35,7 +35,7 @@ metric_par.orient_count = 4; % the number of orientations to consider
 % Various optional features
 metric_par.do_masking = true;
 metric_par.do_mtf = true;
-metric_par.do_spatial_pooling = false;
+metric_par.do_spatial_pooling = true;
 metric_par.noise_model = true;
 metric_par.do_quality_raw_data = false; % for development purposes only
 metric_par.do_si_gauss = false;
@@ -99,8 +99,8 @@ metric_par.quality_band_freq = [15 7.5 3.75 1.875 0.9375 0.4688 0.2344];
 % New quality calibration: LDR + HDR datasets - paper to be published
 metric_par.quality_band_w = [0.2832    0.2142    0.2690    0.0398    0.0003    0.0003    0.0002 ];
 
-metric_par.quality_logistic_q1 = 4.446;
-metric_par.quality_logistic_q2 = 0.8994;
+metric_par.quality_logistic_q1 = 3.455;
+metric_par.quality_logistic_q2 = 0.8886;
 
 metric_par.calibration_date = '30 Aug 2011';
 

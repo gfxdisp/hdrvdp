@@ -20,8 +20,8 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 %   C_max - maximum threshold normalized contrast, so that C_max=1
 %           corresponds to the detection threshold (P_det=0.5).
 %   Q     - Quality correlate (higher value, lower quality).
-%   Q_MOS - Mean-opinion-score prediction (from 0 to 100, where 100 is the
-%           highest quality)
+%   Q_MOS - [Depreciated, do not use] Mean-opinion-score prediction 
+%           (from 0 to 100, where 100 is the highest quality) 
 %
 % Test and references images are matrices of size (height, width,
 % channel_count). If there is only one channel, it is assumed to be
