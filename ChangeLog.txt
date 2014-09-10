@@ -1,8 +1,9 @@
-9 September 2014 HDR-VDP 2.1.4
+10 September 2014 HDR-VDP 2.1.4
 
+   * Improved quality predictions (pooling function optimized for HDR quality data set).
+   * matlabPyrTools bundled with HDR-VDP-2 for easier installation
    * New improved hdrvdp_visualize.m
    * Surround luminance (surround_l) is set to very low luminance (1e-5) by default
-   * Improved quality predictions (pooling function optimized for HDR quality data set).
    * Minor performance improvement (caching)
 
 21 January 2013 HDR-VDP 2.1.3

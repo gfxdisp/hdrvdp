@@ -152,7 +152,17 @@ end
 
 
 if( ~exist( 'reconSpyr', 'file' ) )
-    error( 'matlabPyrTools not found. Download it from http://www.cns.nyu.edu/~lcv/software.html and add to the matlab path' );
+    % If matlabPyrTools not in the path, add them now
+    
+    % Get the path to the hdrvdp directory
+    [pathstr, name, ext, versn] = fileparts(mfilename( 'fullpath' ));
+    
+    addpath( fullfile( pathstr, 'matlabPyrTools_1.4_fixed' ));
+    
+    % Re-check if everything went OK
+    if( ~exist( 'reconSpyr', 'file' ) )
+        error( 'Failed to add matlabPyrTools to the path.' );
+    end
 end
 
 metric_par = hdrvdp_parse_options( options );
