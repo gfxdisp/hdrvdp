@@ -41,6 +41,9 @@ metric_par.do_quality_raw_data = false; % for development purposes only
 metric_par.do_si_gauss = false;
 metric_par.si_size = 1.008;
 
+% Warning messages
+metric_par.disable_lowvals_warning = false;
+
 metric_par.steerpyr_filter = 'sp3Filters';
 
 metric_par.mask_p = 0.544068;

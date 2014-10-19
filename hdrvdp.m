@@ -128,6 +128,20 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 % the HDR-VDP discussion group: http://groups.google.com/group/hdrvdp 
 % (preffered) or send an e-mail directly to the author.
 %
+% REFERENCES
+% 
+% The metric is described in the paper: 
+% Mantiuk, Rafat, Kil Joong Kim, Allan G. Rempel, and Wolfgang Heidrich.
+% ?HDR-VDP-2: A Calibrated Visual Metric for Visibility and 
+%  Quality Predictions in All Luminance Conditions.? 
+% ACM Trans. Graph (Proc. SIGGRAPH) 30, no. 4 (July 01, 2011): 1. 
+% doi:10.1145/2010324.1964935.
+% 
+% When refering to the metric, please cite the paper above and include the
+% version number, for example "HDR-VDP-2.2.0". To check the version number,
+% see the ChangeLog.txt. To check the version in the code, call
+% hdrvdp_version.txt.
+%
 % Copyright (c) 2011, Rafal Mantiuk <mantiuk@gmail.com>
 
 % Permission to use, copy, modify, and/or distribute this software for any
@@ -178,37 +192,42 @@ end
 % Load spectral emission curves
 img_channels = size( test, 3 );
 
-if( strcmp( metric_par.color_encoding, 'luminance' ) )
-    if( img_channels ~= 1 )
-        error( 'Only one channel must be provided for "luminance" color encoding' );
-    end
-elseif( strcmp( metric_par.color_encoding, 'luma-display' ) )
-    if( img_channels ~= 1 )
-        error( 'Only one channel must be provided for "luma-display" color encoding' );
-    end
-    test = display_model( test, 2.2, 99, 1 );
-    reference = display_model( reference, 2.2, 99, 1 );
-elseif( strcmp( metric_par.color_encoding, 'sRGB-display' ) )
-    if( img_channels ~= 3 )
-        error( 'Exactly 3 color channels must be provided for "sRGB-display" color encoding' );
-    end
-    test = display_model_srgb( test );
-    reference = display_model_srgb( reference );
-elseif( strcmp( metric_par.color_encoding, 'rgb-bt.709' ) )
-    if( img_channels ~= 3 )
-        error( 'Exactly 3 color channels must be provided for "rgb-bt.709" color encoding' );
-    end
-elseif( strcmp( metric_par.color_encoding, 'XYZ' ) )
-    if( img_channels ~= 3 )
-        error( 'Exactly 3 color channels must be provided for "XYZ" color encoding' );
-    end
-    test = xyz2rgb( test );
-    reference = xyz2rgb( reference );
-elseif( strcmp( metric_par.color_encoding, 'generic' ) )
-    if( isempty( metric_par.spectral_emission ) )
-        error( '"spectral_emission" option must be specified when using the "generic" color encoding' );
-    end
+switch lower( metric_par.color_encoding )
+    case 'luminance'
+        if( img_channels ~= 1 )
+            error( 'Only one channel must be provided for "luminance" color encoding' );
+        end
+        check_if_values_plausible( test, metric_par );
+    case 'luma-display'
+        if( img_channels ~= 1 )
+            error( 'Only one channel must be provided for "luma-display" color encoding' );
+        end
+        test = display_model( test, 2.2, 99, 1 );
+        reference = display_model( reference, 2.2, 99, 1 );
+    case 'srgb-display'
+        if( img_channels ~= 3 )
+            error( 'Exactly 3 color channels must be provided for "sRGB-display" color encoding' );
+        end
+        test = display_model_srgb( test );
+        reference = display_model_srgb( reference );        
+    case 'rgb-bt.709'
+        if( img_channels ~= 3 )
+            error( 'Exactly 3 color channels must be provided for "rgb-bt.709" color encoding' );
+        end
+        check_if_values_plausible( test(:,:,2), metric_par );
+    case 'xyz'
+        if( img_channels ~= 3 )
+            error( 'Exactly 3 color channels must be provided for "XYZ" color encoding' );
+        end
+        test = xyz2rgb( test );
+        reference = xyz2rgb( reference );
+        check_if_values_plausible( test(:,:,2), metric_par );
+    case 'generic'
+        if( isempty( metric_par.spectral_emission ) )
+            error( '"spectral_emission" option must be specified when using the "generic" color encoding' );
+        end
 end
+
 
 if( metric_par.surround_l == -1 )
     % If surround_l is set to -1, use the geometric (log) mean of each color
@@ -487,4 +506,19 @@ h = fspecial( 'gaussian', ksize, sigma );
 h = h / max(h(:));
 Y = imfilter( X, h, 'replicate' );
     
+end
+
+function check_if_values_plausible( img, metric_par )
+% Check if the image is in plausible range and report a warning if not.
+% This is because the metric is often misused and used for with
+% non-absolute luminace data.
+
+if( ~metric_par.disable_lowvals_warning )
+    if( max(img(:)) <= 1 ) 
+        warning( 'hdrvdp:lowvals', [ 'The images contain very low physical values, below 1 cd/m^2. ' ...
+            'The passed values are most probably not scaled in absolute units, as requied for this color encoding. ' ...
+            'See ''doc hdrvdp'' for details. To disable this wanrning message, add option { ''disable_lowvals_warning'', ''true'' }.' ] );
+    end
+end
+
 end
