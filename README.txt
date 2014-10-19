@@ -13,26 +13,14 @@ The current version number and the list of changes can be found in the
 ChangeLog.txt.
 
 -----------------------------------------------------------------
-To install the metric:
+To install the metric just add the hdrvdp directory to the matlab path. 
 
-1. Download matlabPyrTools from http://www.cns.nyu.edu/~lcv/software.html or 
-   from the hdrvdp web page (http://hdrvdp.sourceforge.net/). 
+HDR-VDP-2 requres matlabPyrTools (http://www.cns.nyu.edu/~lcv/software.html).
+The first invocation of the hdrvdp() function will add matlabPyrTools 
+automatically to the matlab path. If you already have matlabPyrTools in 
+the path, the metric may fail, as HDR-VDP-2 requires a patched version of 
+that toolbox. 
 
-2. Add matlabPyrTools to the matlab path
-
-   It is important to compile and installed MEX files for
-   matlabPyrTools (check REAME and the MEX directory). The metric may
-   return different results if matlabPyrTools is used without compiled
-   MEX files.
-
-   If you are using matlabPyrTools 1.4, you will need to install a
-   patch. Refer to the project web-site
-   (http://hdrvdp.sourceforge.net/) for more information.
-
-   The matlabPyrTools downloaded from the hdrvdp web pages is already 
-   patched.
-
-3. Add the hdrvdp directory to the matlab path
 
 -----------------------------------------------------------------
 To run the metric:

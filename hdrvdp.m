@@ -138,7 +138,7 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 % doi:10.1145/2010324.1964935.
 % 
 % When refering to the metric, please cite the paper above and include the
-% version number, for example "HDR-VDP-2.2.0". To check the version number,
+% version number, for example "HDR-VDP 2.2.0". To check the version number,
 % see the ChangeLog.txt. To check the version in the code, call
 % hdrvdp_version.txt.
 %
@@ -171,7 +171,7 @@ if( ~exist( 'reconSpyr', 'file' ) )
     % Get the path to the hdrvdp directory
     [pathstr, name, ext, versn] = fileparts(mfilename( 'fullpath' ));
     
-    addpath( fullfile( pathstr, 'matlabPyrTools_1.4_fixed' ));
+    addpath( fullfile( pathstr, 'matlabPyrTools_1.4_fixed' ) );
     
     % Re-check if everything went OK
     if( ~exist( 'reconSpyr', 'file' ) )
