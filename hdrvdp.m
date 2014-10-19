@@ -116,7 +116,7 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 %
 % reference = logspace( log10(0.1), log10(1000), 512 )' * ones( 1, 512 );
 % test = reference .* (1 + (rand( 512, 512 )-0.5)*0.1);
-% res = hdrvdp( test, reference, 'luminance', 30 );
+% res = hdrvdp( test, reference, 'luminance', 30, { 'surround_l', 13 } );
 % clf;
 % imshow( hdrvdp_visualize( res.P_map, test ) );
 %
