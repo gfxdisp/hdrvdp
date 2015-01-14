@@ -393,7 +393,7 @@ for b = 1:b_count
         diff_mask_b = imresize( double(diff_mask), size( D ) );
         D_p = D .* diff_mask_b;
         
-        Qbb(b) = -log( msre( D_p ) + epsilon ) * w_f;
+        Qbb(b) = -(log( msre( D_p ) + epsilon )-log(epsilon)) * w_f;
         
 %        Q = Q + Qbb(b);
 %        Q = Q + log( msre( D_p ) + epsilon ) * w_f / sum(D_bands.sz);
