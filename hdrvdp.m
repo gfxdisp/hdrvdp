@@ -291,6 +291,9 @@ end
 
 Q = 0; % quality correlate
 
+ww = zeros(b_count,1);
+Qbb = zeros(b_count,1);
+
 % For each band
 for b = 1:b_count
     
@@ -382,6 +385,7 @@ for b = 1:b_count
         w_f = interp1( metric_par.quality_band_freq, metric_par.quality_band_w, ...
             clamp( band_freq(b), metric_par.quality_band_freq(end), metric_par.quality_band_freq(1) ) );
         epsilon = 1e-12;
+        ww(b) = w_f;
         
         % Mask the pixels that are almost identical in test and
         % reference images. Improves predictions for small localized
@@ -389,7 +393,10 @@ for b = 1:b_count
         diff_mask_b = imresize( double(diff_mask), size( D ) );
         D_p = D .* diff_mask_b;
         
-        Q = Q + log( msre( D_p ) + epsilon ) * w_f / sum(D_bands.sz);
+        Qbb(b) = -log( msre( D_p ) + epsilon ) * w_f;
+        
+%        Q = Q + Qbb(b);
+%        Q = Q + log( msre( D_p ) + epsilon ) * w_f / sum(D_bands.sz);
 
         if( metric_par.do_quality_raw_data )
             qres = quality_pred_band( qres, D_p, b, o );
@@ -398,6 +405,8 @@ for b = 1:b_count
     end
     
 end
+
+Q = sum( Qbb );
 
 S_map = abs(reconSpyr( D_bands.pyr, D_bands.pind, metric_par.steerpyr_filter ));
 

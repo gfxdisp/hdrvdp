@@ -48,6 +48,11 @@ else
     mtf_filter = ones( size(rho2) );
 end
 
+if( ~metric_par.debug )
+    % memory savings for huge images
+    clear rho2;
+end
+
 % Load spectral sensitivity curves
 [lambda, LMSR_S] = load_spectral_resp( 'log_cone_smith_pokorny_1975.csv' );
 LMSR_S(LMSR_S==0) = min(LMSR_S(:));
@@ -84,6 +89,11 @@ for k=1:img_ch  % for each color channel
     end    
 end
 
+if( ~metric_par.debug )
+    % memory savings for huge images
+    clear mtf_filter;
+end
+
 %TODO - MTF reduces luminance values
 
 % =================================
@@ -99,6 +109,12 @@ end
 
 % Color space conversion
 R_LMSR = reshape( reshape( L_O, width*height, img_ch )*M_img_lmsr, height, width, 4 );
+
+if( ~metric_par.debug )
+    % memory savings for huge images
+    clear L_O;
+end
+
 
 %surround_LMSR = metric_par.surround_l * M_img_lmsr;
 
@@ -132,6 +148,12 @@ for k=[1:2 4] % ignore S - does not influence luminance
 %        log10( clamp(surround_LMSR(k), 10^pn_Y{ph_type}(1), 10^pn_Y{ph_type}(end)) ) );
 end
 
+if( ~metric_par.debug )
+    % memory savings for huge images
+    clear R_LMSR;
+end
+
+
 % =================================
 % Remove the DC component, from 
 % cone and rod pathways separately
@@ -152,6 +174,12 @@ P_R = P_LMR(:,:,3) - mm;
 % =================================
 
 P = P_C + P_R;
+
+if( ~metric_par.debug )
+    % memory savings for huge images
+    clear P_LMR P_C P_R;
+end
+
 
 %surround_P = surround_P_LMR(1)+surround_P_LMR(2)+surround_P_LMR(3);
 
