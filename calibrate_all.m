@@ -2449,6 +2449,7 @@ t = t+1;
 
 end
 
+if( 0 )
 fitseq{t}.name = 'test color quantization';
 fitseq{t}.test_set = { 'color_quantization_2b_diff_luma' };
 fitseq{t}.subset = { };
@@ -2464,6 +2465,14 @@ fitseq{t}.test_subset = { };
 fitseq{t}.fit_params = { 'peak_sensitivity', 4.277 };
 fitseq{t}.extra_options = { 'do_spatial_pooling', true, 'do_masking', true, 'do_mtf', true, 'do_si_gauss', false };
 t = t+1;
+end
 
+fitseq{t}.name = 'test smallest field';
+fitseq{t}.test_set = { 'smallest_field' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = { };
+fitseq{t}.fit_params = { 'peak_sensitivity', 3 };
+fitseq{t}.extra_options = { };
+t = t+1;
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );

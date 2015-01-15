@@ -187,6 +187,11 @@ end
 % Multi-channel decomposition
 % =================================
 
+
+%[lo0filt,hi0filt,lofilt,bfilts,steermtx,harmonics] = eval(metric_par.steerpyr_filter);
+%max_ht = maxPyrHt(size(P), size(lofilt,1));
+
+%[bands.pyr,bands.pind] = buildSpyr( P, min(max_ht,6), metric_par.steerpyr_filter );
 [bands.pyr,bands.pind] = buildSpyr( P, 'auto', metric_par.steerpyr_filter );
 
 bands.sz = ones( spyrHt( bands.pind ) + 2, 1 );
