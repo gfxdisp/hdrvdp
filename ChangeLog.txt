@@ -1,3 +1,10 @@
+21 January 2014 HDR-VDP 2.2.1
+   * Fixed issue when "Q" varied with image size. Q is now scaled 
+     differently: 100 for the best quality and gets lower.
+   * Q_MOS has been removed as unreliable. Use "Q instead. Note that the 
+     relation between Q and MOS is not specified for now.
+   * Some memory optimizations
+
 19 October 2014 HDR-VDP 2.2.0
 
    * Improved quality predictions (pooling function optimized for HDR quality data set).

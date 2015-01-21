@@ -19,9 +19,9 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 %           corresponds to the detection threshold (P_det=0.5).
 %   C_max - maximum threshold normalized contrast, so that C_max=1
 %           corresponds to the detection threshold (P_det=0.5).
-%   Q     - Quality correlate (higher value, lower quality).
-%   Q_MOS - [Depreciated, do not use] Mean-opinion-score prediction 
-%           (from 0 to 100, where 100 is the highest quality) 
+%   Q     - Quality correlate, which is 100 for the best quality and gets 
+%           lower for lower quality. Q can be negative in case of very large 
+%           differences.            
 %
 % Test and references images are matrices of size (height, width,
 % channel_count). If there is only one channel, it is assumed to be
@@ -291,9 +291,6 @@ end
 
 Q = 0; % quality correlate
 
-ww = zeros(b_count,1);
-Qbb = zeros(b_count,1);
-
 % For each band
 for b = 1:b_count
     
@@ -385,7 +382,6 @@ for b = 1:b_count
         w_f = interp1( metric_par.quality_band_freq, metric_par.quality_band_w, ...
             clamp( band_freq(b), metric_par.quality_band_freq(end), metric_par.quality_band_freq(1) ) );
         epsilon = 1e-12;
-        ww(b) = w_f;
         
         % Mask the pixels that are almost identical in test and
         % reference images. Improves predictions for small localized
@@ -395,9 +391,6 @@ for b = 1:b_count
         
         Q = Q + (log( msre( D_p ) + epsilon )-log(epsilon)) * w_f;
         
-%        Q = Q + Qbb(b);
-%        Q = Q + log( msre( D_p ) + epsilon ) * w_f / sum(D_bands.sz);
-
         if( metric_par.do_quality_raw_data )
             qres = quality_pred_band( qres, D_p, b, o );
         end
@@ -405,7 +398,6 @@ for b = 1:b_count
     end
     
 end
-
 
 S_map = abs(reconSpyr( D_bands.pyr, D_bands.pind, metric_par.steerpyr_filter ));
 
@@ -425,8 +417,10 @@ res.P_det = max( res.P_map(:) );
 
 res.C_map = S_map;
 res.C_max = max( S_map(:) );
-res.Q = Q;
-res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
+res.Q = 100-Q;
+
+% This MOS fitting did not work very well, disabled for now
+%res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
 
 if( metric_par.do_quality_raw_data )
     res.qres = qres;
