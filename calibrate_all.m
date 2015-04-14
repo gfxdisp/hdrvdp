@@ -2467,12 +2467,22 @@ fitseq{t}.extra_options = { 'do_spatial_pooling', true, 'do_masking', true, 'do_
 t = t+1;
 end
 
+if( 0 )
 fitseq{t}.name = 'test smallest field';
-fitseq{t}.test_set = { 'smallest_field' };
-fitseq{t}.subset = { };
+fitseq{t}.test_set = { 'modelfest' };
+fitseq{t}.subset = { 'gabor'  };
 fitseq{t}.test_subset = { };
 fitseq{t}.fit_params = { 'peak_sensitivity', 3 };
 fitseq{t}.extra_options = { };
+t = t+1;
+end
+
+fitseq{t}.name = 'LMiNI';
+fitseq{t}.test_set = { 'LMiNI' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = { };
+fitseq{t}.fit_params = {  };
+fitseq{t}.extra_options = { 'peak_sensitivity', 2.381250 };
 t = t+1;
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );
