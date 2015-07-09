@@ -461,8 +461,8 @@ function R = cisdm( B_T, B_R, CSF, metric_par )
 pf = 10.^metric_par.psych_func_slope;
 a = (-log(0.5)).^(1/pf);
 
-P_vis = 0.5;
-%P_vis = 0.95;
+%P_vis = 0.5;
+P_vis = 0.95;
 c_vis = (log(1-P_vis)/-a^pf)^(1/pf);
 P_invis = 0.5;
 c_invis = (log(1-P_invis)/-a^pf)^(1/pf);
