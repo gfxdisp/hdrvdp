@@ -24,6 +24,7 @@ echo -n "Compiling ."
 $MCC ${dest}.m \
     -m \
     -d $destdir \
+    -N -v \
     -R -nodisplay \
     -I ${toolbox_dir}/hdrim \
     -a ${hdrvdp_dir}/emission_spectra_ccfl-lcd.csv \
@@ -39,6 +40,6 @@ $MCC ${dest}.m \
 #sed -i "16s/^/# /" $destdir/run_${dest}.sh
 #sed -i "37s/^/# /" $destdir/run_${dest}.sh
 
-rm -f $destdir/*.c $destdir/*.prj $destdir/*.log $destdir/readme.txt
+#rm -f $destdir/*.c $destdir/*.prj $destdir/*.log $destdir/readme.txt
 #rm -f $destdir/run_${dest}.sh
 
