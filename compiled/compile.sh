@@ -5,12 +5,18 @@ mkdir -p $destdir
 
 dest='run_hdrvdp_test'
 
+host=`hostname`
+
 #hdrvdp_dir=/export/users/mantiuk/projects/hdrvdp/hdrvdp-release
-hdrvdp_dir=/Users/rafal/Documents/MATLAB/hdrvdp
-
-toolbox_dir=/Users/rafal/Documents/MATLAB/toolboxes
-
-MCC=/Applications/MATLAB_R2009b.app/bin/mcc
+if [ "$host" = "Rafals-MacBook-Pro.local" ]; then
+    hdrvdp_dir=/Users/rafal/Documents/MATLAB/hdrvdp
+    MCC=/Applications/MATLAB_R2009b.app/bin/mcc
+    toolbox_dir=/Users/rafal/Documents/MATLAB/toolboxes
+else
+    hdrvdp_dir=../
+    MCC=mcc
+    toolbox_dir=$HOME/projects/matlab_toolboxes
+fi
 
 echo -n "Compiling ."
 #LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6 
