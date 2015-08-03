@@ -124,6 +124,7 @@ while( i <= length( options ) )
         metric_par.view_dist = options{i};
     elseif( strcmp( options{i}, 'peak_sensitivity' ) )
         i = i+1;
+       
         metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^(-options{i});
     else
         % all other options
