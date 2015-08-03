@@ -26,6 +26,7 @@ $MCC ${dest}.m \
     -d $destdir \
     -R -nodisplay \
     -I ${toolbox_dir}/hdrim \
+    -I ${hdrvdp_dir} \
     -a ${hdrvdp_dir}/emission_spectra_ccfl-lcd.csv \
     -a ${hdrvdp_dir}/emission_spectra_crt.csv \
     -a ${hdrvdp_dir}/emission_spectra_led-lcd.csv \
