@@ -19,12 +19,10 @@ else
 fi
 
 echo -n "Compiling ."
-#LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6 
-
-$MCC ${dest}.m \
+LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6 $MCC ${dest}.m \
     -m \
     -d $destdir \
-    -N -v \
+    -v \
     -R -nodisplay \
     -I ${toolbox_dir}/hdrim \
     -I ${hdrvdp_dir} \

@@ -1,5 +1,9 @@
 function run_hdrvdp_test( fit_for )
 
+
+  %datasetdir='/Users/rafal/Documents/Praca/threshold_stimuli';
+  datasetdir='/home/mantiuk/projects/threshold_stimuli';
+  
 it = [];
 
 T = {}; % Tests
@@ -8,7 +12,7 @@ ind = 1;
 while true
     
     [it test_image reference_image options] = for_each_test( 'modelfest', it, '', ...
-        { 'dataset_dir', '/Users/rafal/Documents/Praca/threshold_stimuli', 'return_filenames', true, ...
+        { 'dataset_dir', datasetdir, 'return_filenames', true, ...
           'quiet', true } );
     
     if( isempty( it ) )
@@ -68,7 +72,9 @@ while( true )
         
     img_test = hdrimread( T{component_index}.test_image );
     img_reference = hdrimread( T{component_index}.reference_image );
-        
+
+%fprintf( 2, 'Image size: %d x %d', size(img_test,2), size(img_test,1) );
+
     res = hdrvdp( img_test, img_reference, 'luminance', ppd, opt );
     fitness = (res.C_max-1).^2;
     computing_time = toc;
