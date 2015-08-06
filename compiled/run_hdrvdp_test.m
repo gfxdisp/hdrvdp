@@ -33,14 +33,19 @@ fit_for_options = strsplit( fit_for, ':' );
 
 N = length( fit_for_options );
 
+wait_time_total = 0;
+computing_time_total = 0;
+io_time_total = 0;
+
 while( true )
     
-    fprintf( 2, 'Waiting for input\n' );
+    %fprintf( 2, 'Waiting for input\n' );
     tic;
     line = input('','s');
     wait_time = toc;
+    wait_time_total = wait_time_total + wait_time;
     
-    fprintf( 2, 'Received %s, processing...\n', line );
+    %fprintf( 2, 'Received %s, processing...\n', line );
     
     if( isempty( line ) )
         break;
@@ -68,19 +73,25 @@ while( true )
     end
 
     
+    
     tic;
-        
     img_test = hdrimread( T{component_index}.test_image );
     img_reference = hdrimread( T{component_index}.reference_image );
-
-%fprintf( 2, 'Image size: %d x %d', size(img_test,2), size(img_test,1) );
-
+    io_time = toc;
+    io_time_total = io_time_total + io_time;
+        
+    tic;
     res = hdrvdp( img_test, img_reference, 'luminance', ppd, opt );
     fitness = (res.C_max-1).^2;
     computing_time = toc;
+    computing_time_total = computing_time_total + computing_time;
     
     
     %    fprintf( 2, 'Fintness computed, sending the result\n', line );
+    
+    t_total = wait_time_total + io_time_total + computing_time_total;
+    fprintf( 2, 'Computing time %g, ratio (wait:io:computing) = (%.3g:%.3g:%.3g)\n', computing_time, wait_time_total/t_total*100, ...
+        io_time_total/t_total*100, computing_time_total/t_total*100 );
     
     fprintf('%f\n', fitness );
     
