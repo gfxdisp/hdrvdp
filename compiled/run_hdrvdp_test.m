@@ -1,5 +1,11 @@
-function run_hdrvdp_test( testsets, fit_for )
+function run_hdrvdp_test( testsets, fit_for, datasetdir )
 
+
+  if( ~exist( 'datasetdir', 'var' ) )
+      datasetdir='/home/mantiuk/projects/threshold_stimuli';
+      %datasetdir='/Users/rafal/Documents/Praca/threshold_stimuli';
+  end
+  
 it = [];
 
 TS = strsplit( testsets, ':' );
@@ -10,7 +16,7 @@ ind = 1;
 while true
     
     [it test_image reference_image options] = for_each_test( TS, it, '', ...
-        { 'dataset_dir', '/Users/rafal/Documents/Praca/threshold_stimuli', 'return_filenames', true, ...
+        { 'dataset_dir', datasetdir, 'return_filenames', true, ...
           'quiet', true } );
       
       

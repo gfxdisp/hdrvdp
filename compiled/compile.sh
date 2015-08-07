@@ -19,11 +19,10 @@ else
 fi
 
 echo -n "Compiling ."
-#LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6 
-
-$MCC ${dest}.m \
+LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6 $MCC ${dest}.m \
     -m \
     -d $destdir \
+    -v \
     -R -nodisplay \
     -I ${toolbox_dir}/hdrim \
     -I ${hdrvdp_dir} \
@@ -40,6 +39,6 @@ $MCC ${dest}.m \
 #sed -i "16s/^/# /" $destdir/run_${dest}.sh
 #sed -i "37s/^/# /" $destdir/run_${dest}.sh
 
-rm -f $destdir/*.c $destdir/*.prj $destdir/*.log $destdir/readme.txt
+#rm -f $destdir/*.c $destdir/*.prj $destdir/*.log $destdir/readme.txt
 #rm -f $destdir/run_${dest}.sh
 
