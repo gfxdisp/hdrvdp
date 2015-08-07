@@ -2,8 +2,8 @@ function run_hdrvdp_test( testsets, fit_for, datasetdir )
 
 
   if( ~exist( 'datasetdir', 'var' ) )
-      datasetdir='/home/mantiuk/projects/threshold_stimuli';
-      %datasetdir='/Users/rafal/Documents/Praca/threshold_stimuli';
+      %datasetdir='/home/mantiuk/projects/threshold_stimuli';
+      datasetdir='/Users/rafal/Documents/Praca/threshold_stimuli';
   end
   
 it = [];
@@ -77,14 +77,14 @@ while( true )
     
     for kk=1:N
         % Check if the option applies only to a specific testset(s)
+        ind_rngspec = strfind( fit_for_options{kk}, '{' );
+        opt_name = fit_for_options{kk}(1:(ind_rngspec-1));
         ind = strfind( fit_for_options{kk}, '@' );
         if( ~isempty( ind ) )
             opt_name = fit_for_options{kk}(1:(ind-1));
             if( isempty( strfind( fit_for_options{kk}((ind+1):end), T{component_index}.testset ) ) )
                 continue;
             end
-        else
-            opt_name = fit_for_options{kk};
         end
         opt = cat( 2, opt, opt_name, params(kk+1) );
     end 
@@ -104,14 +104,14 @@ while( true )
     
     %    fprintf( 2, 'Fintness computed, sending the result\n', line );
     
-    t_total = wait_time_total + io_time_total + computing_time_total;
-    fprintf( 2, 'Computing time %g, ratio (wait:io:computing) = (%.3g:%.3g:%.3g)\n', computing_time, wait_time_total/t_total*100, ...
-        io_time_total/t_total*100, computing_time_total/t_total*100 );
-    
     fprintf('%f\n', fitness );
     
     
 end
+
+t_total = wait_time_total + io_time_total + computing_time_total;
+fprintf( 2, 'Time ratio (wait:io:computing) = (%.3g:%.3g:%.3g)\n', wait_time_total/t_total*100, ...
+    io_time_total/t_total*100, computing_time_total/t_total*100 );
 
 fprintf( 2, 'Closing matlab worker\n' );
 %    if( ~isempty( stats_file ) )
