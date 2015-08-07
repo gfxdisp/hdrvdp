@@ -81,7 +81,6 @@ while( true )
         opt_name = fit_for_options{kk}(1:(ind_rngspec-1));
         ind = strfind( fit_for_options{kk}, '@' );
         if( ~isempty( ind ) )
-            opt_name = fit_for_options{kk}(1:(ind-1));
             if( isempty( strfind( fit_for_options{kk}((ind+1):end), T{component_index}.testset ) ) )
                 continue;
             end
