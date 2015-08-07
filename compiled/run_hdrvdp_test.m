@@ -1,16 +1,19 @@
-function run_hdrvdp_test( fit_for )
+function run_hdrvdp_test( testsets, fit_for )
 
 it = [];
+
+TS = strsplit( testsets, ':' );
 
 T = {}; % Tests
 
 ind = 1;
 while true
     
-    [it test_image reference_image options] = for_each_test( 'modelfest', it, '', ...
+    [it test_image reference_image options] = for_each_test( TS, it, '', ...
         { 'dataset_dir', '/Users/rafal/Documents/Praca/threshold_stimuli', 'return_filenames', true, ...
           'quiet', true } );
-    
+      
+      
     if( isempty( it ) )
         break
     end
@@ -18,6 +21,7 @@ while true
     T{ind}.test_image = test_image;
     T{ind}.reference_image = reference_image;
     T{ind}.options = options;
+    T{ind}.testset = TS{it.current_testset};
     ind = ind + 1;
     
     %display( test_image )
@@ -28,6 +32,7 @@ fprintf( 2, 'Total %d tests found', length(T) )
 fit_for_options = strsplit( fit_for, ':' );
 
 N = length( fit_for_options );
+
 
 wait_time_total = 0;
 computing_time_total = 0;
@@ -65,10 +70,18 @@ while( true )
     end
     
     for kk=1:N
-        opt = cat( 2, opt, fit_for_options{kk}, params(kk+1) );
-    end
-
-    
+        % Check if the option applies only to a specific testset(s)
+        ind = strfind( fit_for_options{kk}, '@' );
+        if( ~isempty( ind ) )
+            opt_name = fit_for_options{kk}(1:(ind-1));
+            if( isempty( strfind( fit_for_options{kk}((ind+1):end), T{component_index}.testset ) ) )
+                continue;
+            end
+        else
+            opt_name = fit_for_options{kk};
+        end
+        opt = cat( 2, opt, opt_name, params(kk+1) );
+    end 
     
     tic;
     img_test = hdrimread( T{component_index}.test_image );
