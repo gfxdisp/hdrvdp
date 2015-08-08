@@ -2632,5 +2632,23 @@ fitseq{t}.test_subset = { };
 fitseq{t}.fit_params = {  };
 fitseq{t}.extra_options = { 'peak_sensitivity', 2.381250 };
 t = t+1;
+end
+
+fitseq{t}.name = 'masking test';
+fitseq{t}.test_set = { 'complexfest' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = { };
+fitseq{t}.fit_params = {  };
+fitseq{t}.extra_options = { 'peak_sensitivity', 1.80166976543,  'mask_p', 0.292635851497 ,  'mask_self', -1.9396336503 ,  'mask_xo', 0.613959923683 ,  'mask_xn', 0.143707688089 ,  'mask_q', 0.320474735176 }
+t = t+1;
+
+fitseq{t}.name = 'masking test';
+fitseq{t}.test_set = { 'foley' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = { };
+fitseq{t}.fit_params = {  };
+fitseq{t}.extra_options = { 'peak_sensitivity', 2.06799045643,  'mask_p', 0.292635851497 ,  'mask_self', -1.9396336503 ,  'mask_xo', 0.613959923683 ,  'mask_xn', 0.143707688089 ,  'mask_q', 0.320474735176 }
+t = t+1;
+
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );
