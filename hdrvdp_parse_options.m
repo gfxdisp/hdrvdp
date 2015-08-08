@@ -29,15 +29,34 @@ metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.4;
 
 metric_par.view_dist = 0.5;
 
+% Age related effects
+metric_par.age = 24;
+metric_par.do_asl = false; % Age related sensitivity loss - averaged [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
+metric_par.do_aslw = false; % Age related sensitivity loss - wavelength dependent (note, do not use both do_asl and do_aslw) [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
+metric_par.do_sl = false; % Senile miosis (smaller pupil at old age and low light) [Sloane 1988]
+metric_par.do_aesl = true; % Empirical (neural) sensitivity loss as a function of age
+metric_par.do_aod = true; % Aging optical density (Pokorny 1987).
+metric_par.do_cie_glare = true;
+metric_par.do_mtf_aging = false;
+metric_par.do_slum = true; % light reduction due to senile miosis (Unified Formula based on
+    % the Stanley and Davies function [Watson & Yellott 2012]
+
+metric_par.aesl_slope_age = -3.85951;
+metric_par.aesl_slope_freq = -2.66862;
+
+
 metric_par.spectral_emission = [];
 
+metric_par.w_low = 0;
+metric_par.w_med = 0;
+metric_par.w_high = 0;
 
 metric_par.orient_count = 4; % the number of orientations to consider
 
 % Various optional features
 metric_par.do_masking = true;
 metric_par.do_mtf = true;
-metric_par.do_spatial_pooling = true;
+metric_par.do_spatial_pooling = false;
 metric_par.noise_model = true;
 metric_par.do_quality_raw_data = false; % for development purposes only
 metric_par.do_si_gauss = false;
@@ -48,6 +67,9 @@ metric_par.disable_lowvals_warning = false;
 
 metric_par.steerpyr_filter = 'sp3Filters';
 
+% Masking model
+metric_par.masking_model = 'add_norm';
+
 metric_par.mask_p = 0.544068;
 metric_par.mask_self = 0.189065;
 metric_par.mask_xo = 0.449199;
@@ -55,8 +77,7 @@ metric_par.mask_xn = 1.52512;
 metric_par.mask_q = 0.49576;
 metric_par.si_size = -0.034244;
 
-metric_par.psych_func_slope = log10(3.5);
-metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
+metric_par.pu_dilate = -1;
 
 % Spatial summation
 metric_par.si_slope = -0.850147;
@@ -77,19 +98,6 @@ metric_par.csf_m1_f_max = 0.425509;
 metric_par.csf_m1_s_high = -0.227224;
 metric_par.csf_m1_s_low = -0.227224;
 metric_par.csf_m1_exp_low = log10( 2 );
-
-
-metric_par.csf_params = [ ...
-   0.0160737   0.991265   3.74038   0.50722   4.46044
-   0.383873   0.800889   3.54104   0.682505   4.94958
-   0.929301   0.476505   4.37453   0.750315   5.28678
-   1.29776   0.405782   4.40602   0.935314   5.61425
-   1.49222   0.334278   3.79542   1.07327   6.4635
-   1.46213   0.394533   2.7755   1.16577   7.45665 ];
-
-metric_par.csf_lums = [ 0.002 0.02 0.2 2 20 150];
-
-metric_par.csf_sa = [30.162 4.0627 1.6596 0.2712];
 
 metric_par.csf_sr_par = [1.1732 1.1478 1.2167 0.5547 2.9899 1.1414]; % rod sensitivity function
 
@@ -133,5 +141,63 @@ while( i <= length( options ) )
     end
     i = i+1;
 end
+
+% Masking model parameters
+
+switch metric_par.masking_model
+    case 'mul_norm'
+        metric_par.mask_p = 0.544068;
+        metric_par.mask_q = 0.49576;
+        metric_par.mask_self = 0.189065;
+        metric_par.mask_xo = 0.449199;
+        metric_par.mask_xn = 1.52512;
+    case 'add_norm'
+        metric_par.mask_p = 0.544068;
+        metric_par.mask_q = 0.430162;
+        metric_par.mask_self = -0.75845;
+        metric_par.mask_xo = -1.07746;
+        metric_par.mask_xn = -0.98522;
+    otherwise
+        error( 'Unknown masking model' );
+end
+
+if( metric_par.do_cie_glare )
+   
+    % Fitted using CIE MTF function
+metric_par.csf_params = [ ...
+   -1.05671   0.898161   5.45761   -0.0786382   0.599516
+   -0.384375   0.795152   3.89881   0.0771853   1.61383
+   0.00872078   0.905115   4.10715   0.376558   2.71432
+   0.404192   0.829404   3.29249   0.513276   3.02625
+   0.877578   0.754919   3.46239   0.686462   4.32562
+   1.26376   0.590922   3.64907   0.900916   5.67248
+   1.43405   0.50462   3.16537   1.00944   5.473
+   1.48575   0.360659   3.3897   1.01405   4.00303 ];
+
+metric_par.csf_lums = [ 2e-05 0.0002 0.002 0.02 0.2 2 20 150];
+
+metric_par.csf_sa = [33.673 2.9277 0.59648 0.81346];
+
+else
+
+metric_par.csf_params = [ ...
+   0.0160737   0.991265   3.74038   0.50722   4.46044
+   0.383873   0.800889   3.54104   0.682505   4.94958
+   0.929301   0.476505   4.37453   0.750315   5.28678
+   1.29776   0.405782   4.40602   0.935314   5.61425
+   1.49222   0.334278   3.79542   1.07327   6.4635
+   1.46213   0.394533   2.7755   1.16577   7.45665 ];
+
+metric_par.csf_lums = [ 0.002 0.02 0.2 2 20 150];
+
+metric_par.csf_sa = [30.162 4.0627 1.6596 0.2712];
+
+end
+
+
+% Psychometric function
+metric_par.psych_func_slope = log10(3.5);
+metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
+
 
 end
