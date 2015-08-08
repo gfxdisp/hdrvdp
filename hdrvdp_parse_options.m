@@ -41,6 +41,8 @@ metric_par.do_mtf_aging = false;
 metric_par.do_slum = true; % light reduction due to senile miosis (Unified Formula based on
     % the Stanley and Davies function [Watson & Yellott 2012]
 
+metric_par.do_pu_dilate = false;
+    
 metric_par.aesl_slope_age = -3.85951;
 metric_par.aesl_slope_freq = -2.66862;
 
@@ -77,7 +79,7 @@ metric_par.mask_xn = 1.52512;
 metric_par.mask_q = 0.49576;
 metric_par.si_size = -0.034244;
 
-metric_par.pu_dilate = -1;
+metric_par.pu_dilate = 3;
 
 % Spatial summation
 metric_par.si_slope = -0.850147;

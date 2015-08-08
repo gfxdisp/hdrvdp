@@ -482,11 +482,11 @@ end
             m = blur_gaussian( m, 10^metric_par.si_size );
         
         else
-            if( metric_par.pu_dilate == -1 )
+            if( metric_par.do_pu_dilate )
+                m = imdilate( m, strel('disk', metric_par.pu_dilate) );
+            else
                 F = ones( 3, 3 );
                 m = conv2( m, F/numel(F), 'same');
-            else
-                m = imdilate( m, strel('disk', metric_par.pu_dilate) );
             end
         end
         
