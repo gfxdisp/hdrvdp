@@ -9,6 +9,17 @@ function run_hdrvdp_test( testsets, fit_for, datasetdir )
 it = [];
 
 TS = strsplit( testsets, ':' );
+TS_weights = ones(size(TS));
+
+
+% Handle "* W" weight per dataset
+for kk=1:length(TS)
+    ind_mul = strfind( TS{kk}, '*' );
+    if( ~isempty( ind_mul ) )
+        TS_weights(kk) = str2double( TS{kk}((ind_mul+1):end) );
+        TS{kk} = TS{kk}(1:(ind_mul-1));
+    end
+end
 
 T = {}; % Tests
 
@@ -28,6 +39,7 @@ while true
     T{ind}.reference_image = reference_image;
     T{ind}.options = options;
     T{ind}.testset = TS{it.current_testset};
+    T{ind}.testset_index = it.current_testset;
     ind = ind + 1;
     
     %display( test_image )
@@ -111,7 +123,7 @@ while( true )
         
     tic;
     res = hdrvdp( img_test, img_reference, 'luminance', ppd, opt );
-    fitness = (res.C_max-1).^2;
+    fitness = (res.C_max-1).^2 * TS_weights(T{component_index}.testset_index);
     computing_time = toc;
     computing_time_total = computing_time_total + computing_time;
     
