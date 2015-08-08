@@ -58,14 +58,29 @@ while( true )
         break;
     end
     
-    params = textscan( line, '%f' );
-    params = params{1};
+    
+    remain = line;
+    params = {};
+    ind = 1;
+    while true
+        [str, remain] = strtok(remain, ' ');
+        if isempty(str),  break;  end
+        if( any( isstrprop( str, 'alpha' ) ) )
+            params{ind} = str;
+        else
+            params{ind} = str2double( str );
+        end
+        ind = ind + 1;
+    end
+    
+%    params = textscan( line, '%f' );
+%    params = params{1};
     
     if( length(params) ~= N+1 )
         error( 'Expecting exactly %d parameters per line', N+1 );
     end
 
-    component_index = params(1)+1;
+    component_index = params{1}+1;
     opt = T{component_index}.options;
     
     ppd = 30;
@@ -85,7 +100,7 @@ while( true )
                 continue;
             end
         end
-        opt = cat( 2, opt, opt_name, params(kk+1) );
+        opt = cat( 2, opt, opt_name, params{kk+1} );
     end 
     
     tic;

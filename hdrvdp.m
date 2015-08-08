@@ -261,6 +261,21 @@ if( img_channels ~= size( IMG_E, 2 ) )
 end
 metric_par.spectral_emission = IMG_E;
 
+% ==== Age-related effect ====
+
+if( metric_par.do_asl )
+  % Adjust sensitivity for the age related sensitivity loss
+  % TODO - this should be wavelength dependent effect
+  
+  age_lut = [20  30    40    50    60    70];
+  ASL_lut = [.0  .078  .156  .234  .312  .39];
+
+  asl = interp1( age_lut, ASL_lut, clamp( metric_par.age, age_lut(1), age_lut(end) ) );
+  metric_par.sensitivity_correction = metric_par.sensitivity_correction / 10^asl;
+  
+end
+
+
 % Compute spatially- and orientation-selective bands
 % Process reference first to reuse bb_padvalue
 [B_R L_adapt_reference band_freq bb_padvalue] = hdrvdp_visual_pathway( reference, 'reference', metric_par, -1 );
@@ -278,6 +293,24 @@ for b=1:b_count
     CSF(:,b) = hdrvdp_ncsf( band_freq(b), csf_la', metric_par );
 end
 
+if( metric_par.do_aesl )
+    
+    % Empirical (neural) sensitivity loss as a function of age
+    
+%    sens_loss = 10.^( (10^metric_par.aesl_slope_age + 10^metric_par.aesl_slope_freq*max(0,log2(band_freq)) )*max(0, metric_par.age-24) );    
+
+%    sens_loss = 10.^( (10^metric_par.aesl_slope_age + 10^metric_par.aesl_slope_freq*log2(band_freq).^2 )*max(0, metric_par.age-24) );    
+    
+    
+%    sens_loss = 10.^( 10^metric_par.aesl_slope_age * max(0, metric_par.age-20) * log10(clamp( band_freq, 0.5, 32 )) * 10^metric_par.aesl_slope_freq );    
+    
+%    CSF = CSF ./ repmat( sens_loss, [size(CSF,1) 1] );
+    
+%    metric_par.sensitivity_correction = metric_par.sensitivity_correction / sens_loss;
+    
+end
+
+
 log_La = log10(clamp( L_adapt, csf_la(1), csf_la(end) ));
 
 D_bands = B_T;
@@ -290,6 +323,8 @@ if( metric_par.do_quality_raw_data )
 end
 
 Q = 0; % quality correlate
+
+DD = {};
 
 % For each band
 for b = 1:b_count
@@ -331,8 +366,7 @@ for b = 1:b_count
             ex_diff = (sign_pow(band_diff/band_norm, p-1) * band_norm) .* local_sum;
         else
             ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
-        end
-        
+        end        
         
         if( b == b_count )
             % base band
@@ -359,13 +393,26 @@ for b = 1:b_count
                         
             % correct activity for this particular channel
             band_mask_xo = max( mask_xo - self_mask, 0 );
-            
-            N_mask = band_norm * (k_mask_self*(self_mask./N_nCSF/band_norm).^q + ...
-                k_mask_xo*(band_mask_xo./N_nCSF/band_norm).^q + ...
-                k_mask_xn*(mask_xn./N_nCSF).^q);
+ 
+
+            switch metric_par.masking_model
+                case 'mul_norm'
+                    N_mask = band_norm * (k_mask_self*(abs(self_mask./N_nCSF)/band_norm).^q + ...
+                        k_mask_xo*(abs(band_mask_xo./N_nCSF)/band_norm).^q + ...
+                        k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
+                case 'add_norm'                                
+                    N_mask = band_norm * (k_mask_self*(abs(self_mask/band_norm-N_nCSF)).^q + ...
+                        k_mask_xo*(abs(band_mask_xo/band_norm-N_nCSF)).^q + ...
+                        k_mask_xn*(abs(mask_xn-N_nCSF)).^q);
+            end
             
             
             D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
+            
+            if( o == 1 )
+                DD{b} = D;
+            end
+            
 %            if( b == b_count )
 %                D_bands = set_band( D_bands, b, o, D );
 %            else
@@ -435,9 +482,14 @@ end
             m = blur_gaussian( m, 10^metric_par.si_size );
         
         else
-            F = ones( 3, 3 );
-            m = conv2( m, F/numel(F), 'same');
+            if( metric_par.pu_dilate == -1 )
+                F = ones( 3, 3 );
+                m = conv2( m, F/numel(F), 'same');
+            else
+                m = imdilate( m, strel('disk', metric_par.pu_dilate) );
+            end
         end
+        
     end
 
 end
