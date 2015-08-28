@@ -25,7 +25,10 @@ LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6 $MCC ${dest}.m \
     -v \
     -R -nodisplay \
     -I ${toolbox_dir}/hdrim \
+    -I ${toolbox_dir}/metric_batch_utils \
     -I ${hdrvdp_dir} \
+    -I /export/projects/toolboxes/matlabPyrTools \
+    -a for_each_test.m \
     -a ${hdrvdp_dir}/emission_spectra_ccfl-lcd.csv \
     -a ${hdrvdp_dir}/emission_spectra_crt.csv \
     -a ${hdrvdp_dir}/emission_spectra_led-lcd.csv \

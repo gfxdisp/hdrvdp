@@ -2614,6 +2614,7 @@ fitseq{t}.extra_options = { 'do_cie_glare', false, 'do_aesl', false, 'do_slum', 
 t = t+1;
 end
 
+if( 0 )
 fitseq{t}.name = 'test masking';
 fitseq{t}.test_set = { 'foley' };
 %fitseq{t}.test_set = { 'complexfest', 'foley' };
@@ -2635,11 +2636,19 @@ t = t+1;
 end
 
 fitseq{t}.name = 'masking test';
+fitseq{t}.test_set = { 'csfflat' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = { };
+fitseq{t}.fit_params = {  };
+fitseq{t}.extra_options = { 'peak_sensitivity', 2.50647400704 , 'mask_p', 0.61719590233 ,  'mask_self', -1.59580301391 ,  'mask_xo', -1.94916913117 ,  'mask_xn', 0.567230889547 ,  'mask_q', 0.218090130523 ,  'masking_model', 'add_norm' ,  'do_pu_dilate', false }
+t = t+1;
+
+fitseq{t}.name = 'masking test';
 fitseq{t}.test_set = { 'complexfest' };
 fitseq{t}.subset = { };
 fitseq{t}.test_subset = { };
 fitseq{t}.fit_params = {  };
-fitseq{t}.extra_options = { 'peak_sensitivity', 1.80166976543,  'mask_p', 0.292635851497 ,  'mask_self', -1.9396336503 ,  'mask_xo', 0.613959923683 ,  'mask_xn', 0.143707688089 ,  'mask_q', 0.320474735176 }
+fitseq{t}.extra_options = { 'peak_sensitivity', 2.50647400704 , 'mask_p', 0.61719590233 ,  'mask_self', -1.59580301391 ,  'mask_xo', -1.94916913117 ,  'mask_xn', 0.567230889547 ,  'mask_q', 0.218090130523 ,  'masking_model', 'add_norm' ,  'do_pu_dilate', false }
 t = t+1;
 
 fitseq{t}.name = 'masking test';
@@ -2647,7 +2656,7 @@ fitseq{t}.test_set = { 'foley' };
 fitseq{t}.subset = { };
 fitseq{t}.test_subset = { };
 fitseq{t}.fit_params = {  };
-fitseq{t}.extra_options = { 'peak_sensitivity', 2.06799045643,  'mask_p', 0.292635851497 ,  'mask_self', -1.9396336503 ,  'mask_xo', 0.613959923683 ,  'mask_xn', 0.143707688089 ,  'mask_q', 0.320474735176 }
+fitseq{t}.extra_options = { 'peak_sensitivity', 2.9566087674 ,  'mask_p', 0.61719590233 ,  'mask_self', -1.59580301391 ,  'mask_xo', -1.94916913117 ,  'mask_xn', 0.567230889547 ,  'mask_q', 0.218090130523 ,  'masking_model', 'add_norm' ,  'do_pu_dilate', false }
 t = t+1;
 
 

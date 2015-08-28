@@ -1,4 +1,26 @@
-function run_hdrvdp_test( testsets, fit_for, datasetdir )
+function run_hdrvdp_test( testsets, fit_for, datasetdir, extra_opts )
+
+if( ~exist( 'extra_opts', 'var' ) )
+    extra_opts = '';
+end
+
+eopts = strsplit( extra_opts, ',' );
+extra_options = {};
+for kk=1:length( eopts )
+    ind_eq = strfind( eopts{kk}, '=' );
+    value = eopts{kk}(ind_eq+1:end);
+    if( value(1) == '-' || ...
+            all(isstrprop( value(2:end), 'digit' )) )
+        extra_options = cat( 2, extra_options, eopts{kk}(1:ind_eq-1), ...
+            str2double( value ) );
+    elseif( ismember( value, { 'true', 'false' } ) )
+        extra_options = cat( 2, extra_options, eopts{kk}(1:ind_eq-1), ...
+            strcmp( value, 'true' ) );        
+    else
+        extra_options = cat( 2, extra_options, eopts{kk}(1:ind_eq-1), ...
+            value );
+    end
+end
 
 
   if( ~exist( 'datasetdir', 'var' ) )
@@ -93,7 +115,7 @@ while( true )
     end
 
     component_index = params{1}+1;
-    opt = T{component_index}.options;
+    opt = cat( 2, extra_options, T{component_index}.options );
     
     ppd = 30;
     for kk=1:2:length(opt)

@@ -1,5 +1,6 @@
 function S = strsplit( str, delimter )
 
+S = {};
 ind = 1;
 remain = str;
 while true
