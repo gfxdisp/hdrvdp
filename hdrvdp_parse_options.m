@@ -58,7 +58,7 @@ metric_par.orient_count = 4; % the number of orientations to consider
 % Various optional features
 metric_par.do_masking = true;
 metric_par.do_mtf = true;
-metric_par.do_spatial_pooling = false;
+metric_par.do_spatial_pooling = true;
 metric_par.noise_model = true;
 metric_par.do_quality_raw_data = false; % for development purposes only
 metric_par.do_si_gauss = false;
