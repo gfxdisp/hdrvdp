@@ -160,7 +160,12 @@ switch metric_par.masking_model
         metric_par.mask_xo = -1.07746;
         metric_par.mask_xn = -0.98522;
     otherwise
-        error( 'Unknown masking model' );
+        metric_par.mask_p = 0.544068;
+        metric_par.mask_q = 0.49576;
+        metric_par.mask_self = 0.189065;
+        metric_par.mask_xo = 0.449199;
+        metric_par.mask_xn = 1.52512;
+        %error( 'Unknown masking model' );
 end
 
 if( metric_par.do_cie_glare )

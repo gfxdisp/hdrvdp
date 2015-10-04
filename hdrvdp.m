@@ -361,7 +361,7 @@ for b = 1:b_count
             band_scale = size(band_diff,1)/size(test,1);
             % Sigma grows with lower frequencies to subtend a similar number of
             % cycles. Note that the scale differs between the bands.
-            sigma = 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale;
+            sigma = max( 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale, 0.1);
             local_sum = fast_gauss( abs(band_diff), sigma, false );
             ex_diff = (sign_pow(band_diff/band_norm, p-1) * band_norm) .* local_sum;
         else
@@ -415,15 +415,15 @@ for b = 1:b_count
                         k_mask_xo*(abs(band_mask_xo/band_norm-N_nCSF)).^q + ...
                         k_mask_xn*(abs(mask_xn-N_nCSF)).^q);
                 otherwise
-                    error( 'Unknown masking model' );
+                    error( 'Unknown masking model "%s"', metric_par.masking_model );
             end
             
             
             D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
             
-            if( o == 1 )
-                DD{b} = D;
-            end
+%            if( o == 1 )
+%                DD{b} = D;
+%            end
             
 %            if( b == b_count )
 %                D_bands = set_band( D_bands, b, o, D );

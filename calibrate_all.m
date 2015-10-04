@@ -2635,6 +2635,7 @@ fitseq{t}.extra_options = { 'peak_sensitivity', 2.381250 };
 t = t+1;
 end
 
+if( 0 )
 fitseq{t}.name = 'masking test';
 fitseq{t}.test_set = { 'csfflat' };
 fitseq{t}.subset = { };
@@ -2651,12 +2652,14 @@ fitseq{t}.fit_params = {  };
 fitseq{t}.extra_options = { 'peak_sensitivity', 2.50647400704 , 'mask_p', 0.61719590233 ,  'mask_self', -1.59580301391 ,  'mask_xo', -1.94916913117 ,  'mask_xn', 0.567230889547 ,  'mask_q', 0.218090130523 ,  'masking_model', 'add_norm' ,  'do_pu_dilate', false }
 t = t+1;
 
-fitseq{t}.name = 'masking test';
-fitseq{t}.test_set = { 'foley' };
+end
+
+fitseq{t}.name = 'general test';
+fitseq{t}.test_set = { 'modelfest' };
 fitseq{t}.subset = { };
 fitseq{t}.test_subset = { };
 fitseq{t}.fit_params = {  };
-fitseq{t}.extra_options = { 'peak_sensitivity', 2.9566087674 ,  'mask_p', 0.61719590233 ,  'mask_self', -1.59580301391 ,  'mask_xo', -1.94916913117 ,  'mask_xn', 0.567230889547 ,  'mask_q', 0.218090130523 ,  'masking_model', 'add_norm' ,  'do_pu_dilate', false }
+fitseq{t}.extra_options = { 'peak_sensitivity', 2.48938629481, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_slum', false, 'masking_model', 'mul_norm' };
 t = t+1;
 
 
