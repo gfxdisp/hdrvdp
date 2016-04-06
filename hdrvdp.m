@@ -365,6 +365,7 @@ for b = 1:b_count
                 k_mask_xn*(mask_xn./N_nCSF).^q);
             
             
+
             D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
 %            if( b == b_count )
 %                D_bands = set_band( D_bands, b, o, D );
