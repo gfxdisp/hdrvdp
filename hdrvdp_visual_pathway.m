@@ -165,7 +165,7 @@ if( metric_par.do_aod )
     
 %    trans_filter = min( (10.^-interp1( lam, OD, lambda, 'cubic', 'extrap' ))./trans_y, 1 );
 
-    trans_filter = 10.^-interp1( lam, OD-OD_y, clamp( lambda, lam(1), lam(end)), 'cubic' );
+    trans_filter = 10.^-interp1( lam, OD-OD_y, clamp( lambda, lam(1), lam(end)), 'pchip' );
     
     IMG_E = IMG_E .* repmat( trans_filter', [1 size(IMG_E,2)] );
 

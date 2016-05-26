@@ -14,12 +14,14 @@ if [ "$host" = "Rafals-MacBook-Pro.local" ]; then
     toolbox_dir=/Users/rafal/Documents/MATLAB/toolboxes
 else
     hdrvdp_dir=../
-    MCC=mcc
+    MCC=/usr/groups/matlab/current/bin/mcc
     toolbox_dir=$HOME/projects/matlab_toolboxes
 fi
 
+# LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6
+
 echo -n "Compiling ."
-LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6 $MCC ${dest}.m \
+$MCC ${dest}.m \
     -m \
     -d $destdir \
     -v \
@@ -27,7 +29,7 @@ LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6 $MCC ${dest}.m \
     -I ${toolbox_dir}/hdrim \
     -I ${toolbox_dir}/metric_batch_utils \
     -I ${hdrvdp_dir} \
-    -I /export/projects/toolboxes/matlabPyrTools \
+    -I ${hdrvdp_dir}/matlabPyrTools_1.4_fixed  \
     -a for_each_test.m \
     -a ${hdrvdp_dir}/emission_spectra_ccfl-lcd.csv \
     -a ${hdrvdp_dir}/emission_spectra_crt.csv \

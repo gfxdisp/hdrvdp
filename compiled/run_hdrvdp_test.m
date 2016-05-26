@@ -82,7 +82,7 @@ while( true )
     
     %fprintf( 2, 'Waiting for input\n' );
     tic;
-    line = input('','s');
+    line = input(char(0),'s');
     wait_time = toc;
     wait_time_total = wait_time_total + wait_time;
     
