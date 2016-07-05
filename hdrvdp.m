@@ -19,9 +19,9 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 %           corresponds to the detection threshold (P_det=0.5).
 %   C_max - maximum threshold normalized contrast, so that C_max=1
 %           corresponds to the detection threshold (P_det=0.5).
-%   Q     - Quality correlate (higher value, lower quality).
-%   Q_MOS - Mean-opinion-score prediction (from 0 to 100, where 100 is the
-%           highest quality)
+%   Q     - Quality correlate, which is 100 for the best quality and gets 
+%           lower for lower quality. Q can be negative in case of very large 
+%           differences.            
 %
 % Test and references images are matrices of size (height, width,
 % channel_count). If there is only one channel, it is assumed to be
@@ -116,7 +116,7 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 %
 % reference = logspace( log10(0.1), log10(1000), 512 )' * ones( 1, 512 );
 % test = reference .* (1 + (rand( 512, 512 )-0.5)*0.1);
-% res = hdrvdp( test, reference, 'luminance', 30 );
+% res = hdrvdp( test, reference, 'luminance', 30, { 'surround_l', 13 } );
 % clf;
 % imshow( hdrvdp_visualize( res.P_map, test ) );
 %
@@ -127,6 +127,20 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 % (http://hdrvdp.sourceforge.net). If it does not help, post your problem to
 % the HDR-VDP discussion group: http://groups.google.com/group/hdrvdp
 % (preffered) or send an e-mail directly to the author.
+%
+% REFERENCES
+% 
+% The metric is described in the paper: 
+% Mantiuk, Rafat, Kil Joong Kim, Allan G. Rempel, and Wolfgang Heidrich.
+% ?HDR-VDP-2: A Calibrated Visual Metric for Visibility and 
+%  Quality Predictions in All Luminance Conditions.? 
+% ACM Trans. Graph (Proc. SIGGRAPH) 30, no. 4 (July 01, 2011): 1. 
+% doi:10.1145/2010324.1964935.
+% 
+% When refering to the metric, please cite the paper above and include the
+% version number, for example "HDR-VDP 2.2.0". To check the version number,
+% see the ChangeLog.txt. To check the version in the code, call
+% hdrvdp_version.txt.
 %
 % Copyright (c) 2011, Rafal Mantiuk <mantiuk@gmail.com>
 
@@ -152,7 +166,17 @@ end
 
 
 if( ~exist( 'reconSpyr', 'file' ) )
-    error( 'matlabPyrTools not found. Download it from http://www.cns.nyu.edu/~lcv/software.html and add to the matlab path' );
+    % If matlabPyrTools not in the path, add them now
+    
+    % Get the path to the hdrvdp directory
+    [pathstr, name, ext] = fileparts(mfilename( 'fullpath' ));
+    
+    addpath( fullfile( pathstr, 'matlabPyrTools_1.4_fixed' ) );
+    
+    % Re-check if everything went OK
+    if( ~exist( 'reconSpyr', 'file' ) )
+        error( 'Failed to add matlabPyrTools to the path.' );
+    end
 end
 
 metric_par = hdrvdp_parse_options( options );
@@ -168,37 +192,42 @@ end
 % Load spectral emission curves
 img_channels = size( test, 3 );
 
-if( strcmp( metric_par.color_encoding, 'luminance' ) )
-    if( img_channels ~= 1 )
-        error( 'Only one channel must be provided for "luminance" color encoding' );
-    end
-elseif( strcmp( metric_par.color_encoding, 'luma-display' ) )
-    if( img_channels ~= 1 )
-        error( 'Only one channel must be provided for "luma-display" color encoding' );
-    end
-    test = display_model( test, 2.2, 99, 1 );
-    reference = display_model( reference, 2.2, 99, 1 );
-elseif( strcmp( metric_par.color_encoding, 'sRGB-display' ) )
-    if( img_channels ~= 3 )
-        error( 'Exactly 3 color channels must be provided for "sRGB-display" color encoding' );
-    end
-    test = display_model_srgb( test );
-    reference = display_model_srgb( reference );
-elseif( strcmp( metric_par.color_encoding, 'rgb-bt.709' ) )
-    if( img_channels ~= 3 )
-        error( 'Exactly 3 color channels must be provided for "rgb-bt.709" color encoding' );
-    end
-elseif( strcmp( metric_par.color_encoding, 'XYZ' ) )
-    if( img_channels ~= 3 )
-        error( 'Exactly 3 color channels must be provided for "XYZ" color encoding' );
-    end
-    test = xyz2rgb( test );
-    reference = xyz2rgb( reference );
-elseif( strcmp( metric_par.color_encoding, 'generic' ) )
-    if( isempty( metric_par.spectral_emission ) )
-        error( '"spectral_emission" option must be specified when using the "generic" color encoding' );
-    end
+switch lower( metric_par.color_encoding )
+    case 'luminance'
+        if( img_channels ~= 1 )
+            error( 'Only one channel must be provided for "luminance" color encoding' );
+        end
+        check_if_values_plausible( test, metric_par );
+    case 'luma-display'
+        if( img_channels ~= 1 )
+            error( 'Only one channel must be provided for "luma-display" color encoding' );
+        end
+        test = display_model( test, 2.2, 99, 1 );
+        reference = display_model( reference, 2.2, 99, 1 );
+    case 'srgb-display'
+        if( img_channels ~= 3 )
+            error( 'Exactly 3 color channels must be provided for "sRGB-display" color encoding' );
+        end
+        test = display_model_srgb( test );
+        reference = display_model_srgb( reference );        
+    case 'rgb-bt.709'
+        if( img_channels ~= 3 )
+            error( 'Exactly 3 color channels must be provided for "rgb-bt.709" color encoding' );
+        end
+        check_if_values_plausible( test(:,:,2), metric_par );
+    case 'xyz'
+        if( img_channels ~= 3 )
+            error( 'Exactly 3 color channels must be provided for "XYZ" color encoding' );
+        end
+        test = xyz2rgb( test );
+        reference = xyz2rgb( reference );
+        check_if_values_plausible( test(:,:,2), metric_par );
+    case 'generic'
+        if( isempty( metric_par.spectral_emission ) )
+            error( '"spectral_emission" option must be specified when using the "generic" color encoding' );
+        end
 end
+
 
 if( metric_par.surround_l == -1 )
     % If surround_l is set to -1, use the geometric (log) mean of each color
@@ -325,16 +354,17 @@ for b = 1:b_count
         
         %excitation difference
         band_diff = (get_band(B_T,b,o) - get_band(B_R,b,o))*band_mult;
-        ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
         
-        % weight differently low, medium and high frequencies
-        %        if( band_freq(b) <= 1 )
-        %            ex_diff = ex_diff * 10^metric_par.w_low;
-        %        elseif( band_freq(b) <= 6 )
-        %            ex_diff = ex_diff * 10^metric_par.w_med;
-        %        else
-        %            ex_diff = ex_diff * 10^metric_par.w_high;
-        %        end
+        if( metric_par.do_si_gauss )            
+            band_scale = size(band_diff,1)/size(test,1);
+            % Sigma grows with lower frequencies to subtend a similar number of
+            % cycles. Note that the scale differs between the bands.
+            sigma = max( 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale, 0.1);
+            local_sum = fast_gauss( abs(band_diff), sigma, false );
+            ex_diff = (sign_pow(band_diff/band_norm, p-1) * band_norm) .* local_sum;
+        else
+            ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
+        end        
         
         if( b == b_count )
             % base band
@@ -345,11 +375,11 @@ for b = 1:b_count
         
         if( metric_par.do_masking )
             
-            k_mask_self = 10.^metric_par.mask_self;
-            k_mask_xo = 10.^metric_par.mask_xo;
-            k_mask_xn = 10.^metric_par.mask_xn;
-            
-            self_mask = mutual_masking( b, o );
+            k_mask_self = 10.^metric_par.mask_self; % self-masking
+            k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
+            k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
+
+            self_mask = mutual_masking( b, o );            
             
             mask_xn = zeros( size( self_mask ) );
             if( b > 1 )
@@ -368,19 +398,35 @@ for b = 1:b_count
                     N_mask = band_norm * (k_mask_self*(abs(self_mask./N_nCSF)/band_norm).^q + ...
                         k_mask_xo*(abs(band_mask_xo./N_nCSF)/band_norm).^q + ...
                         k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
-                case 'add_norm'
-                    N_mask = band_norm * (k_mask_self*(abs(self_mask-N_nCSF)/band_norm).^q + ...
-                        k_mask_xo*(abs(band_mask_xo-N_nCSF)/band_norm).^q + ...
-                        k_mask_xn*(abs(mask_xn-N_nCSF)).^q);
                 case 'add_norm_nf'
                     N_mask = band_norm * (k_mask_self*(max(self_mask-N_nCSF,0)/band_norm).^q + ...
                         k_mask_xo*(max(band_mask_xo-N_nCSF,0)/band_norm).^q + ...
                         k_mask_xn*(max(mask_xn-N_nCSF,0)).^q);
+                case 'xn_only'
+                    N_mask = band_norm * (k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
+                case 'no_csf_norm'
+                    N_mask = band_norm * (k_mask_self*(abs(self_mask)/band_norm).^q + ...
+                        k_mask_xo*(abs(band_mask_xo)/band_norm).^q + ...
+                        k_mask_xn*(abs(mask_xn)).^q);
+                case 'no_band_norm'
+                    N_mask = (k_mask_self*(abs(self_mask./N_nCSF)).^q + ...
+                        k_mask_xo*(abs(band_mask_xo./N_nCSF)).^q + ...
+                        k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
+                case 'add_norm'                                
+                    N_mask = band_norm * (k_mask_self*(abs(self_mask/band_norm-N_nCSF)).^q + ...
+                        k_mask_xo*(abs(band_mask_xo/band_norm-N_nCSF)).^q + ...
+                        k_mask_xn*(abs(mask_xn-N_nCSF)).^q);
+                otherwise
+                    error( 'Unknown masking model "%s"', metric_par.masking_model );
             end
             
             
+
             D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
             
+%            if( o == 1 )
+%                DD{b} = D;
+%            end
             
             %            if( b == b_count )
             %                D_bands = set_band( D_bands, b, o, D );
@@ -393,23 +439,22 @@ for b = 1:b_count
             D_bands = set_band( D_bands, b, o, sign_pow(D/band_norm, pf)*band_norm );
         end
         
-        if( metric_par.do_quality )
-            % Quality prediction
-            w_f = interp1( metric_par.quality_band_freq, metric_par.quality_band_w, ...
-                clamp( band_freq(b), metric_par.quality_band_freq(end), metric_par.quality_band_freq(1) ) );
-            epsilon = 1e-12;
-            
-            % Mask the pixels that are almost identical in test and
-            % reference images. Improves predictions for small localized
-            % differences.
-            diff_mask_b = imresize( double(diff_mask), size( D ) );
-            D_p = D .* diff_mask_b;
-            
-            Q = Q + log( msre( D_p ) + epsilon ) * w_f / sum(D_bands.sz);
-            
-            if( metric_par.do_quality_raw_data )
-                qres = quality_pred_band( qres, D_p, b, o );
-            end
+        % Quality prediction
+        % test
+        w_f = interp1( metric_par.quality_band_freq, metric_par.quality_band_w, ...
+            clamp( band_freq(b), metric_par.quality_band_freq(end), metric_par.quality_band_freq(1) ) );
+        epsilon = 1e-12;
+        
+        % Mask the pixels that are almost identical in test and
+        % reference images. Improves predictions for small localized
+        % differences.
+        diff_mask_b = imresize( double(diff_mask), size( D ) );
+        D_p = D .* diff_mask_b;
+        
+        Q = Q + (log( msre( D_p ) + epsilon )-log(epsilon)) * w_f;
+        
+        if( metric_par.do_quality_raw_data )
+            qres = quality_pred_band( qres, D_p, b, o );
         end
         
     end
@@ -434,11 +479,10 @@ res.P_det = max( res.P_map(:) );
 
 res.C_map = S_map;
 res.C_max = max( S_map(:) );
+res.Q = 100-Q;
 
-if( metric_par.do_quality )
-    res.Q = Q;
-    res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
-end
+% This MOS fitting did not work very well, disabled for now
+%res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
 
 if( metric_par.do_quality_raw_data )
     res.qres = qres;
@@ -449,12 +493,16 @@ end
         % simplistic phase-uncertainty mechanism
         % TODO - improve it
         
-        if( metric_par.pu_dilate == -1 )
-            
-            F = ones( 3, 3 );
-            m = conv2( m, F/numel(F), 'same');
+        if( metric_par.do_si_gauss ) 
+            m = blur_gaussian( m, 10^metric_par.si_size );
+        
         else
-            m = imdilate( m, strel('disk', metric_par.pu_dilate) );
+            if( metric_par.do_pu_dilate )
+                m = imdilate( m, strel('disk', metric_par.pu_dilate) );
+            else
+                F = ones( 3, 3 );
+                m = conv2( m, F/numel(F), 'same');
+            end
         end
         
     end
@@ -515,4 +563,31 @@ M = [ 3.240708 -1.537259 -0.498570;
 
 RGB = reshape( (M * reshape( XYZ, [size(XYZ,1)*size(XYZ,2) 3] )')', ...
     [size(XYZ,1) size(XYZ,2) 3] );
+end
+
+
+function Y = spatial_summation( X, sigma )
+% Essentilally a non-normalized Gaussian filter
+% 
+
+ksize = round(sigma*6);
+h = fspecial( 'gaussian', ksize, sigma );
+h = h / max(h(:));
+Y = imfilter( X, h, 'replicate' );
+    
+end
+
+function check_if_values_plausible( img, metric_par )
+% Check if the image is in plausible range and report a warning if not.
+% This is because the metric is often misused and used for with
+% non-absolute luminace data.
+
+if( ~metric_par.disable_lowvals_warning )
+    if( max(img(:)) <= 1 ) 
+        warning( 'hdrvdp:lowvals', [ 'The images contain very low physical values, below 1 cd/m^2. ' ...
+            'The passed values are most probably not scaled in absolute units, as requied for this color encoding. ' ...
+            'See ''doc hdrvdp'' for details. To disable this wanrning message, add option { ''disable_lowvals_warning'', ''true'' }.' ] );
+    end
+end
+
 end

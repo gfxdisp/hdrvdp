@@ -79,6 +79,11 @@ else
     mtf_filter = ones( size(rho2) );
 end
 
+if( ~metric_par.debug )
+    % memory savings for huge images
+    clear rho2;
+end
+
 % Load spectral sensitivity curves
 [lambda, LMSR_S] = load_spectral_resp( 'log_cone_smith_pokorny_1975.csv' );
 LMSR_S(LMSR_S==0) = min(LMSR_S(:));
@@ -93,19 +98,10 @@ IMG_E = metric_par.spectral_emission;
 % Precompute photoreceptor non-linearity
 % =================================
 
-c_l = logspace( -5, 5, 2048 );
+pn = hdrvdp_get_from_cache( 'pn', [metric_par.rod_sensitivity metric_par.csf_sa], @() create_pn_jnd( metric_par ) );
 
-s_A = hdrvdp_joint_rod_cone_sens( c_l, metric_par );
-s_R = hdrvdp_rod_sens( c_l, metric_par ) * 10.^metric_par.rod_sensitivity;
-
-% s_C = s_L = S_M
-s_C = 0.5 * interp1( c_l, max(s_A-s_R, 1e-3), min( c_l*2, c_l(end) ) );
-
-[pn_Y{1} pn_jnd{1}] = build_jndspace_from_S( log10(c_l), s_C );
-[pn_Y{2} pn_jnd{2}] = build_jndspace_from_S( log10(c_l), s_R );
-
-pn_jnd{1} = pn_jnd{1} * metric_par.sensitivity_correction;
-pn_jnd{2} = pn_jnd{2} * metric_par.sensitivity_correction;
+pn.jnd{1} = pn.jnd{1} * metric_par.sensitivity_correction;
+pn.jnd{2} = pn.jnd{2} * metric_par.sensitivity_correction;
 
 
 % =================================
@@ -122,6 +118,11 @@ for k=1:img_ch  % for each color channel
         % NO mtf
         L_O(:,:,k) =  img(:,:,k);
     end    
+end
+
+if( ~metric_par.debug )
+    % memory savings for huge images
+    clear mtf_filter;
 end
 
 %TODO - MTF reduces luminance values
@@ -184,6 +185,12 @@ end
 % Color space conversion
 R_LMSR = reshape( reshape( L_O, width*height, img_ch )*M_img_lmsr, height, width, 4 );
 
+if( ~metric_par.debug )
+    % memory savings for huge images
+    clear L_O;
+end
+
+
 %surround_LMSR = metric_par.surround_l * M_img_lmsr;
 
 % =================================
@@ -241,12 +248,18 @@ for k=[1:2 4] % ignore S - does not influence luminance
         ii = k;
     end
     
-    P_LMR(:,:,ii) = pointOp( log10( clamp(R_LMSR(:,:,k), 10^pn_Y{ph_type}(1), 10^pn_Y{ph_type}(end)) ), ...
-        pn_jnd{ph_type}, pn_Y{ph_type}(1), pn_Y{ph_type}(2)-pn_Y{ph_type}(1), 0 );
+    P_LMR(:,:,ii) = pointOp( log10( clamp(R_LMSR(:,:,k), 10^pn.Y{ph_type}(1), 10^pn.Y{ph_type}(end)) ), ...
+        pn.jnd{ph_type}, pn.Y{ph_type}(1), pn.Y{ph_type}(2)-pn.Y{ph_type}(1), 0 );
     
 %    surround_P_LMR(ii) = interp1( pn_Y{ph_type}, pn_jnd{ph_type}, ...
 %        log10( clamp(surround_LMSR(k), 10^pn_Y{ph_type}(1), 10^pn_Y{ph_type}(end)) ) );
 end
+
+if( ~metric_par.debug )
+    % memory savings for huge images
+    clear R_LMSR;
+end
+
 
 % =================================
 % Remove the DC component, from 
@@ -269,11 +282,22 @@ P_R = P_LMR(:,:,3) - mm;
 
 P = P_C + P_R;
 
+if( ~metric_par.debug )
+    % memory savings for huge images
+    clear P_LMR P_C P_R;
+end
+
+
 %surround_P = surround_P_LMR(1)+surround_P_LMR(2)+surround_P_LMR(3);
 
 % =================================
 % Multi-channel decomposition
 % =================================
+
+
+%[lo0filt,hi0filt,lofilt,bfilts,steermtx,harmonics] = eval(metric_par.steerpyr_filter);
+%max_ht = maxPyrHt(size(P), size(lofilt,1));
+%[bands.pyr,bands.pind] = buildSpyr( P, min(max_ht,6), metric_par.steerpyr_filter );
 
 [bands.pyr,bands.pind] = buildSpyr( P, 'auto', metric_par.steerpyr_filter );
 
@@ -354,4 +378,20 @@ jnd = cumtrapz( l, dL );
 
 end
 
+function pn = create_pn_jnd( metric_par )
+% Create lookup tables for intensity -> JND mapping
 
+c_l = logspace( -5, 5, 2048 );
+
+s_A = hdrvdp_joint_rod_cone_sens( c_l, metric_par );
+s_R = hdrvdp_rod_sens( c_l, metric_par ) * 10.^metric_par.rod_sensitivity;
+
+% s_C = s_L = S_M
+s_C = 0.5 * interp1( c_l, max(s_A-s_R, 1e-3), min( c_l*2, c_l(end) ) );
+
+pn = struct();
+
+[pn.Y{1} pn.jnd{1}] = build_jndspace_from_S( log10(c_l), s_C );
+[pn.Y{2} pn.jnd{2}] = build_jndspace_from_S( log10(c_l), s_R );
+
+end

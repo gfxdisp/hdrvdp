@@ -19,9 +19,12 @@ function metric_par = hdrvdp_parse_options( options )
 
 % Defaults
 
+metric_par.debug = false;
+
 % Peak contrast from Daly's CSF for L_adapt = 30 cd/m^2
 daly_peak_contrast_sens = 0.006894596;
 
+%metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.355708; 
 metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.4; 
 
 metric_par.view_dist = 0.5;
@@ -41,7 +44,8 @@ metric_par.do_slum = true; % light reduction due to senile miosis (Unified Formu
 %metric_par.aesl_slope_age = -3.85951; % not used anymore
 metric_par.aesl_slope_freq = -2.711;
 metric_par.aesl_base = -0.125539;
-
+metric_par.do_pu_dilate = false;
+    
 
 metric_par.spectral_emission = [];
 
@@ -54,11 +58,15 @@ metric_par.orient_count = 4; % the number of orientations to consider
 % Various optional features
 metric_par.do_masking = true;
 metric_par.do_mtf = true;
-metric_par.do_spatial_pooling = false;
+metric_par.do_spatial_pooling = true;
 metric_par.noise_model = true;
 metric_par.do_quality = false; % Do quality predictions
 metric_par.do_quality_raw_data = false; % for development purposes only
+metric_par.do_si_gauss = false;
+metric_par.si_size = 1.008;
 
+% Warning messages
+metric_par.disable_lowvals_warning = false;
 
 metric_par.steerpyr_filter = 'sp3Filters';
 
@@ -93,7 +101,14 @@ metric_par.psych_func_slope = log10(3.5);
 metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
 
 
-metric_par.pu_dilate = -1;
+metric_par.mask_p = 0.544068;
+metric_par.mask_self = 0.189065;
+metric_par.mask_xo = 0.449199;
+metric_par.mask_xn = 1.52512;
+metric_par.mask_q = 0.49576;
+metric_par.si_size = -0.034244;
+
+metric_par.pu_dilate = 3;
 
 % Spatial summation
 metric_par.si_slope = -0.850147;
@@ -115,6 +130,96 @@ metric_par.csf_m1_s_high = -0.227224;
 metric_par.csf_m1_s_low = -0.227224;
 metric_par.csf_m1_exp_low = log10( 2 );
 
+metric_par.csf_sr_par = [1.1732 1.1478 1.2167 0.5547 2.9899 1.1414]; % rod sensitivity function
+
+par = [0.061466549455263 0.99727370023777070]; % old parametrization of MTF
+metric_par.mtf_params_a = [par(2)*0.426 par(2)*0.574 (1-par(2))*par(1) (1-par(2))*(1-par(1))];
+metric_par.mtf_params_b = [0.028 0.37 37 360];
+
+%metric_par.quality_band_freq = [15 7.5 3.75 1.875 0.9375 0.4688 0.2344];
+metric_par.quality_band_freq = [60 30 15 7.5 3.75 1.875 0.9375 0.4688 0.2344 0.1172];
+
+%metric_par.quality_band_w = [0.2963    0.2111    0.1737    0.0581   -0.0280    0.0586    0.2302];
+
+% New quality calibration: LDR + HDR datasets - paper to be published
+%metric_par.quality_band_w = [0.2832    0.2142    0.2690    0.0398    0.0003    0.0003    0.0002];
+metric_par.quality_band_w = [0 0.2832 0.2832    0.2142    0.2690    0.0398    0.0003    0.0003    0 0];
+
+metric_par.quality_logistic_q1 = 3.455;
+metric_par.quality_logistic_q2 = 0.8886;
+
+metric_par.calibration_date = '30 Aug 2011';
+
+metric_par.surround_l = 1e-5; 
+
+% Psychometric function
+metric_par.psych_func_slope = log10(3.5);
+metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
+
+
+% process options
+i = 1;
+while( i <= length( options ) )
+    if( strcmp( options{i}, 'pixels_per_degree' ) )
+        i = i+1;
+        metric_par.pix_per_deg = options{i};
+    elseif( strcmp( options{i}, 'viewing_distance' ) )
+        i = i+1;
+        metric_par.view_dist = options{i};
+    elseif( strcmp( options{i}, 'peak_sensitivity' ) )
+        i = i+1;
+       
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^(-options{i});
+    else
+        % all other options
+        metric_par.(options{i}) = options{i+1};
+        i = i+1;
+    end
+    i = i+1;
+end
+
+% Masking model parameters
+
+switch metric_par.masking_model
+    case 'mul_norm'
+        metric_par.mask_p = 0.544068;
+        metric_par.mask_q = 0.49576;
+        metric_par.mask_self = 0.189065;
+        metric_par.mask_xo = 0.449199;
+        metric_par.mask_xn = 1.52512;
+    case 'add_norm'
+        metric_par.mask_p = 0.544068;
+        metric_par.mask_q = 0.430162;
+        metric_par.mask_self = -0.75845;
+        metric_par.mask_xo = -1.07746;
+        metric_par.mask_xn = -0.98522;
+    otherwise
+        metric_par.mask_p = 0.544068;
+        metric_par.mask_q = 0.49576;
+        metric_par.mask_self = 0.189065;
+        metric_par.mask_xo = 0.449199;
+        metric_par.mask_xn = 1.52512;
+        %error( 'Unknown masking model' );
+end
+
+if( metric_par.do_cie_glare )
+   
+    % Fitted using CIE MTF function
+metric_par.csf_params = [ ...
+   -1.05671   0.898161   5.45761   -0.0786382   0.599516
+   -0.384375   0.795152   3.89881   0.0771853   1.61383
+   0.00872078   0.905115   4.10715   0.376558   2.71432
+   0.404192   0.829404   3.29249   0.513276   3.02625
+   0.877578   0.754919   3.46239   0.686462   4.32562
+   1.26376   0.590922   3.64907   0.900916   5.67248
+   1.43405   0.50462   3.16537   1.00944   5.473
+   1.48575   0.360659   3.3897   1.01405   4.00303 ];
+
+metric_par.csf_lums = [ 2e-05 0.0002 0.002 0.02 0.2 2 20 150];
+
+metric_par.csf_sa = [33.673 2.9277 0.59648 0.81346];
+
+else
 
 metric_par.csf_params = [ ...
    0.0160737   0.991265   3.74038   0.50722   4.46044
@@ -128,44 +233,7 @@ metric_par.csf_lums = [ 0.002 0.02 0.2 2 20 150];
 
 metric_par.csf_sa = [30.162 4.0627 1.6596 0.2712];
 
-metric_par.csf_sr_par = [1.1732 1.1478 1.2167 0.5547 2.9899 1.1414]; % rod sensitivity function
-
-par = [0.061466549455263 0.99727370023777070]; % old parametrization of MTF
-metric_par.mtf_params_a = [par(2)*0.426 par(2)*0.574 (1-par(2))*par(1) (1-par(2))*(1-par(1))];
-metric_par.mtf_params_b = [0.028 0.37 37 360];
-
-metric_par.quality_band_freq = [15 7.5 3.75 1.875 0.9375 0.4688 0.2344];
-
-metric_par.quality_band_w = [0.2963    0.2111    0.1737    0.0581   -0.0280    0.0586    0.2302];
-
-metric_par.quality_logistic_q1 = 4.446;
-metric_par.quality_logistic_q2 = 0.8994;
-
-metric_par.calibration_date = '30 Aug 2011';
-
-metric_par.surround_l = 1e-5; 
-
-% process options
-i = 1;
-while( i <= length( options ) )
-    if( strcmp( options{i}, 'pixels_per_degree' ) )
-        i = i+1;
-        metric_par.pix_per_deg = options{i};
-    elseif( strcmp( options{i}, 'viewing_distance' ) )
-        i = i+1;
-        metric_par.view_dist = options{i};
-    elseif( strcmp( options{i}, 'peak_sensitivity' ) )
-        i = i+1;
-        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^(-options{i});
-    else
-        % all other options
-        metric_par.(options{i}) = options{i+1};
-        i = i+1;
-    end
-    i = i+1;
 end
-
-% Masking model parameters
 
 
 
