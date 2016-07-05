@@ -1,3 +1,7 @@
+? HDR-VDP 2.2.2
+   * Added an experimental "cmp_mask" option
+   * Fixed a few typos in the documentation
+
 21 January 2014 HDR-VDP 2.2.1
    * Fixed issue when "Q" varied with image size. Q is now scaled 
      differently: 100 for the best quality and gets lower.

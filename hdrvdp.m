@@ -131,9 +131,9 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 % REFERENCES
 % 
 % The metric is described in the paper: 
-% Mantiuk, Rafat, Kil Joong Kim, Allan G. Rempel, and Wolfgang Heidrich.
-% ?HDR-VDP-2: A Calibrated Visual Metric for Visibility and 
-%  Quality Predictions in All Luminance Conditions.? 
+% Mantiuk, Rafal, Kil Joong Kim, Allan G. Rempel, and Wolfgang Heidrich.
+% HDR-VDP-2: A Calibrated Visual Metric for Visibility and 
+%  Quality Predictions in All Luminance Conditions.
 % ACM Trans. Graph (Proc. SIGGRAPH) 30, no. 4 (July 01, 2011): 1. 
 % doi:10.1145/2010324.1964935.
 % 
@@ -284,6 +284,9 @@ D_bands = B_T;
 
 % Pixels that are actually different
 diff_mask = any((abs( test-reference ) ./ reference) > 0.001, 3);
+if( isfield( metric_par, 'cmp_mask' ) )
+    diff_mask = diff_mask .* metric_par.cmp_mask;
+end
 
 if( metric_par.do_quality_raw_data )
     qres = quality_pred_init();
