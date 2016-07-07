@@ -202,7 +202,7 @@ switch metric_par.masking_model
         %error( 'Unknown masking model' );
 end
 
-if( metric_par.do_cie_glare )
+if( true ) %metric_par.do_cie_glare )
    
     % Fitted using CIE MTF function
 metric_par.csf_params = [ ...
