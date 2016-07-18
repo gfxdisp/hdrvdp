@@ -1,4 +1,4 @@
-function Y = fast_gauss( X, sigma, do_norm )
+function Y = fast_gauss( X, sigma, do_norm, pad_value )
 % Low-pass filter image using the Gaussian filter
 % 
 % Y = blur_gaussian( X, sigma, do_norm )
@@ -13,10 +13,16 @@ if( ~exist( 'do_norm', 'var' ) )
     do_norm = true;
 end
 
+if( ~exist( 'pad_value', 'var' ) )
+    pad_value = 'replicate';
+end
+
 if( do_norm )
     norm_f = 1;
 else
-    norm_f = sigma*sqrt(2*pi);
+    a = size(X,1);
+    b = size(X,2);    
+    norm_f = pi*sigma^2*erf((2^(1/2)*a)/(2*sigma))*(erf((2^(1/2)*a)/(2*sigma)) + erf((2^(1/2)*b)/(2*sigma)));
 end
 
 
@@ -25,8 +31,6 @@ if( sigma >= 4.3 ) % Experimentally found threshold when FFT is faster
     ks = [size(X,1) size(X,2)]*2;
        
     NF = pi;
-%    xx = [linspace( 0, NF, ks(2)/2 ) linspace(-NF, 0, ks(2)/2) ];
-%    yy = [linspace( 0, NF, ks(1)/2 ) linspace(-NF, 0, ks(1)/2) ];
     xx = [linspace( 0, NF, ks(2)/2 ) linspace(-NF, -NF/(ks(2)/2), ks(2)/2) ];
     yy = [linspace( 0, NF, ks(1)/2 ) linspace(-NF, -NF/(ks(1)/2), ks(1)/2) ];
     
@@ -36,14 +40,14 @@ if( sigma >= 4.3 ) % Experimentally found threshold when FFT is faster
     
     Y = zeros( size(X) );
     for cc=1:size(X,3)
-        Y(:,:,cc) = fast_conv_fft( X(:,:,cc), K, 'replicate' );
+        Y(:,:,cc) = fast_conv_fft( X(:,:,cc), K, pad_value );
     end        
     
 else
 
     ksize = round(sigma*5);   
     h = fspecial( 'gaussian', ksize, sigma ) * norm_f;
-    Y = imfilter( X, h, 'replicate' );    
+    Y = imfilter( X, h, pad_value );    
     
 end
 
