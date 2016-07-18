@@ -1,5 +1,7 @@
 function run_hdrvdp_test( testsets, fit_for, datasetdir, extra_opts )
 
+%warning( 'off' );
+
 if( ~exist( 'extra_opts', 'var' ) )
     extra_opts = '';
 end
@@ -33,7 +35,6 @@ it = [];
 TS = strsplit( testsets, ':' );
 TS_weights = ones(size(TS));
 
-
 % Handle "* W" weight per dataset
 for kk=1:length(TS)
     ind_mul = strfind( TS{kk}, '*' );
@@ -42,6 +43,8 @@ for kk=1:length(TS)
         TS{kk} = TS{kk}(1:(ind_mul-1));
     end
 end
+
+%fprintf( 2, 'W %g\n', TS_weights );
 
 T = {}; % Tests
 
@@ -137,7 +140,7 @@ while( true )
             computing_time = toc;
             computing_time_total = computing_time_total + computing_time;
                         
-            %    fprintf( 2, 'Fintness computed, sending the result\n', line );
+               %fprintf( 2, 'Fitness computed for "%s", sending the result: %g\n', T{component_index}.test_image, fitness );
             
             fprintf('%f\n', fitness );
             
