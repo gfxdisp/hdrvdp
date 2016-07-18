@@ -1,13 +1,29 @@
 function Y = fast_gauss( X, sigma, do_norm, pad_value )
 % Low-pass filter image using the Gaussian filter
 % 
-% Y = blur_gaussian( X, sigma, do_norm )
+% Y = blur_gaussian( X, sigma, do_norm, pad_value  )
 %  
-% do_norm - normalize the results or not, 'true' by default
+% do_norm - normalize the results or not, 'true' by default. If do_norm==true,
+% filtering computes weighted average (defult), if do_norm==false, filtering computes a
+% weighted sum. 
+% pad_value - value passed to padarray (0, 1, 'replicate', etc.)
 %
 % Use FFT or spatial domain, whichever is faster
+%
 
-%ksize2 = min(max(3, ceil(((sigma-0.8)/0.3 + 1)*2)), max(size(X))*2);
+% Copyright (c) 2016, Rafal Mantiuk <mantiuk@gmail.com>
+
+% Permission to use, copy, modify, and/or distribute this software for any
+% purpose with or without fee is hereby granted, provided that the above
+% copyright notice and this permission notice appear in all copies.
+%
+% THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+% WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+% MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+% ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+% WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+% ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+% OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 if( ~exist( 'do_norm', 'var' ) )
     do_norm = true;
@@ -17,26 +33,24 @@ if( ~exist( 'pad_value', 'var' ) )
     pad_value = 'replicate';
 end
 
-if( do_norm )
-    norm_f = 1;
-else
-    a = size(X,1);
-    b = size(X,2);    
-    norm_f = pi*sigma^2*erf((2^(1/2)*a)/(2*sigma))*(erf((2^(1/2)*a)/(2*sigma)) + erf((2^(1/2)*b)/(2*sigma)));
-end
-
-
 if( sigma >= 4.3 ) % Experimentally found threshold when FFT is faster
-   
+
     ks = [size(X,1) size(X,2)]*2;
        
-    NF = pi;
-    xx = [linspace( 0, NF, ks(2)/2 ) linspace(-NF, -NF/(ks(2)/2), ks(2)/2) ];
-    yy = [linspace( 0, NF, ks(1)/2 ) linspace(-NF, -NF/(ks(1)/2), ks(1)/2) ];
+    N = ks(1);
+    M = ks(2);
+    KX0 = (mod(1/2 + (0:(M-1))/M, 1) - 1/2); 
+    KX1 = KX0 * (2*pi);
+    KY0 = (mod(1/2 + (0:(N-1))/N, 1) - 1/2);
+    KY1 = KY0 * (2*pi);
     
-    [XX YY] = meshgrid( xx, yy );
+    [XX, YY] = meshgrid( KX1, KY1 );
     
-    K = exp( -0.5*(XX.^2 + YY.^2)*sigma^2 ) * norm_f;
+    K = exp( -0.5*(XX.^2 + YY.^2)*sigma^2 );
+    
+    if( ~do_norm )
+        K = K/(sum(K(:))/numel(K));
+    end
     
     Y = zeros( size(X) );
     for cc=1:size(X,3)
@@ -44,9 +58,13 @@ if( sigma >= 4.3 ) % Experimentally found threshold when FFT is faster
     end        
     
 else
-
-    ksize = round(sigma*5);   
-    h = fspecial( 'gaussian', ksize, sigma ) * norm_f;
+    ksize = round(sigma*6);   
+    ksize = ksize + 1-mod(ksize,2); % Make sure the kernel size is always an odd number
+    h = fspecial( 'gaussian', ksize, sigma );
+    if( ~do_norm )
+        h = h/h(ceil(size(h,1)/2),ceil(size(h,2)/2));
+    end
+        
     Y = imfilter( X, h, pad_value );    
     
 end
