@@ -16,7 +16,7 @@ end
 if( do_norm )
     norm_f = 1;
 else
-    norm_f = sigma*sqrt(2*pi);
+    norm_f = (sigma*sqrt(2*pi))^2;
 end
 
 
