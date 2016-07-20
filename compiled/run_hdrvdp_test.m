@@ -12,7 +12,7 @@ for kk=1:length( eopts )
     ind_eq = strfind( eopts{kk}, '=' );
     value = eopts{kk}(ind_eq+1:end);
     if( value(1) == '-' || ...
-            all(isstrprop( value(2:end), 'digit' )) )
+            all(isstrprop( value(2:end), 'digit' ) | value(2:end)=='.' ) )
         extra_options = cat( 2, extra_options, eopts{kk}(1:ind_eq-1), ...
             str2double( value ) );
     elseif( ismember( value, { 'true', 'false' } ) )

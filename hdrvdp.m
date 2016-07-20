@@ -360,7 +360,7 @@ for b = 1:b_count
             % Sigma grows with lower frequencies to subtend a similar number of
             % cycles. Note that the scale differs between the bands.
             sigma = max( 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale, 0.1);
-            local_sum = fast_gauss( abs(band_diff), sigma, false );
+            local_sum = fast_gauss( abs(band_diff), sigma, false, 0 );
             ex_diff = (sign_pow(band_diff/band_norm, p-1) * band_norm) .* local_sum;
         else
             ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
@@ -480,25 +480,25 @@ if( isfield( metric_par, 'si_mode' ) )
     si_exp = 10^metric_par.si_exp;
     switch metric_par.si_mode        
         case 'gauss'
-            S_map = fast_gauss( S_map.^si_exp, si_sigma, true ).^(1/si_exp);
+            S_map = fast_gauss( S_map.^si_exp, si_sigma, true, 0 ).^(1/si_exp);
         case 'gauss_amp'
-            S_map = fast_gauss( S_map.^si_exp, si_sigma, false ).^(1/si_exp) .* S_map;
+            S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp) .* S_map;
         case 'gauss_amp_exp'
             si_amp_exp = 10^metric_par.si_amp_exp;
-            S_map = fast_gauss( S_map.^si_exp, si_sigma, false ).^(1/si_exp*si_amp_exp) .* S_map;
+            S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp*si_amp_exp) .* S_map;
         case 'gauss_morph'
             se = strel('disk', clamp(round(si_sigma), 3, 200 ) );
             S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
-         case 'gauss_morph_test'
+        case 'gauss_morph_test'
             se = strel('disk', clamp(round(si_sigma), 3, 200 ) );
             S_map =  sum(S_map(:)) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
         case 'gauss_morph_exp'
             se = strel('disk', clamp(round(si_sigma), 3, 200 ) );
             si_amp_exp = 10^metric_par.si_amp_exp;
-            S_map = fast_gauss( S_map.^si_exp, si_sigma, false ).^(1/si_exp*si_amp_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
+            S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp*si_amp_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
         case 'gauss_morph_fixed'
             se = strel('disk', round(metric_par.pix_per_deg*1) );
-            S_map = fast_gauss( S_map.^si_exp, si_sigma, false ).^(1/si_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
+            S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
         otherwise 
             error( 'Unknown spatial integration mode' );
     end
@@ -526,7 +526,7 @@ end
         % TODO - improve it
         
         if( metric_par.do_si_gauss ) 
-            m = fast_gauss( m, 10^metric_par.si_size, false );
+            m = fast_gauss( m, 10^metric_par.si_size, false, 0 );
             %m = blur_gaussian( m, 10^metric_par.si_size );
         
         else
