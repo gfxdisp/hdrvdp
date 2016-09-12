@@ -45,6 +45,7 @@ metric_par.do_slum = true; % light reduction due to senile miosis (Unified Formu
 metric_par.aesl_slope_freq = -2.711;
 metric_par.aesl_base = -0.125539;
 metric_par.do_pu_dilate = false;
+metric_par.masking_norm = 0;
     
 
 metric_par.spectral_emission = [];

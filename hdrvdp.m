@@ -357,10 +357,22 @@ for b = 1:b_count
         
         if( metric_par.do_si_gauss )            
             band_scale = size(band_diff,1)/size(test,1);
-            % Sigma grows with lower frequencies to subtend a similar number of
-            % cycles. Note that the scale differs between the bands.
-            sigma = max( 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale, 0.1);
-            local_sum = fast_gauss( abs(band_diff), sigma, false, 0 );
+            switch metric_par.sich_mode
+                case 'fixed_cycles'
+                    % Sigma grows with lower frequencies to subtend a similar number of
+                    % cycles. Note that the scale differs between the bands.
+                    sigma = max( 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale, 0.1);                    
+                    local_sum = fast_gauss( abs(band_diff), sigma, false, 0 );
+                case 'fixed_cycles_exp'
+                    % Sigma grows with lower frequencies to subtend a similar number of
+                    % cycles. Note that the scale differs between the bands.
+                    si_exp = 10^metric_par.si_exp;
+                    sigma = max( 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale, 0.1);                    
+                    local_sum = fast_gauss( abs(band_diff).^si_exp, sigma, false, 0 ).^(1/si_exp);
+                case 'fixed_size'
+                    sigma = max( 10^metric_par.si_size * metric_par.pix_per_deg * band_scale, 0.1);                    
+                    local_sum = fast_gauss( abs(band_diff), sigma, false, 0 );
+            end
             ex_diff = (sign_pow(band_diff/band_norm, p-1) * band_norm) .* local_sum;
         else
             ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
@@ -534,7 +546,8 @@ end
                 m = imdilate( m, strel('disk', metric_par.pu_dilate) );
             else
                 F = ones( 3, 3 );
-                m = conv2( m, F/numel(F), 'same');
+                masking_norm = 10^metric_par.masking_norm;
+                m = conv2( m.^masking_norm, F/numel(F), 'same').^(1/masking_norm);
             end
         end
         

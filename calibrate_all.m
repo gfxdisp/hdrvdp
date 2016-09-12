@@ -2643,6 +2643,7 @@ fitseq{t}.extra_options = { 'do_aslw', false, 'do_sl', false, 'do_aesl', true, '
 t = t+1;
 end
 
+if( 0 )
 fitseq{t}.name = 'csf test';
 fitseq{t}.test_set = { 'csfla' };
 fitseq{t}.subset = { }; % 'young'
@@ -2652,6 +2653,7 @@ fitseq{t}.extra_options = { 'do_aslw', false, 'do_sl', false, 'do_aesl', true, '
     'do_cie_glare', false, 'do_mtf_aging', false, 'do_slum', true, 'do_asl', false, ...
     'aod_mod', 1, 'do_spatial_pooling', false, 'pu_dilate', -1, 'aesl_slope_freq', -2.711, 'aesl_base', -0.125539, 'do_si_gauss', true, 'disable_lowvals_warning', true   }; % 'aesl_slope_age', -1.0862,
 t = t+1;
+end
 
 if( 0 )
 fitseq{t}.name = 'csf test';
@@ -2687,5 +2689,16 @@ fitseq{t}.fit_params = { '*peak_sensitivity', [3.576875 3.576875], 'mask_self', 
 fitseq{t}.extra_options = { 'do_spatial_pooling', false };
 t = t+1;
 end
+
+
+fitseq{t}.name = 'test jpeg';
+fitseq{t}.test_set = { 'jpeg' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 1.8 };
+fitseq{t}.extra_options = {};
+
+t = t+1;
+
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );
