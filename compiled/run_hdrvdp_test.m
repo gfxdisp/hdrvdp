@@ -129,8 +129,15 @@ while( true )
             io_time = toc;
             io_time_total = io_time_total + io_time;
             
+            im_sz = size(img_test);
+            if( length(im_sz) == 2 || im_sz(3) == 1 )
+                color_encoding = 'luminance';
+            else
+                color_encoding = 'rgb-bt.709';
+            end
+            
             tic;
-            res = hdrvdp( img_test, img_reference, 'luminance', ppd, opt );
+            res = hdrvdp( img_test, img_reference, color_encoding, ppd, opt );
             
             c_thr = log(1-threshold_p)/log(0.5);
             
@@ -217,8 +224,15 @@ fprintf( 2, 'Closing matlab worker\n' );
         io_time_total = io_time_total + io_time;
         
         diff_img = img_test - img_reference;
+        
+        im_sz = size(img_test);
+        if( length(im_sz) == 2 || im_sz(3) == 1 )
+            color_encoding = 'luminance';
+        else
+            color_encoding = 'rgb-bt.709';
+        end        
 
-        metric = @( img_test, img_reference, opt ) hdrvdp( img_test, img_reference, 'luminance', ppd, opt );
+        metric = @( img_test, img_reference, opt ) hdrvdp( img_test, img_reference, color_encoding, ppd, opt );
         
         metric_error = @(log_con_fix) error_func(log_con_fix, metric, img_reference, diff_img, opt, 'Blee', threshold_p );
     
