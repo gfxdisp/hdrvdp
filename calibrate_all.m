@@ -2691,6 +2691,7 @@ t = t+1;
 end
 
 
+if( 0 )
 fitseq{t}.name = 'test jpeg';
 fitseq{t}.test_set = { 'jpeg' };
 fitseq{t}.subset = { };
@@ -2699,6 +2700,47 @@ fitseq{t}.fit_params = { 'peak_sensitivity', 1.8 };
 fitseq{t}.extra_options = {};
 
 t = t+1;
+end
+
+if( 0 )
+fitseq{t}.name = 'test masking';
+fitseq{t}.test_set = { 'foley' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'mask_self', 1.66823, 'mask_xo', 1.38364 };
+fitseq{t}.extra_options = { 'peak_sensitivity', 2.75, 'do_spatial_pooling', false, 'mask_xn', -4, ...
+    'masking_model', 'no_csf_norm', 'do_si_gauss', false, 'si_mode', 'gauss_morph', 'masking_norm', -0.7, ...
+    'masking_pool_size', 5, 'si_sigma', 0.446756423295, 'si_exp', 0.453049547035  };
+t = t+1;
+end
+
+
+if( 1 )
+fitseq{t}.name = 'fix base flicker';
+fitseq{t}.test_set = { 'simple_masking_flicker' };
+fitseq{t}.subset = { 'detection' };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 3.0 };
+fitseq{t}.extra_options = { };
+
+%fitseq{t}.extra_options = { 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_slum', false, ...
+%    'do_spatial_pooling', false, 'mask_xn', -5, ...
+%    'masking_model', 'no_csf_norm', 'do_si_gauss', false, 'si_mode', 'gauss_morph', 'masking_norm', 0, ...
+%    'masking_pool_size', 3, 'si_sigma', -0.210564695925, 'si_exp', 0.217555265379 };
+
+t = t+1;
+end
+
+if( 0 )
+fitseq{t}.name = 'lici flicker';
+fitseq{t}.test_set = { 'lici_flicker' };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { };
+fitseq{t}.extra_options = { 'peak_sensitivity', 3.02060549191 ,  'mask_self', 3.02863048493 };
+
+t = t+1;
+
+end
 
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );

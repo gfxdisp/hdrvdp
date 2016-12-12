@@ -545,7 +545,7 @@ end
             if( metric_par.do_pu_dilate )
                 m = imdilate( m, strel('disk', metric_par.pu_dilate) );
             else
-                F = ones( 3, 3 );
+                F = ones( metric_par.masking_pool_size, metric_par.masking_pool_size);
                 masking_norm = 10^metric_par.masking_norm;
                 m = conv2( m.^masking_norm, F/numel(F), 'same').^(1/masking_norm);
             end

@@ -45,8 +45,8 @@ metric_par.do_slum = true; % light reduction due to senile miosis (Unified Formu
 metric_par.aesl_slope_freq = -2.711;
 metric_par.aesl_base = -0.125539;
 metric_par.do_pu_dilate = false;
-metric_par.masking_norm = 0;
-    
+metric_par.masking_norm = 0; % The L-p norm used for summing up energe from the band for masking
+metric_par.masking_pool_size = 3; % The size of the kernel used for pooling masking signal energy
 
 metric_par.spectral_emission = [];
 
@@ -157,6 +157,23 @@ metric_par.surround_l = 1e-5;
 metric_par.psych_func_slope = log10(3.5);
 metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
 
+% Detection task: flicker
+metric_par.si_sigma = -0.522759983191;
+metric_par.si_exp = 0.191317938871;
+metric_par.mask_self = 2.77703569543;
+metric_par.mask_xo = -3.58577290142;
+metric_par.mask_xn = -4.91151970443;
+metric_par.do_aesl=false;
+metric_par.do_aod=false;
+metric_par.do_cie_glare=false;
+metric_par.do_slum=false;
+metric_par.masking_model='no_csf_norm';
+metric_par.do_si_gauss=false;
+metric_par.do_spatial_pooling=false;
+metric_par.si_mode='gauss_morph';
+metric_par.masking_norm=0;
+metric_par.masking_pool_size=3;
+metric_par.peak_sensitivity=3.025000;
 
 % process options
 i = 1;
@@ -177,30 +194,6 @@ while( i <= length( options ) )
         i = i+1;
     end
     i = i+1;
-end
-
-% Masking model parameters
-
-switch metric_par.masking_model
-    case 'mul_norm'
-        metric_par.mask_p = 0.544068;
-        metric_par.mask_q = 0.49576;
-        metric_par.mask_self = 0.189065;
-        metric_par.mask_xo = 0.449199;
-        metric_par.mask_xn = 1.52512;
-    case 'add_norm'
-        metric_par.mask_p = 0.544068;
-        metric_par.mask_q = 0.430162;
-        metric_par.mask_self = -0.75845;
-        metric_par.mask_xo = -1.07746;
-        metric_par.mask_xn = -0.98522;
-    otherwise
-        metric_par.mask_p = 0.544068;
-        metric_par.mask_q = 0.49576;
-        metric_par.mask_self = 0.189065;
-        metric_par.mask_xo = 0.449199;
-        metric_par.mask_xn = 1.52512;
-        %error( 'Unknown masking model' );
 end
 
 if( metric_par.do_cie_glare )
