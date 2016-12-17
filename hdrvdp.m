@@ -326,7 +326,7 @@ Q = 0; % quality correlate
 
 % For each band
 for b = 1:b_count
-    
+           
     %masking params
     p = 10.^metric_par.mask_p;
     q = 10.^metric_par.mask_q;
@@ -351,7 +351,7 @@ for b = 1:b_count
     band_mult = 1; %2^-(b-1);
     
     for o=1:B_T.sz(b)
-        
+                
         %excitation difference
         band_diff = (get_band(B_T,b,o) - get_band(B_R,b,o))*band_mult;
         
@@ -443,6 +443,10 @@ for b = 1:b_count
             %            if( b == b_count )
             %                D_bands = set_band( D_bands, b, o, D );
             %            else
+%            if( band_freq(b) < 3 )
+%                D = zeros(size(D));
+%            end
+
             D_bands = set_band( D_bands, b, o, sign_pow(D/band_norm, pf)*band_norm );
             %            end
         else
