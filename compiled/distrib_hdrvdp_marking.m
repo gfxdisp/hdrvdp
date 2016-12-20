@@ -154,7 +154,7 @@ while( true )
             fprintf('%f\n', accuracy );
             
         case 'N'
-            fprintf('%d\n', length(T) );
+            fprintf('%d\n', length(D) );
                         
         otherwise
             error( 'Unknown command' );

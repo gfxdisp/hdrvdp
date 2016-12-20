@@ -176,24 +176,23 @@ metric_par.masking_pool_size=3;
 metric_par.peak_sensitivity=3.025000;
 
 % process options
-i = 1;
-while( i <= length( options ) )
-    if( strcmp( options{i}, 'pixels_per_degree' ) )
-        i = i+1;
-        metric_par.pix_per_deg = options{i};
-    elseif( strcmp( options{i}, 'viewing_distance' ) )
-        i = i+1;
-        metric_par.view_dist = options{i};
-    elseif( strcmp( options{i}, 'peak_sensitivity' ) )
-        i = i+1;
-       
-        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^(-options{i});
-    else
-        % all other options
-        metric_par.(options{i}) = options{i+1};
-        i = i+1;
+for i=1:2:length(options)
+    
+    switch options{i}
+        case 'pixels_per_degree'
+            metric_par.pix_per_deg = options{i+1};
+        case 'viewing_distance'
+            metric_par.view_dist = options{i+1};
+        case 'peak_sensitivity'
+            metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^(-options{i+1});
+        otherwise
+            % all other options
+            if( ~isfield( metric_par, options{i} ) )
+                error( 'hdrvdp: Unrecognized option "%s"', options{i} );
+            end
+            metric_par.(options{i}) = options{i+1};
     end
-    i = i+1;
+        
 end
 
 if( metric_par.do_cie_glare )
@@ -228,7 +227,6 @@ metric_par.csf_lums = [ 0.002 0.02 0.2 2 20 150];
 metric_par.csf_sa = [30.162 4.0627 1.6596 0.2712];
 
 end
-
 
 
 end
