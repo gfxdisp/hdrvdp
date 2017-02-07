@@ -504,7 +504,7 @@ if( isfield( metric_par, 'si_mode' ) )
             S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp*si_amp_exp) .* S_map;
         case 'gauss_morph'
             se = strel('disk', clamp(round(si_sigma), 3, 200 ) );
-            S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
+            S_map = max(fast_gauss( S_map.^si_exp, si_sigma, false, 0 ),0).^(1/si_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
         case 'gauss_morph_test'
             se = strel('disk', clamp(round(si_sigma), 3, 200 ) );
             S_map =  sum(S_map(:)) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;

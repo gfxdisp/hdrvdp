@@ -112,6 +112,7 @@ while( true )
             tic;
             res = hdrvdp( img_test, img_reference, color_encoding, ppd, opt );
 
+            det_size = size(marking);            
             P_map = imresize( res.P_map, det_size );
             
             fitness = sum( (P_map(:) - marking(:)).^2 );
@@ -147,6 +148,7 @@ while( true )
             tic;
             res = hdrvdp( img_test, img_reference, color_encoding, ppd, opt );
 
+            det_size = size(marking);            
             P_map = imresize( res.P_map, det_size );
             
             accuracy = nnz( round(P_map(:)) == round(marking(:)) ) / numel(P_map);
@@ -184,7 +186,8 @@ fprintf( 2, 'Closing matlab worker\n' );
         img_reference = 220*img_reference.^2.2 + 0.5;
            
         det_size = ceil([size(img_test,1) size(img_test,2)]/8);
-        marking = imresize( double(imread( [base_path '-marking.png'] )), det_size )/255;
+        marking = mean( double(imread( [base_path '-marking.png'] )), 3 );
+        marking = imresize( marking, det_size )/255;
         io_time = toc;
         io_time_total = io_time_total + io_time;
     end
