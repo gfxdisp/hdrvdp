@@ -178,10 +178,10 @@ metric_par.peak_sensitivity=3.025000;
 
 % The best fit to 512x512 LICI dataset (flicker)
 metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3; 
-metric_par.mask_self=1.5646519773;
-metric_par.mask_xn=-2.72690848709;
+metric_par.mask_self=2.47;
+metric_par.mask_xn=-5;
 metric_par.mask_xo=-5;
-
+metric_par.surround_l = -1;
 
 % process options
 for i=1:2:length(options)
