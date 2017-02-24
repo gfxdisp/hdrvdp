@@ -324,6 +324,12 @@ end
 
 Q = 0; % quality correlate
 
+
+res = struct();
+
+res.D = cell( b_count, 1);
+res.M = cell( b_count, 1);
+
 % For each band
 for b = 1:b_count
            
@@ -349,11 +355,16 @@ for b = 1:b_count
     
     band_norm = 2^(b-1); % = 1/n_f from the paper
     band_mult = 1; %2^-(b-1);
-    
+
+    res.D{b} = cell(B_T.sz(b), 1);
+    res.M{b} = cell(B_T.sz(b), 1);
     for o=1:B_T.sz(b)
                 
         %excitation difference
         band_diff = (get_band(B_T,b,o) - get_band(B_R,b,o))*band_mult;
+        
+        res.D{b}{o} = band_diff/band_norm;
+        res.M{b}{o} = min( abs(get_band(B_T,b,o)), abs(get_band(B_R,b,o)) )/band_norm;
         
         if( metric_par.do_si_gauss )            
             band_scale = size(band_diff,1)/size(test,1);
