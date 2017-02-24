@@ -113,9 +113,17 @@ while( true )
             res = hdrvdp( img_test, img_reference, color_encoding, ppd, opt );
 
             det_size = size(marking);            
-            P_map = imresize( res.P_map, det_size );
+            P_map = imresize( res.P_map, det_size, 'box' );
             
-            fitness = sum( (P_map(:) - marking(:)).^2 );
+            % MSE fiitness
+            %fitness = sum( (P_map(:) - marking(:)).^2 );
+
+            % Likelihood-based fittness funtion
+            No = 20; % number of observers            
+            P_mist = 1/No;
+            P_obs = 0.8;
+            l_map = binopdf( round(marking * No), No, P_mist + (1-P_mist)*P_map*P_obs );
+            fitness = -mean(log(l_map(:) + 1e-4));
                         
             
             %fitness = (res.C_max-1).^2 * TS_weights(T{component_index}.testset_index);
@@ -149,9 +157,16 @@ while( true )
             res = hdrvdp( img_test, img_reference, color_encoding, ppd, opt );
 
             det_size = size(marking);            
-            P_map = imresize( res.P_map, det_size );
+            P_map = imresize( res.P_map, det_size, 'box' );
             
-            accuracy = nnz( round(P_map(:)) == round(marking(:)) ) / numel(P_map);
+            %accuracy = nnz( round(P_map(:)) == round(marking(:)) ) / numel(P_map);
+            
+            No = 20; % number of observers            
+            P_mist = 1/No;
+            P_obs = 0.8;
+            l_map = binopdf( round(marking * No), No, P_mist + (1-P_mist)*P_map*P_obs );
+            accuracy = -mean(log(l_map(:) + 1e-4));
+            
                         
             fprintf('%f\n', accuracy );
             
@@ -187,7 +202,7 @@ fprintf( 2, 'Closing matlab worker\n' );
            
         det_size = ceil([size(img_test,1) size(img_test,2)]/8);
         marking = mean( double(imread( [base_path '-marking.png'] )), 3 );
-        marking = imresize( marking, det_size )/255;
+        marking = imresize( marking, det_size, 'box' )/255;
         io_time = toc;
         io_time_total = io_time_total + io_time;
     end
