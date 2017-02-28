@@ -99,7 +99,7 @@ metric_par.steerpyr_filter = 'sp3Filters';
 
 % Psychometric function
 metric_par.psych_func_slope = log10(3.5);
-metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
+
 
 
 metric_par.mask_p = 0.544068;
@@ -108,7 +108,7 @@ metric_par.mask_xo = 0.449199;
 metric_par.mask_xn = 1.52512;
 metric_par.mask_q = 0.49576;
 metric_par.si_size = -0.034244;
-
+metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
 metric_par.pu_dilate = 3;
 
 % Spatial summation
