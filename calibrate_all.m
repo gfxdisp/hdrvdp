@@ -2715,7 +2715,7 @@ t = t+1;
 end
 
 
-if( 1 )
+if( 0 )
 fitseq{t}.name = 'fix base flicker';
 fitseq{t}.test_set = { 'simple_masking_flicker' };
 fitseq{t}.subset = { 'detection' };
@@ -2742,5 +2742,13 @@ t = t+1;
 
 end
 
+
+fitseq{t}.name = 'wavelet_vis';
+fitseq{t}.test_set = { 'wavelet_vis' };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 3.02060549191 };
+fitseq{t}.extra_options = {  };
+
+t = t+1;
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );

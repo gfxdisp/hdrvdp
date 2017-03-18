@@ -98,7 +98,7 @@ while( true )
             end
             
             component_index = params{1}+1;
-            [opt, ppd, threshold_p] = get_options( component_index );
+            [opt, ppd, threshold_p, P_obs] = get_options( component_index );
             
             [img_test, img_reference, marking] = load_component_imgs( component_index );
             
@@ -120,10 +120,9 @@ while( true )
 
             % Likelihood-based fittness funtion
             No = 20; % number of observers            
-            P_mist = 1/No;
-            P_obs = 0.8;
+            P_mist = 0;
             l_map = binopdf( round(marking * No), No, P_mist + (1-P_mist)*P_map*P_obs );
-            fitness = -mean(log(l_map(:) + 1e-4));
+            fitness = -mean(log(l_map(:) + 1e-20));
                         
             
             %fitness = (res.C_max-1).^2 * TS_weights(T{component_index}.testset_index);
@@ -142,7 +141,7 @@ while( true )
             end
             
             component_index = params{1}+1;
-            [opt, ppd, threshold_p] = get_options( component_index );
+            [opt, ppd, threshold_p, P_obs] = get_options( component_index );
             
             [img_test, img_reference, marking] = load_component_imgs( component_index );
             
@@ -162,10 +161,10 @@ while( true )
             %accuracy = nnz( round(P_map(:)) == round(marking(:)) ) / numel(P_map);
             
             No = 20; % number of observers            
-            P_mist = 1/No;
-            P_obs = 0.8;
+            P_mist = 0;
+            %P_obs = 0.8;
             l_map = binopdf( round(marking * No), No, P_mist + (1-P_mist)*P_map*P_obs );
-            accuracy = -mean(log(l_map(:) + 1e-4));
+            accuracy = -mean(log(l_map(:) + 1e-20));
             
                         
             fprintf('%f\n', accuracy );
@@ -207,17 +206,20 @@ fprintf( 2, 'Closing matlab worker\n' );
         io_time_total = io_time_total + io_time;
     end
         
-    function [opt, ppd, threshold_p] = get_options( component_index )
+    function [opt, ppd, p, p_obs] = get_options( component_index )
         %opt = cat( 2, extra_options, T{component_index}.options );
         opt = extra_options;
         ppd = 60;
-        threshold_p = 0.5;
+        p = 0.5;
+        p_obs = 0.8;
 
         for kk=1:2:length(opt)
             if( strcmp( opt{kk}, 'pixels_per_degree' ) )
                 ppd = opt{kk+1};
+            elseif( strcmp( opt{kk}, 'p_obs' ) )
+                p_obs = opt{kk+1};
             elseif( strcmp( opt{kk}, 'threshold_p' ) )
-                threshold_p = opt{kk+1};
+                p = opt{kk+1};
                 %display( sprintf( 'Threshold P = %g', threshold_p ) );
             end
         end
