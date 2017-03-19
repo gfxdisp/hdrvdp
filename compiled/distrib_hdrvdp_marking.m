@@ -118,12 +118,17 @@ while( true )
             % MSE fiitness
             %fitness = sum( (P_map(:) - marking(:)).^2 );
 
+            % Precomputed p(k[i]) for LICI side-by-side
+%            mark_x = [0    0.0526    0.1053    0.1579    0.2105    0.2632    0.3158    0.3684    0.4211    0.4737    0.5263    0.5789    0.6316    0.6842 0.7368    0.7895    0.8421    0.8947    0.9474    1.0000];
+%            mark_p = [0.2411    0.1626    0.0830    0.0555    0.0407    0.0345    0.0331    0.0334    0.0283    0.0381    0.0245    0.0259    0.0226    0.0201 0.0230    0.0335    0.0358    0.0336    0.0205    0.0102];
+%            P_mark = interp1( mark_x, mark_p, marking );
+            
             % Likelihood-based fittness funtion
             No = 20; % number of observers            
             P_mist = 0;
             P_obs = local_opt.p_obs;
-            l_map = binopdf( round(marking * No), No, P_mist + (1-P_mist)*P_map*P_obs );
-            fitness = -mean(log(l_map(:) + 1e-20));                        
+            l_map = binopdf( round(marking * No), No, P_mist + (1-P_mist)*P_map*P_obs ); % ./ P_mark;
+            fitness = -mean(log(max(l_map(:),1e-100)));                        
             
             %fitness = (res.C_max-1).^2 * TS_weights(T{component_index}.testset_index);
 %            fitness = (log10(res.C_max/c_thr)).^2 * TS_weights(T{component_index}.testset_index);
@@ -161,9 +166,7 @@ fprintf( 2, 'Closing matlab worker\n' );
         tic;
         base_path = fullfile( datasetdir, D.dataset{component_index}, D.base_fname{component_index} );
         img_test = imread2double( [base_path '-test.png'] );
-        img_test = 220*img_test.^2.2 + 0.5;
         img_reference = imread2double( [base_path '-reference.png'] );
-        img_reference = 220*img_reference.^2.2 + 0.5;
            
         det_size = ceil([size(img_test,1) size(img_test,2)]/8);
         marking = mean( double(imread( [base_path '-marking.png'] )), 3 );
@@ -258,7 +261,9 @@ fprintf( 2, 'Closing matlab worker\n' );
             case 'met_abs_mask'
                 res = met_abs_mask( img_test, img_reference, options );
             case 'hdrvdp'
-                res = hdrvdp( img_test, img_reference, local_opt.color_encoding, local_opt.pixels_per_degree, options );
+                img_test_lin = 220*img_test.^2.2 + 0.5;
+                img_reference_lin = 220*img_reference.^2.2 + 0.5;
+                res = hdrvdp( img_test_lin, img_reference_lin, local_opt.color_encoding, local_opt.pixels_per_degree, options );
             otherwise
                 error( 'Unknown metric' );
         end
