@@ -34,6 +34,7 @@ metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.4;
 
 metric_par.view_dist = 0.5;
 
+metric_par.do_pixel_threshold = false;
 
 % Age related effects
 metric_par.age = 24;

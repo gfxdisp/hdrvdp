@@ -523,6 +523,13 @@ end
 
 
 res.P_map = 1 - exp( log(0.5)*S_map );
+
+if( metric_par.do_pixel_threshold )
+    m_thr = 0.01;
+    is_diff = 1 - exp( log(0.5)*(abs(L_adapt_reference-L_adapt_test)./L_adapt_reference / m_thr).^3.5 );
+    res.P_map = res.P_map.*is_diff;
+end
+
 res.P_det = max( res.P_map(:) );
 
 res.C_map = S_map;

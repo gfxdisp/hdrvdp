@@ -125,7 +125,7 @@ while( true )
             
             % Likelihood-based fittness funtion
             No = 20; % number of observers            
-            P_mist = 0;
+            P_mist = local_opt.p_mist;
             P_obs = local_opt.p_obs;
             l_map = binopdf( round(marking * No), No, P_mist + (1-P_mist)*P_map*P_obs ); % ./ P_mark;
             fitness = -mean(log(max(l_map(:),1e-100)));                        
@@ -199,6 +199,7 @@ fprintf( 2, 'Closing matlab worker\n' );
         local_opt = struct();
         local_opt.pixels_per_degree = 60;
         local_opt.threshold_p = 0.5;
+        local_opt.p_mist = 0.0;
         local_opt.p_obs = 0.8;
         local_opt.metric='hdrvdp';
         for kk=1:2:length(options)
