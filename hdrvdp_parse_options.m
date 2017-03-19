@@ -21,6 +21,11 @@ function metric_par = hdrvdp_parse_options( options )
 
 metric_par.debug = false;
 
+metric_par.base_dir = ''; % Used for calibration
+metric_par.threshold_p = 0.75;
+metric_par.rgb_display = 'led-lcd';
+metric_par.p_obs = 0.8;
+
 % Peak contrast from Daly's CSF for L_adapt = 30 cd/m^2
 daly_peak_contrast_sens = 0.006894596;
 
@@ -28,6 +33,7 @@ daly_peak_contrast_sens = 0.006894596;
 metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.4; 
 
 metric_par.view_dist = 0.5;
+
 
 % Age related effects
 metric_par.age = 24;
@@ -183,7 +189,6 @@ metric_par.mask_xn=-5;
 metric_par.mask_xo=-5;
 metric_par.surround_l = -1;
 
-
 % process options
 for i=1:2:length(options)
     
@@ -196,9 +201,9 @@ for i=1:2:length(options)
             metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^(-options{i+1});
         otherwise
             % all other options
-            if( ~isfield( metric_par, options{i} ) )
-                error( 'hdrvdp: Unrecognized option "%s"', options{i} );
-            end
+%            if( ~isfield( metric_par, options{i} ) )
+%                error( 'hdrvdp: Unrecognized option "%s"', options{i} );
+%            end
             metric_par.(options{i}) = options{i+1};
     end
         
