@@ -1,9 +1,16 @@
 function res = met_abs_mask( sRGB_test, sRGB_ref, options )
 
-opt.sigma = 4;
-opt.beta = 3.5;
-opt.base_thr = 5/255;
-opt.mask = 1;
+%opt.sigma = 4;
+%opt.beta = 1.0;
+%opt.base_thr = 0.00919622348248;
+%opt.mask = 0.412978414995;
+
+opt.sigma = 2.97325233891;
+opt.beta = 0.191623023607;
+opt.base_thr = 0.0262927036833;
+opt.mask = 3.69045363219;
+
+%'base_thr',  ,  'mask',  ,  'beta',  ,  'sigma', 
 
 for kk=1:2:length(options)
     opt.(options{kk}) = options{kk+1};

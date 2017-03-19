@@ -1,7 +1,7 @@
 function res = met_abs( sRGB_test, sRGB_ref, options )
 
-opt.thr = 12/255;
-opt.beta = 3.5;
+opt.thr =  0.0308440036052;
+opt.beta = 0.620232540032;
 
 for kk=1:2:length(options)
     opt.(options{kk}) = options{kk+1};
