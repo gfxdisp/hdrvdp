@@ -91,26 +91,26 @@ while( true )
     %    params = textscan( line, '%f' );
     %    params = params{1};
     switch command
-        case 'C'
+        case { 'C', 'T' }
             
             if( length(params) ~= N+1 )
                 error( 'Expecting exactly %d parameters per line', N+1 );
             end
             
             component_index = params{1}+1;
-            [opt, ppd, threshold_p, P_obs] = get_options( component_index );
+            [options, local_opt] = get_options( component_index );
             
             [img_test, img_reference, marking] = load_component_imgs( component_index );
             
             im_sz = size(img_test);
             if( length(im_sz) == 2 || im_sz(3) == 1 )
-                color_encoding = 'luminance';
+                local_opt.color_encoding = 'luminance';
             else
-                color_encoding = 'rgb-bt.709';
+                local_opt.color_encoding = 'rgb-bt.709';
             end
             
             tic;
-            res = hdrvdp( img_test, img_reference, color_encoding, ppd, opt );
+            res = run_metric( img_test, img_reference, local_opt, options );
 
             det_size = size(marking);            
             P_map = imresize( res.P_map, det_size, 'box' );
@@ -121,9 +121,9 @@ while( true )
             % Likelihood-based fittness funtion
             No = 20; % number of observers            
             P_mist = 0;
+            P_obs = local_opt.p_obs;
             l_map = binopdf( round(marking * No), No, P_mist + (1-P_mist)*P_map*P_obs );
-            fitness = -mean(log(l_map(:) + 1e-20));
-                        
+            fitness = -mean(log(l_map(:) + 1e-20));                        
             
             %fitness = (res.C_max-1).^2 * TS_weights(T{component_index}.testset_index);
 %            fitness = (log10(res.C_max/c_thr)).^2 * TS_weights(T{component_index}.testset_index);
@@ -133,41 +133,7 @@ while( true )
                         
                %fprintf( 2, 'Fitness computed for "%s", sending the result: %g\n', T{component_index}.test_image, fitness );
             
-            fprintf('%f\n', fitness );
-            
-        case 'T'
-            if( length(params) ~= N+1 )
-                error( 'Expecting exactly %d parameters per line', N+1 );
-            end
-            
-            component_index = params{1}+1;
-            [opt, ppd, threshold_p, P_obs] = get_options( component_index );
-            
-            [img_test, img_reference, marking] = load_component_imgs( component_index );
-            
-            im_sz = size(img_test);
-            if( length(im_sz) == 2 || im_sz(3) == 1 )
-                color_encoding = 'luminance';
-            else
-                color_encoding = 'rgb-bt.709';
-            end
-            
-            tic;
-            res = hdrvdp( img_test, img_reference, color_encoding, ppd, opt );
-
-            det_size = size(marking);            
-            P_map = imresize( res.P_map, det_size, 'box' );
-            
-            %accuracy = nnz( round(P_map(:)) == round(marking(:)) ) / numel(P_map);
-            
-            No = 20; % number of observers            
-            P_mist = 0;
-            %P_obs = 0.8;
-            l_map = binopdf( round(marking * No), No, P_mist + (1-P_mist)*P_map*P_obs );
-            accuracy = -mean(log(l_map(:) + 1e-20));
-            
-                        
-            fprintf('%f\n', accuracy );
+            fprintf('%f\n', fitness );            
             
         case 'N'
             fprintf('%d\n', length(D) );
@@ -206,25 +172,10 @@ fprintf( 2, 'Closing matlab worker\n' );
         io_time_total = io_time_total + io_time;
     end
         
-    function [opt, ppd, p, p_obs] = get_options( component_index )
+    function [options, local_opt] = get_options( component_index )
         %opt = cat( 2, extra_options, T{component_index}.options );
-        opt = extra_options;
-        ppd = 60;
-        p = 0.5;
-        p_obs = 0.8;
+        options = extra_options;
 
-        for kk=1:2:length(opt)
-            if( strcmp( opt{kk}, 'pixels_per_degree' ) )
-                ppd = opt{kk+1};
-            elseif( strcmp( opt{kk}, 'p_obs' ) )
-                p_obs = opt{kk+1};
-            elseif( strcmp( opt{kk}, 'threshold_p' ) )
-                p = opt{kk+1};
-                %display( sprintf( 'Threshold P = %g', threshold_p ) );
-            end
-        end
-            
-            
         for kk=1:N
             % Check if the option applies only to a specific testset(s)
             ind_rngspec = strfind( fit_for_options{kk}, '{' );
@@ -238,9 +189,21 @@ fprintf( 2, 'Closing matlab worker\n' );
                     continue;
                 end
             end
-            opt = cat( 2, opt, opt_name, params{kk+1} );
+            options = cat( 2, options, opt_name, params{kk+1} );
         end
-        
+
+        % Extract local options used by the metric script
+        local_opt = struct();
+        local_opt.pixels_per_degree = 60;
+        local_opt.threshold_p = 0.5;
+        local_opt.p_obs = 0.8;
+        local_opt.metric='hdrvdp';
+        for kk=1:2:length(options)
+            if isfield( local_opt, options{kk} )
+                local_opt.(options{kk}) = options{kk+1};
+            end
+        end
+                                
     end
 
     function contrast_err = test_component( params )
@@ -287,6 +250,21 @@ fprintf( 2, 'Closing matlab worker\n' );
         end
 
     end
+
+    function res = run_metric( img_test, img_reference, local_opt, options )
+        switch( local_opt.metric )
+            case 'met_abs'
+                res = met_abs( img_test, img_reference, options );
+            case 'met_abs_mask'
+                res = met_abs_mask( img_test, img_reference, options );
+            case 'hdrvdp'
+                res = hdrvdp( img_test, img_reference, local_opt.color_encoding, local_opt.pixels_per_degree, options );
+            otherwise
+                error( 'Unknown metric' );
+        end
+        
+    end
+
 
 
 end

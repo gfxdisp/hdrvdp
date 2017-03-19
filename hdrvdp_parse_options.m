@@ -201,9 +201,9 @@ for i=1:2:length(options)
             metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^(-options{i+1});
         otherwise
             % all other options
-            if( ~isfield( metric_par, options{i} ) )
-                error( 'hdrvdp: Unrecognized option "%s"', options{i} );
-            end
+%            if( ~isfield( metric_par, options{i} ) )
+%                error( 'hdrvdp: Unrecognized option "%s"', options{i} );
+%            end
             metric_par.(options{i}) = options{i+1};
     end
         
