@@ -1,5 +1,6 @@
 classdef hdrvdp_spyr < hdrvdp_multscale
-    
+% Steerable pyramid
+
     properties
         steerpyr_filter;
         pyr;        
@@ -24,12 +25,14 @@ classdef hdrvdp_spyr < hdrvdp_multscale
         end
         
         function B = get_band( ms, band, o )
+            band_norm = 2^(band-1);  % This accounts for the fact that amplitudes increase in the steerable pyramid
             oc = min( o, ms.sz(band) );
-            B = pyrBand( ms.pyr, ms.pind, sum(ms.sz(1:(band-1)))+oc );            
+            B = pyrBand( ms.pyr, ms.pind, sum(ms.sz(1:(band-1)))+oc )/band_norm;            
         end
             
         function ms = set_band( ms, band, o, B )
-            ms.pyr(pyrBandIndices(ms.pind,sum(ms.sz(1:(band-1)))+o)) = B;
+            band_norm = 2^(band-1);  % This accounts for the fact that amplitudes increase in the steerable pyramid
+            ms.pyr(pyrBandIndices(ms.pind,sum(ms.sz(1:(band-1)))+o)) = B*band_norm;
         end
                     
         function bc = band_count( ms )

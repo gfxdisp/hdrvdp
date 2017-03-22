@@ -275,7 +275,14 @@ if( metric_par.do_asl )
     
 end
 
-metric_par.mult_scale = hdrvdp_spyr( metric_par.steerpyr_filter );
+switch( metric_par.ms_decomp )
+    case 'spyr'
+        metric_par.mult_scale = hdrvdp_spyr( metric_par.steerpyr_filter );
+    case 'lpyr' 
+        metric_par.mult_scale = hdrvdp_lpyr( );
+    otherwise
+        error( 'Unknown multiscale decomposition "%s"', metric_par.ms_decomp );
+end
 
 % Compute spatially- and orientation-selective bands
 % Process reference first to reuse bb_padvalue
@@ -347,15 +354,14 @@ for b = 1:B_T.band_count();
     % photoreceptor response
     %    CSF_b = CSF_b .* 1./hdrvdp_joint_rod_cone_sens_diff( 10.^log_La_rs, metric_par );
     
-    band_norm = 2^(b-1); % = 1/n_f from the paper
-    band_mult = 1; %2^-(b-1);
+%    band_norm = 2^(b-1); % = 1/n_f from the paper
     
     for o=1:B_T.orient_count(b)
         
         if( 0 ) % Simplified difference map - experimental
             
-            b_t = B_T.get_band(b,o)/band_norm;
-            b_r = B_R.get_band(b,o)/band_norm;
+            b_t = B_T.get_band(b,o);
+            b_r = B_R.get_band(b,o);
             
             if( b == B_T.band_count() )
                 % base band
@@ -372,12 +378,12 @@ for b = 1:B_T.band_count();
             else
                 D = b_t - b_r;
             end
-            D_bands = D_bands.set_band( b, o, sign_pow(D, pf)*band_norm );
+            D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
             
         else
             
             %excitation difference
-            band_diff = (B_T.get_band(b,o) - B_R.get_band(b,o))*band_mult;
+            band_diff = B_T.get_band(b,o) - B_R.get_band(b,o);
             
             if( metric_par.do_si_gauss )
                 band_scale = size(band_diff,1)/size(test,1);
@@ -397,9 +403,9 @@ for b = 1:B_T.band_count();
                         sigma = max( 10^metric_par.si_size * metric_par.pix_per_deg * band_scale, 0.1);
                         local_sum = fast_gauss( abs(band_diff), sigma, false, 0 );
                 end
-                ex_diff = (sign_pow(band_diff/band_norm, p-1) * band_norm) .* local_sum;
+                ex_diff = (sign_pow(band_diff, p-1)) .* local_sum;
             else
-                ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
+                ex_diff = sign_pow(band_diff, p);
             end
             
             if( b == B_T.band_count() )
@@ -419,10 +425,10 @@ for b = 1:B_T.band_count();
                 
                 mask_xn = zeros( size( self_mask ) );
                 if( b > 1 )
-                    mask_xn = max( imresize( mutual_masking( b-1, o ), size( self_mask ) ), 0 )/(band_norm/2);
+                    mask_xn = max( imresize( mutual_masking( b-1, o ), size( self_mask ) ), 0 );
                 end
-                if( b < (b_count-1) )
-                    mask_xn = mask_xn + max( imresize( mutual_masking( b+1, o ), size( self_mask ) ), 0 )/(band_norm*2);
+                if( b < (B_T.band_count()-1) )
+                    mask_xn = mask_xn + max( imresize( mutual_masking( b+1, o ), size( self_mask ) ), 0 );
                 end
                 
                 % correct activity for this particular channel
@@ -431,27 +437,23 @@ for b = 1:B_T.band_count();
                 
                 switch metric_par.masking_model
                     case 'mul_norm'
-                        N_mask = band_norm * (k_mask_self*(abs(self_mask./N_nCSF)/band_norm).^q + ...
-                            k_mask_xo*(abs(band_mask_xo./N_nCSF)/band_norm).^q + ...
-                            k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
-                    case 'add_norm_nf'
-                        N_mask = band_norm * (k_mask_self*(max(self_mask-N_nCSF,0)/band_norm).^q + ...
-                            k_mask_xo*(max(band_mask_xo-N_nCSF,0)/band_norm).^q + ...
-                            k_mask_xn*(max(mask_xn-N_nCSF,0)).^q);
-                    case 'xn_only'
-                        N_mask = band_norm * (k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
-                    case 'no_csf_norm'
-                        N_mask = band_norm * (k_mask_self*(abs(self_mask)/band_norm).^q + ...
-                            k_mask_xo*(abs(band_mask_xo)/band_norm).^q + ...
-                            k_mask_xn*(abs(mask_xn)).^q);
-                    case 'no_band_norm'
                         N_mask = (k_mask_self*(abs(self_mask./N_nCSF)).^q + ...
                             k_mask_xo*(abs(band_mask_xo./N_nCSF)).^q + ...
                             k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
-                    case 'add_norm'
-                        N_mask = band_norm * (k_mask_self*(abs(self_mask/band_norm-N_nCSF)).^q + ...
-                            k_mask_xo*(abs(band_mask_xo/band_norm-N_nCSF)).^q + ...
-                            k_mask_xn*(abs(mask_xn-N_nCSF)).^q);
+%                    case 'add_norm_nf'
+%                        N_mask = band_norm * (k_mask_self*(max(self_mask-N_nCSF,0)/band_norm).^q + ...
+%                            k_mask_xo*(max(band_mask_xo-N_nCSF,0)/band_norm).^q + ...
+%                            k_mask_xn*(max(mask_xn-N_nCSF,0)).^q);
+                    case 'xn_only'
+                        N_mask = (k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
+                    case 'no_csf_norm'
+                        N_mask = (k_mask_self*(abs(self_mask)).^q + ...
+                            k_mask_xo*(abs(band_mask_xo)).^q + ...
+                            k_mask_xn*(abs(mask_xn)).^q);
+%                    case 'add_norm'
+%                        N_mask = band_norm * (k_mask_self*(abs(self_mask/band_norm-N_nCSF)).^q + ...
+%                            k_mask_xo*(abs(band_mask_xo/band_norm-N_nCSF)).^q + ...
+%                            k_mask_xn*(abs(mask_xn-N_nCSF)).^q);
                     otherwise
                         error( 'Unknown masking model "%s"', metric_par.masking_model );
                 end
@@ -471,12 +473,12 @@ for b = 1:B_T.band_count();
                 %                D = zeros(size(D));
                 %            end
                 
-                D_bands = D_bands.set_band( b, o, sign_pow(D/band_norm, pf)*band_norm );
+                D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
                 %            end
             else
                 % NO masking
                 D = ex_diff./N_nCSF.^p;
-                D_bands = D_bands.set_band( b, o, sign_pow(D/band_norm, pf)*band_norm );
+                D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
             end
             
         end

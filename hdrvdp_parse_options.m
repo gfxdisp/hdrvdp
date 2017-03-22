@@ -26,6 +26,8 @@ metric_par.threshold_p = 0.75;
 metric_par.rgb_display = 'led-lcd';
 metric_par.p_obs = 0.8;
 
+metric_par.ms_decomp = 'spyr';
+
 % Peak contrast from Daly's CSF for L_adapt = 30 cd/m^2
 daly_peak_contrast_sens = 0.006894596;
 
@@ -79,34 +81,34 @@ metric_par.disable_lowvals_warning = false;
 metric_par.steerpyr_filter = 'sp3Filters';
 
 % Masking model
-metric_par.masking_model = 'add_norm_nf';
+%metric_par.masking_model = 'add_norm_nf';
 
-switch metric_par.masking_model
-    case 'mul_norm'
-        metric_par.mask_p = 0.544068;
-        metric_par.mask_q = 0.49576;
-        metric_par.mask_self = 0.189065;
-        metric_par.mask_xo = 0.449199;
-        metric_par.mask_xn = 1.52512;
-    case 'add_norm'
-        metric_par.mask_p = 0.544068;
-        metric_par.mask_q = 0.430162;
-        metric_par.mask_self = -0.75845;
-        metric_par.mask_xo = -1.07746;
-        metric_par.mask_xn = -0.98522;
-    case 'add_norm_nf'         % Additive masking, no facilitation
-      metric_par.mask_self = -0.361623;
-      metric_par.mask_xo = -0.933903;
-      metric_par.mask_xn = -6.7171;
-      metric_par.mask_p = 0.544068;
-        metric_par.mask_q = 0.430162;
-    otherwise
-        error( 'Unknown masking model' );
-end
+%switch metric_par.masking_model
+%    case 'mul_norm'
+%        metric_par.mask_p = 0.544068;
+%        metric_par.mask_q = 0.49576;
+%        metric_par.mask_self = 0.189065;
+%        metric_par.mask_xo = 0.449199;
+%        metric_par.mask_xn = 1.52512;
+%    case 'add_norm'
+%        metric_par.mask_p = 0.544068;
+%        metric_par.mask_q = 0.430162;
+%        metric_par.mask_self = -0.75845;
+%        metric_par.mask_xo = -1.07746;
+%        metric_par.mask_xn = -0.98522;
+%    case 'add_norm_nf'         % Additive masking, no facilitation
+%      metric_par.mask_self = -0.361623;
+%      metric_par.mask_xo = -0.933903;
+%      metric_par.mask_xn = -6.7171;
+%      metric_par.mask_p = 0.544068;
+%        metric_par.mask_q = 0.430162;
+%    otherwise
+%        error( 'Unknown masking model' );
+%end
 
 % Psychometric function
 metric_par.psych_func_slope = log10(3.5);
-metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
+%metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
 
 
 metric_par.mask_p = 0.544068;
