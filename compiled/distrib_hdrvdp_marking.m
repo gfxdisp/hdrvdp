@@ -199,8 +199,8 @@ fprintf( 2, 'Closing matlab worker\n' );
         local_opt = struct();
         local_opt.pixels_per_degree = 60;
         local_opt.threshold_p = 0.5;
-        local_opt.p_mist = 0.0;
-        local_opt.p_obs = 0.8;
+        local_opt.p_mist = 0.1;
+        local_opt.p_obs = 0.75;
         local_opt.metric='hdrvdp';
         for kk=1:2:length(options)
             if isfield( local_opt, options{kk} )

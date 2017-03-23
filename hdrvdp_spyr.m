@@ -21,7 +21,7 @@ classdef hdrvdp_spyr < hdrvdp_multscale
         end
         
         function I = reconstruct( ms )
-            I = abs(reconSpyr( ms.pyr, ms.pind, ms.steerpyr_filter ));
+            I = reconSpyr( ms.pyr, ms.pind, ms.steerpyr_filter );
         end
         
         function B = get_band( ms, band, o )

@@ -11,7 +11,7 @@ classdef hdrvdp_lpyr < hdrvdp_multscale
 %        end
         
         function ms = decompose( ms, I )
-            ms.P = laplacian_pyramid( I );
+            ms.P = laplacian_pyramid( I, 4 );
         end
         
         function I = reconstruct( ms )

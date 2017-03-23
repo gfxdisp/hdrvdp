@@ -358,7 +358,7 @@ for b = 1:B_T.band_count();
     
     for o=1:B_T.orient_count(b)
         
-        if( 0 ) % Simplified difference map - experimental
+        if( metric_par.do_new_diff ) % Simplified difference map - Kulikowski's model - experimental
             
             b_t = B_T.get_band(b,o);
             b_r = B_R.get_band(b,o);
@@ -370,15 +370,26 @@ for b = 1:B_T.band_count();
                 N_nCSF = (1./CSF_b);
             end
             
-            %b_t = (abs(b_t)-N_nCSF) .* sign(b_t);
-            %b_r = (abs(b_r)-N_nCSF) .* sign(b_r);
+            %b_t = max(abs(b_t)-N_nCSF, 0) .* sign(b_t);
+            %b_r = max(abs(b_r)-N_nCSF, 0) .* sign(b_r);
             
-            if( b == B_T.band_count() )
-                D = zeros( size( b_t ) );
-            else
+%            if( b == B_T.band_count() )
+%                D = zeros( size( b_t ) );
+%            else
                 D = b_t - b_r;
-            end
-            D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
+%            end
+
+             k_mask_self = 10.^metric_par.mask_self; % self-masking
+                
+             self_mask = mutual_masking( b, o );
+                
+             N_mask = k_mask_self*(abs(self_mask)).^q;                                
+                
+             D_thr = sqrt( N_nCSF.^2 + N_mask.^2 );
+                
+             D = max(abs(D)-D_thr, 0) .* sign(D);
+
+             D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
             
         else
             
@@ -507,7 +518,7 @@ end
 
 %S_map = abs(reconSpyr( D_bands.pyr, D_bands.pind, metric_par.steerpyr_filter ));
 
-S_map = D_bands.reconstruct( );
+S_map = abs(D_bands.reconstruct( ));
 
 % TODO: localized distortions may cause prediction of visibilble differences
 % in other parts of an image because they affect low frequencies. This is
@@ -545,6 +556,8 @@ if( isfield( metric_par, 'si_mode' ) )
         case 'gauss_morph_fixed'
             se = strel('disk', round(metric_par.pix_per_deg*1) );
             S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
+        case 'none'
+            1;
         otherwise
             error( 'Unknown spatial integration mode' );
     end
@@ -553,6 +566,12 @@ end
 
 
 res.P_map = 1 - exp( log(0.5)*S_map );
+
+if( metric_par.do_sprob_sum )
+    si_sigma = 10^metric_par.si_sigma * metric_par.pix_per_deg;
+    res.P_map = 1 - exp(fast_gauss( log(1-res.P_map+1e-4), si_sigma, true, 0 ));
+end
+
 
 if( metric_par.do_pixel_threshold )
     m_thr = 0.01;

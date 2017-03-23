@@ -27,6 +27,8 @@ metric_par.rgb_display = 'led-lcd';
 metric_par.p_obs = 0.8;
 
 metric_par.ms_decomp = 'spyr';
+metric_par.do_new_diff = false;
+metric_par.do_sprob_sum = false;
 
 % Peak contrast from Daly's CSF for L_adapt = 30 cd/m^2
 daly_peak_contrast_sens = 0.006894596;
