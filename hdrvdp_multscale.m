@@ -10,6 +10,9 @@ classdef hdrvdp_multscale
         
         bc = band_count( ms );
         oc = orient_count( ms, band );
+
+        % Get band frequences in cyc/deg
+        bf = get_freqs( ms );
         
     end
     

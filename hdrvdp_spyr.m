@@ -6,6 +6,11 @@ classdef hdrvdp_spyr < hdrvdp_multscale
         pyr;        
         pind;        
         sz;
+        
+        ppd;
+        base_ppd;
+        img_sz;
+        band_freqs;
     end
     
     methods
@@ -14,14 +19,26 @@ classdef hdrvdp_spyr < hdrvdp_multscale
             ms.steerpyr_filter = steerpyr_filter;
         end
         
-        function ms = decompose( ms, I )
-            [ms.pyr,ms.pind] = buildSpyr( I, 'auto', ms.steerpyr_filter );
+        function ms = decompose( ms, I, ppd )
+            ms.ppd = ppd;
+            ms.base_ppd = 2^ceil(log2(ppd));
+            ms.img_sz = size(I);
+            
+            % We want the minimum frequency the band of 2cpd or higher
+            height = min( ceil(log2(ppd))-2, maxPyrHt(ms.img_sz,size(eval(ms.steerpyr_filter))) );
+            ms.band_freqs = 2.^-(0:(height)) * ms.base_ppd / 2;
+            
+            % Resample to fix the frequency of the bands
+            I_res = imresize( I, ms.base_ppd/ms.ppd, 'bilinear' );
+            
+            [ms.pyr,ms.pind] = buildSpyr( I_res, height, ms.steerpyr_filter );
             ms.sz = ones( spyrHt( ms.pind ) + 2, 1 );
             ms.sz(2:end-1) = spyrNumBands( ms.pind );
         end
         
         function I = reconstruct( ms )
-            I = reconSpyr( ms.pyr, ms.pind, ms.steerpyr_filter );
+            I_res = reconSpyr( ms.pyr, ms.pind, ms.steerpyr_filter );
+            I = imresize( I_res, ms.img_sz, 'box' );
         end
         
         function B = get_band( ms, band, o )
@@ -45,6 +62,10 @@ classdef hdrvdp_spyr < hdrvdp_multscale
         
         function sz = band_size( ms, band, o )
             sz = ms.pind(sum(ms.sz(1:(band-1)))+o,:);
+        end
+
+        function bf = get_freqs( ms )
+            bf = ms.band_freqs;
         end
 
         

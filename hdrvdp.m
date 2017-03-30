@@ -286,8 +286,10 @@ end
 
 % Compute spatially- and orientation-selective bands
 % Process reference first to reuse bb_padvalue
-[B_R, L_adapt_reference, band_freq, bb_padvalue, P_ref] = hdrvdp_visual_pathway( reference, 'reference', metric_par, -1 );
-[B_T, L_adapt_test, band_freq, bb_padvalue, P_test] = hdrvdp_visual_pathway( test, 'test', metric_par, bb_padvalue );
+[B_R, L_adapt_reference, bb_padvalue, P_ref] = hdrvdp_visual_pathway( reference, 'reference', metric_par, -1 );
+[B_T, L_adapt_test, bb_padvalue, P_test] = hdrvdp_visual_pathway( test, 'test', metric_par, bb_padvalue );
+
+band_freq = B_T.get_freqs();
 
 L_adapt = (L_adapt_test + L_adapt_reference)./2;
 

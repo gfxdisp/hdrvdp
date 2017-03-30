@@ -1,4 +1,4 @@
-function [bands, L_adapt, band_freq, bb_padvalue, P] = hdrvdp_visual_pathway( img, name, metric_par, bb_padvalue )
+function [bands, L_adapt, bb_padvalue, P] = hdrvdp_visual_pathway( img, name, metric_par, bb_padvalue )
 % HDRVDP_VISUAL_PATHWAY (internal) Process image along the visual pathway
 % to compute normalized perceptual response
 %
@@ -300,19 +300,19 @@ end
 %max_ht = maxPyrHt(size(P), size(lofilt,1));
 %[bands.pyr,bands.pind] = buildSpyr( P, min(max_ht,6), metric_par.steerpyr_filter );
 
-bands = metric_par.mult_scale.decompose( P );
+bands = metric_par.mult_scale.decompose( P, metric_par.pix_per_deg );
 
 %[bands.pyr,bands.pind] = buildSpyr( P, 'auto', metric_par.steerpyr_filter, 'zero' );
 %bands.sz = ones( spyrHt( bands.pind ) + 2, 1 );
 %bands.sz(2:end-1) = spyrNumBands( bands.pind );
-
-band_freq = 2.^-(0:(bands.band_count()-1)) * metric_par.pix_per_deg / 2;
 
 % CSF-filter the base band
 L_mean = mean( L_adapt(:) );
     
 %BB = pyrBand( bands.pyr, bands.pind, sum(bands.sz) );
 BB = bands.get_band( bands.band_count(), 1 );
+
+band_freq = bands.get_freqs();
 
 % I wish to know why sqrt(2) works better, as it should be 2
 rho_bb = create_cycdeg_image( size(BB)*2, band_freq(end)*2*sqrt(2) ); 
