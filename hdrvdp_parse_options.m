@@ -188,14 +188,22 @@ metric_par.masking_pool_size=3;
 metric_par.peak_sensitivity=3.025000;
 
 
-% The best fit to 512x512 LICI dataset (flicker)
-metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3; 
-metric_par.mask_self=2.47;
-metric_par.mask_xn=-5;
+% The best fit to 512x512 LICI dataset (side-by-side 31/03/2017, single
+% orientation)
+metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.2061056644; 
+metric_par.mask_self=0.930676250728;
+metric_par.mask_xn=-1.69443141481;
 metric_par.mask_xo=-5;
+metric_par.mask_p=0.225847540631;
 metric_par.surround_l = -1;
 metric_par.si_sigma=-1.48244619169;
 metric_par.do_sprob_sum=true;
+metric_par.ms_decomp='spyr';
+metric_par.si_mode='none';
+metric_par.mask_q=0;
+metric_par.psych_func_slope=0;
+metric_par.steerpyr_filter='sp0Filters';
+
 
 % process options
 for i=1:2:length(options)
