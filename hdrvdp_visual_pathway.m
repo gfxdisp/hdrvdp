@@ -269,12 +269,12 @@ end
 % TODO - check if there is a better way to do it
 % cones
 P_C = P_LMR(:,:,1)+P_LMR(:,:,2);
-mm = mean(mean( P_C ));
-P_C = P_C - mm;
+%mm = mean(mean( P_C ));
+%P_C = P_C - mm;
 % rods
-%P_R = P_LMR(:,:,3);
-mm = mean(mean( P_LMR(:,:,3) ));
-P_R = P_LMR(:,:,3) - mm;
+P_R = P_LMR(:,:,3);
+%mm = mean(mean( P_LMR(:,:,3) ));
+%P_R = P_LMR(:,:,3) - mm;
 
 
 % =================================

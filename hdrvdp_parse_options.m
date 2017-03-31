@@ -76,6 +76,7 @@ metric_par.do_quality = false; % Do quality predictions
 metric_par.do_quality_raw_data = false; % for development purposes only
 metric_par.do_si_gauss = false;
 metric_par.si_size = 1.008;
+metric_par.si_mode='none';
 
 % Warning messages
 metric_par.disable_lowvals_warning = false;
@@ -193,6 +194,8 @@ metric_par.mask_self=2.47;
 metric_par.mask_xn=-5;
 metric_par.mask_xo=-5;
 metric_par.surround_l = -1;
+metric_par.si_sigma=-1.48244619169;
+metric_par.do_sprob_sum=true;
 
 % process options
 for i=1:2:length(options)
