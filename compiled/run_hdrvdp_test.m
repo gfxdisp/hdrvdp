@@ -124,8 +124,10 @@ while( true )
             [opt, ppd, threshold_p] = get_options( component_index );
             
             tic;
-            img_test = hdrimread( T{component_index}.test_image );
-            img_reference = hdrimread( T{component_index}.reference_image );
+            img_test = pfs_read_image( T{component_index}.test_image );
+            img_reference = pfs_read_image( T{component_index}.reference_image );
+%            img_test = hdrimread( T{component_index}.test_image );
+%            img_reference = hdrimread( T{component_index}.reference_image );
             io_time = toc;
             io_time_total = io_time_total + io_time;
             
@@ -216,10 +218,10 @@ fprintf( 2, 'Closing matlab worker\n' );
         [opt, ppd, threshold_p] = get_options( component_index );
         
         tic;
-%        img_test = pfs_read_image( T{component_index}.test_image );
-%        img_reference = pfs_read_image( T{component_index}.reference_image );
-        img_test = hdrimread( T{component_index}.test_image );
-        img_reference = hdrimread( T{component_index}.reference_image );
+        img_test = pfs_read_image( T{component_index}.test_image );
+        img_reference = pfs_read_image( T{component_index}.reference_image );
+%        img_test = hdrimread( T{component_index}.test_image );
+%        img_reference = hdrimread( T{component_index}.reference_image );
         io_time = toc;
         io_time_total = io_time_total + io_time;
         

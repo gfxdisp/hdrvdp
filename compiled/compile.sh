@@ -37,6 +37,7 @@ $MCC ${dest}.m \
     -a ${hdrvdp_dir}/d65.csv \
     -a ${hdrvdp_dir}/log_cone_smith_pokorny_1975.csv \
     -a ${hdrvdp_dir}/cie_scotopic_lum.txt \
+    -a /home/rkm38/sw/share/pfstools/pfstools_matlab \
     -a sp3Filters #> /dev/null
 
 #sed -i "9s/^/# /" $destdir/run_${dest}.sh

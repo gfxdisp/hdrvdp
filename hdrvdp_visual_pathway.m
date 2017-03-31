@@ -1,4 +1,4 @@
-function [bands, L_adapt, band_freq, bb_padvalue] = hdrvdp_visual_pathway( img, name, metric_par, bb_padvalue )
+function [bands, L_adapt, bb_padvalue, P] = hdrvdp_visual_pathway( img, name, metric_par, bb_padvalue )
 % HDRVDP_VISUAL_PATHWAY (internal) Process image along the visual pathway
 % to compute normalized perceptual response
 %
@@ -269,11 +269,12 @@ end
 % TODO - check if there is a better way to do it
 % cones
 P_C = P_LMR(:,:,1)+P_LMR(:,:,2);
-mm = mean(mean( P_C ));
-P_C = P_C - mm;
+%mm = mean(mean( P_C ));
+%P_C = P_C - mm;
 % rods
-mm = mean(mean( P_LMR(:,:,3) ));
-P_R = P_LMR(:,:,3) - mm;
+P_R = P_LMR(:,:,3);
+%mm = mean(mean( P_LMR(:,:,3) ));
+%P_R = P_LMR(:,:,3) - mm;
 
 
 % =================================
@@ -299,17 +300,20 @@ end
 %max_ht = maxPyrHt(size(P), size(lofilt,1));
 %[bands.pyr,bands.pind] = buildSpyr( P, min(max_ht,6), metric_par.steerpyr_filter );
 
-[bands.pyr,bands.pind] = buildSpyr( P, 'auto', metric_par.steerpyr_filter );
+bands = metric_par.mult_scale.decompose( P, metric_par.pix_per_deg );
 
-bands.sz = ones( spyrHt( bands.pind ) + 2, 1 );
-bands.sz(2:end-1) = spyrNumBands( bands.pind );
-
-band_freq = 2.^-(0:(spyrHt( bands.pind )+1)) * metric_par.pix_per_deg / 2;
+%[bands.pyr,bands.pind] = buildSpyr( P, 'auto', metric_par.steerpyr_filter, 'zero' );
+%bands.sz = ones( spyrHt( bands.pind ) + 2, 1 );
+%bands.sz(2:end-1) = spyrNumBands( bands.pind );
 
 % CSF-filter the base band
 L_mean = mean( L_adapt(:) );
     
-BB = pyrBand( bands.pyr, bands.pind, sum(bands.sz) );
+%BB = pyrBand( bands.pyr, bands.pind, sum(bands.sz) );
+BB = bands.get_band( bands.band_count(), 1 );
+
+band_freq = bands.get_freqs();
+
 % I wish to know why sqrt(2) works better, as it should be 2
 rho_bb = create_cycdeg_image( size(BB)*2, band_freq(end)*2*sqrt(2) ); 
 csf_bb = hdrvdp_ncsf( rho_bb, L_mean, metric_par );
@@ -319,8 +323,8 @@ if( bb_padvalue == -1 )
     bb_padvalue = mean(BB(:));
 end
     
-bands.pyr(pyrBandIndices(bands.pind,sum(bands.sz))) = fast_conv_fft( BB, csf_bb, bb_padvalue );
-
+%bands.pyr(pyrBandIndices(bands.pind,sum(bands.sz))) = fast_conv_fft( BB, csf_bb, bb_padvalue );
+bands = bands.set_band( bands.band_count(), 1, fast_conv_fft( BB, csf_bb, bb_padvalue ) );
 
 if( 0 )
 for b=1:length(bands.sz)
@@ -336,7 +340,7 @@ for b=1:length(bands.sz)
         else
             pad_value = metric_par.surround_l;
         end
-    
+        
         bands.pyr(pyrBandIndices(bands.pind,b_ind)) = fast_conv_fft( BB, csf_bb, pad_value );
 
     end

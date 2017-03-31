@@ -1,7 +1,8 @@
 function res = met_abs( sRGB_test, sRGB_ref, options )
 
-opt.thr =  0.0308440036052;
-opt.beta = 0.620232540032;
+% Fitted to lici and sbs
+opt.thr = 0.06160565903598371;
+opt.beta = 1.612330418497;
 
 for kk=1:2:length(options)
     opt.(options{kk}) = options{kk+1};

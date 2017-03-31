@@ -27,6 +27,7 @@ $MCC ${dest}.m \
     -v \
     -R -nodisplay \
     -I ${toolbox_dir}/hdrim \
+    -I ${toolbox_dir}/hvs \
     -I ${toolbox_dir}/metric_batch_utils \
     -I ${hdrvdp_dir} \
     -I ${hdrvdp_dir}/matlabPyrTools_1.4_fixed  \
@@ -37,6 +38,7 @@ $MCC ${dest}.m \
     -a ${hdrvdp_dir}/d65.csv \
     -a ${hdrvdp_dir}/log_cone_smith_pokorny_1975.csv \
     -a ${hdrvdp_dir}/cie_scotopic_lum.txt \
+    -a sp0Filters \
     -a sp3Filters #> /dev/null
 
 #sed -i "9s/^/# /" $destdir/run_${dest}.sh

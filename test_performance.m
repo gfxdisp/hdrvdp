@@ -8,10 +8,10 @@ reference = pfs_read_luminance( 'threshold_stimuli/rovamo/stimuli/r_34.exr' );
 
 tic
 
-options = { 'peak_sensitivity', 3.66234 }; %{ 'no_masking', 'true' };
+options = { 'peak_sensitivity', 3.66234, 'ms_decomp', 'spyr' }; %{ 'no_masking', 'true' };
 
-res = hdrvdp( test, reference, 'luminance', 32, options );
+res = hdrvdp( test, reference, 'luminance', 64, options );
 
 toc
 
-display( sprintf( 'P_det = %g\nQ_MOS = %g', res.P_det, res.Q_MOS) );
+display( sprintf( 'P_det = %g\nQ = %g', res.P_det, res.Q) );

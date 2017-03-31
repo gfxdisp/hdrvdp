@@ -26,6 +26,10 @@ metric_par.threshold_p = 0.75;
 metric_par.rgb_display = 'led-lcd';
 metric_par.p_obs = 0.8;
 
+metric_par.ms_decomp = 'spyr';
+metric_par.do_new_diff = false;
+metric_par.do_sprob_sum = false;
+
 % Peak contrast from Daly's CSF for L_adapt = 30 cd/m^2
 daly_peak_contrast_sens = 0.006894596;
 
@@ -34,6 +38,7 @@ metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.4;
 
 metric_par.view_dist = 0.5;
 
+metric_par.do_pixel_threshold = false;
 
 % Age related effects
 metric_par.age = 24;
@@ -71,6 +76,7 @@ metric_par.do_quality = false; % Do quality predictions
 metric_par.do_quality_raw_data = false; % for development purposes only
 metric_par.do_si_gauss = false;
 metric_par.si_size = 1.008;
+metric_par.si_mode='none';
 
 % Warning messages
 metric_par.disable_lowvals_warning = false;
@@ -105,7 +111,7 @@ metric_par.steerpyr_filter = 'sp3Filters';
 
 % Psychometric function
 metric_par.psych_func_slope = log10(3.5);
-
+%metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
 
 
 metric_par.mask_p = 0.544068;
@@ -188,6 +194,8 @@ metric_par.mask_self=2.47;
 metric_par.mask_xn=-5;
 metric_par.mask_xo=-5;
 metric_par.surround_l = -1;
+metric_par.si_sigma=-1.48244619169;
+metric_par.do_sprob_sum=true;
 
 % process options
 for i=1:2:length(options)

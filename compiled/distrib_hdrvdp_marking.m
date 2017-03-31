@@ -125,7 +125,7 @@ while( true )
             
             % Likelihood-based fittness funtion
             No = 20; % number of observers            
-            P_mist = 0;
+            P_mist = local_opt.p_mist;
             P_obs = local_opt.p_obs;
             l_map = binopdf( round(marking * No), No, P_mist + (1-P_mist)*P_map*P_obs ); % ./ P_mark;
             fitness = -mean(log(max(l_map(:),1e-100)));                        
@@ -197,9 +197,11 @@ fprintf( 2, 'Closing matlab worker\n' );
 
         % Extract local options used by the metric script
         local_opt = struct();
-        local_opt.pixels_per_degree = 60;
+        local_opt.pixels_per_degree = D.ppd(component_index);
+        local_opt.peak_lum = D.peak_lum(component_index);
         local_opt.threshold_p = 0.5;
-        local_opt.p_obs = 0.8;
+        local_opt.p_mist = 0.1;
+        local_opt.p_obs = 0.75;
         local_opt.metric='hdrvdp';
         for kk=1:2:length(options)
             if isfield( local_opt, options{kk} )
@@ -209,51 +211,6 @@ fprintf( 2, 'Closing matlab worker\n' );
                                 
     end
 
-    function contrast_err = test_component( params )
-        if( length(params) ~= N+1 )
-            error( 'Expecting exactly %d parameters per line', N+1 );
-        end
-            
-        component_index = params{1}+1;
-        [opt, ppd, threshold_p] = get_options( component_index );
-        
-        tic;
-
-            base_path = fullfile( datasetdir, D.dataset{component_index}, D.base_fname{component_index} );
-            img_test = imread2double( [base_path '-test.png'] );
-            img_test = 220*img_test.^2.2 + 0.5;
-            img_reference = imread2double( [base_path '-reference.png'] );
-            img_reference = 220*img_reference.^2.2 + 0.5;
-           
-            det_size = ceil([size(img_test,1) size(img_test,2)]/8);
-            marking = imresize( double(imread( [base_path '-marking.png'] )), det_size )/255;
-
-        io_time = toc;
-        io_time_total = io_time_total + io_time;
-        
-        diff_img = img_test - img_reference;
-        
-        im_sz = size(img_test);
-        if( length(im_sz) == 2 || im_sz(3) == 1 )
-            color_encoding = 'luminance';
-        else
-            color_encoding = 'rgb-bt.709';
-        end        
-
-        metric = @( img_test, img_reference, opt ) hdrvdp( img_test, img_reference, color_encoding, ppd, opt );
-        
-        metric_error = @(log_con_fix) error_func(log_con_fix, metric, img_reference, diff_img, opt, 'Blee', threshold_p );
-    
-        optim_options = optimset( 'TolX', 0.005 );
-        [contrast_err fval, ef, out] = fzero( metric_error, 0, optim_options);
-        fprintf( 2, 'Finished testing component %d in %d func evals\n', component_index, out.funcCount );
-
-        if( fval > 0.1 )
-            fprintf( 2, 'The error value (%g) is too high. Most probably the minimum search has failed and no valid contrast correction was found.', fval );
-        end
-
-    end
-
     function res = run_metric( img_test, img_reference, local_opt, options )
         switch( local_opt.metric )
             case 'met_abs'
@@ -261,8 +218,9 @@ fprintf( 2, 'Closing matlab worker\n' );
             case 'met_abs_mask'
                 res = met_abs_mask( img_test, img_reference, options );
             case 'hdrvdp'
-                img_test_lin = 220*img_test.^2.2 + 0.5;
-                img_reference_lin = 220*img_reference.^2.2 + 0.5;
+                black_level = local_opt.peak_lum/1000;
+                img_test_lin = local_opt.peak_lum*img_test.^2.2 + black_level;
+                img_reference_lin = local_opt.peak_lum*img_reference.^2.2 + black_level;
                 res = hdrvdp( img_test_lin, img_reference_lin, local_opt.color_encoding, local_opt.pixels_per_degree, options );
             otherwise
                 error( 'Unknown metric' );

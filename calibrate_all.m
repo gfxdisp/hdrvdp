@@ -2742,12 +2742,26 @@ t = t+1;
 
 end
 
-
+if( 0 )
 fitseq{t}.name = 'wavelet_vis';
 fitseq{t}.test_set = { 'wavelet_vis' };
 fitseq{t}.test_subset = {  };
 fitseq{t}.fit_params = { 'peak_sensitivity', 3.02060549191 };
 fitseq{t}.extra_options = {  };
+
+end
+
+if( 1 )
+fitseq{t}.name = 'csf test';
+fitseq{t}.test_set = { 'modelfest' };
+fitseq{t}.subset = { }; % 'young'
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 3.3208  }; %
+fitseq{t}.extra_options = { 'mask_self', 0.174985050237 ,  'si_sigma', -1.00669599058 ,  'mask_p', -0.397158595141 ,  'mask_q', -0.480439791725 ,  'psych_func_slope', 0.463204328192, ...
+    'mask_xn', -5, 'mask_xo', -5, 'do_masking', true, 'do_mtf', true, 'ms_decomp', 'lpyr', 'si_mode', 'none', 'do_sprob_sum', true  }; % 'aesl_slope_age', -1.0862,
+t = t+1;
+end
+
 
 t = t+1;
 
