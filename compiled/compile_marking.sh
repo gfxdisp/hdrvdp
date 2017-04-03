@@ -16,6 +16,7 @@ else
     hdrvdp_dir=../
     MCC=/usr/groups/matlab/current/bin/mcc
     toolbox_dir=$HOME/projects/matlab_toolboxes
+    metric_dir=../../analyze_marking_results/metrics
 fi
 
 # LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6
@@ -26,6 +27,7 @@ $MCC ${dest}.m \
     -d $destdir \
     -v \
     -R -nodisplay \
+    -I ${metric_dir} \
     -I ${toolbox_dir}/hdrim \
     -I ${toolbox_dir}/hvs \
     -I ${toolbox_dir}/metric_batch_utils \

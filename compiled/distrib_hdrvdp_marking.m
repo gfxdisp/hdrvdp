@@ -217,6 +217,8 @@ fprintf( 2, 'Closing matlab worker\n' );
                 res = met_abs( img_test, img_reference, options );
             case 'met_abs_mask'
                 res = met_abs_mask( img_test, img_reference, options );
+            case 'met_ssim'
+                res = met_ssim( img_test, img_reference, options );
             case 'hdrvdp'
                 black_level = local_opt.peak_lum/1000;
                 img_test_lin = local_opt.peak_lum*img_test.^2.2 + black_level;
