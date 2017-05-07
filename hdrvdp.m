@@ -581,7 +581,16 @@ if( metric_par.do_pixel_threshold )
     res.P_map = res.P_map.*is_diff;
 end
 
-res.P_det = max( res.P_map(:) );
+if( metric_par.do_robust_pdet )
+% Since max operator will pick up the maximum prediction error, a more robust estimate is given if
+% P_map is gauss-filtered before computing max. 
+  rpd_sigma = 0.25 * metric_par.pix_per_deg;
+  pm = fast_gauss( res.P_map, rpd_sigma, true, 0 );
+  res.P_det = max( pm(:) );
+else
+  res.P_det = max( res.P_map(:) );
+end
+  
 
 res.C_map = S_map;
 res.C_max = max( S_map(:) );

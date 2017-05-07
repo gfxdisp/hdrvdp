@@ -203,7 +203,7 @@ metric_par.si_mode='none';
 metric_par.mask_q=0;
 metric_par.psych_func_slope=0;
 metric_par.steerpyr_filter='sp0Filters';
-
+metric_par.do_robust_pdet = true;
 
 % process options
 for i=1:2:length(options)

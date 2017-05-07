@@ -2751,7 +2751,7 @@ fitseq{t}.extra_options = {  };
 
 end
 
-if( 1 )
+if( 0 )
 fitseq{t}.name = 'csf test';
 fitseq{t}.test_set = { 'modelfest' };
 fitseq{t}.subset = { }; % 'young'
@@ -2761,6 +2761,15 @@ fitseq{t}.extra_options = { 'mask_self', 0.174985050237 ,  'si_sigma', -1.006695
     'mask_xn', -5, 'mask_xo', -5, 'do_masking', true, 'do_mtf', true, 'ms_decomp', 'lpyr', 'si_mode', 'none', 'do_sprob_sum', true  }; % 'aesl_slope_age', -1.0862,
 t = t+1;
 end
+
+
+fitseq{t}.name = 'spatial pooling';
+fitseq{t}.test_set = { 'csfla', 'complexfest', 'rovamo' };
+fitseq{t}.subset = { }; % 'young'
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { '*peak_sensitivity', [3.3208 3.3208 3.3208]  }; %
+fitseq{t}.extra_options = { 'do_mtf', true, 'ms_decomp', 'lpyr', 'si_mode', 'none', 'do_sprob_sum', true  }; % 'aesl_slope_age', -1.0862,
+t = t+1;
 
 
 t = t+1;

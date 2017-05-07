@@ -124,10 +124,12 @@ while( true )
 %            P_mark = interp1( mark_x, mark_p, marking );
             
             % Likelihood-based fittness funtion
-            No = 20; % number of observers            
+            No = local_opt.obs_num; % number of observers            
             P_mist = local_opt.p_mist;
             P_obs = local_opt.p_obs;
             l_map = binopdf( round(marking * No), No, P_mist + (1-P_mist)*P_map*P_obs ); % ./ P_mark;
+            
+            %fitness = mean( (P_map(:)-marking(:)).^2 );
             fitness = -mean(log(max(l_map(:),1e-100)));                        
             
             %fitness = (res.C_max-1).^2 * TS_weights(T{component_index}.testset_index);
@@ -136,7 +138,7 @@ while( true )
             computing_time = toc;
             computing_time_total = computing_time_total + computing_time;
                         
-               %fprintf( 2, 'Fitness computed for "%s", sending the result: %g\n', T{component_index}.test_image, fitness );
+            %fprintf( 2, 'Fitness computed for component %d, sending the result: %g\n', component_index, fitness );
             
             fprintf('%f\n', fitness );            
             
@@ -199,9 +201,10 @@ fprintf( 2, 'Closing matlab worker\n' );
         local_opt = struct();
         local_opt.pixels_per_degree = D.ppd(component_index);
         local_opt.peak_lum = D.peak_lum(component_index);
+        local_opt.obs_num = D.n(component_index);
         local_opt.threshold_p = 0.5;
-        local_opt.p_mist = 0.1;
-        local_opt.p_obs = 0.75;
+        local_opt.p_mist = 0.03;
+        local_opt.p_obs = 0.97;
         local_opt.metric='hdrvdp';
         for kk=1:2:length(options)
             if isfield( local_opt, options{kk} )
@@ -219,6 +222,8 @@ fprintf( 2, 'Closing matlab worker\n' );
                 res = met_abs_mask( img_test, img_reference, options );
             case 'met_ssim'
                 res = met_ssim( img_test, img_reference, options );
+            case 'met_ciedeltae'
+                res = met_ciedeltae2000( img_test, img_reference, options );                                
             case 'hdrvdp'
                 black_level = local_opt.peak_lum/1000;
                 img_test_lin = local_opt.peak_lum*img_test.^2.2 + black_level;
