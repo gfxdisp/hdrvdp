@@ -28,6 +28,38 @@ if( ~exist( 'datasetdir', 'var' ) || isempty( datasetdir ) )
     datasetdir='e:/projects/fraunhofer/locovis/experiments/experiment_lici_marking/';
 end
 
+if( strcmp( testsets((end-8):end), 'train.txt' ) )
+    % Use a text file with the test and training set description
+    ds = {};
+    bn = {};
+    fh = fopen( fullfile( datasetdir, testsets ), 'r' );    
+    ln = fgetl(fh);
+    p = 1;
+    while ischar(ln)
+        C = strsplit( ln, '/' );
+        ds{p} = C{1};
+        bn{p} = C{2};
+        ln = fgetl(fh);
+        p = p+1;
+    end
+    fclose(fh);
+    TS = dataset( { ds', 'dataset' }, { bn', 'base_fname' } );
+    
+    DSs = unique( TS.dataset );
+    D = [];
+    for kk=1:length(DSs)
+        TSs = TS( strcmp( TS.dataset, DSs{kk} ), : );
+        Dn = dataset( 'file', fullfile( datasetdir, ['marking_' DSs{kk}], 'marking_stimuli.csv' ), 'delimiter', ',' );
+        Dn.dataset = repmat( { DSs{kk} }, [length(Dn) 1] );
+        
+        Dn = Dn(ismember(Dn.base_fname,TSs.base_fname),:);
+        
+        D = vertcat( D, Dn );
+    end
+    1;
+    
+else
+
 TS = strsplit( testsets, ':' );
 TS_weights = ones(size(TS));
 
@@ -44,6 +76,8 @@ for kk=1:length(TS)
     Dn.dataset = repmat( { TS{kk} }, [length(Dn) 1] );
     
     D = vertcat( D, Dn );    
+end
+
 end
 
 %fprintf( 2, 'W %g\n', TS_weights );
@@ -166,7 +200,7 @@ fprintf( 2, 'Closing matlab worker\n' );
 
     function [img_test, img_reference, marking] = load_component_imgs( component_index )
         tic;
-        base_path = fullfile( datasetdir, D.dataset{component_index}, D.base_fname{component_index} );
+        base_path = fullfile( datasetdir, [ 'marking_' D.dataset{component_index}], D.base_fname{component_index} );
         img_test = imread2double( [base_path '-test.png'] );
         img_reference = imread2double( [base_path '-reference.png'] );
            
