@@ -28,6 +28,7 @@ $MCC ${dest}.m \
     -v \
     -R -nodisplay \
     -I ${metric_dir} \
+    -I ${metric_dir}/scielab_functions \
     -I ${toolbox_dir}/hdrim \
     -I ${toolbox_dir}/hvs \
     -I ${toolbox_dir}/metric_batch_utils \

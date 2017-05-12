@@ -32,7 +32,7 @@ if( strcmp( testsets((end-8):end), 'train.txt' ) )
     % Use a text file with the test and training set description
     ds = {};
     bn = {};
-    fh = fopen( fullfile( datasetdir, testsets ), 'r' );    
+    fh = fopen( fullfile( datasetdir, testsets ), 'r' );
     ln = fgetl(fh);
     p = 1;
     while ischar(ln)
@@ -59,25 +59,25 @@ if( strcmp( testsets((end-8):end), 'train.txt' ) )
     1;
     
 else
-
-TS = strsplit( testsets, ':' );
-TS_weights = ones(size(TS));
-
-D = [];
-% Handle "* W" weight per dataset
-for kk=1:length(TS)
-    ind_mul = strfind( TS{kk}, '*' );
-    if( ~isempty( ind_mul ) )
-        TS_weights(kk) = str2double( TS{kk}((ind_mul+1):end) );
-        TS{kk} = TS{kk}(1:(ind_mul-1));
+    
+    TS = strsplit( testsets, ':' );
+    TS_weights = ones(size(TS));
+    
+    D = [];
+    % Handle "* W" weight per dataset
+    for kk=1:length(TS)
+        ind_mul = strfind( TS{kk}, '*' );
+        if( ~isempty( ind_mul ) )
+            TS_weights(kk) = str2double( TS{kk}((ind_mul+1):end) );
+            TS{kk} = TS{kk}(1:(ind_mul-1));
+        end
+        
+        Dn = dataset( 'file', fullfile( datasetdir, TS{kk}, 'marking_stimuli.csv' ), 'delimiter', ',' );
+        Dn.dataset = repmat( { TS{kk} }, [length(Dn) 1] );
+        
+        D = vertcat( D, Dn );
     end
     
-    Dn = dataset( 'file', fullfile( datasetdir, TS{kk}, 'marking_stimuli.csv' ), 'delimiter', ',' );
-    Dn.dataset = repmat( { TS{kk} }, [length(Dn) 1] );
-    
-    D = vertcat( D, Dn );    
-end
-
 end
 
 %fprintf( 2, 'W %g\n', TS_weights );
@@ -145,44 +145,48 @@ while( true )
             
             tic;
             res = run_metric( img_test, img_reference, local_opt, options );
-
-            det_size = size(marking);            
+            
+            det_size = size(marking);
             P_map = imresize( res.P_map, det_size, 'box' );
             
             % MSE fiitness
             %fitness = sum( (P_map(:) - marking(:)).^2 );
-
+            
             % Precomputed p(k[i]) for LICI side-by-side
-%            mark_x = [0    0.0526    0.1053    0.1579    0.2105    0.2632    0.3158    0.3684    0.4211    0.4737    0.5263    0.5789    0.6316    0.6842 0.7368    0.7895    0.8421    0.8947    0.9474    1.0000];
-%            mark_p = [0.2411    0.1626    0.0830    0.0555    0.0407    0.0345    0.0331    0.0334    0.0283    0.0381    0.0245    0.0259    0.0226    0.0201 0.0230    0.0335    0.0358    0.0336    0.0205    0.0102];
-%            P_mark = interp1( mark_x, mark_p, marking );
+            %            mark_x = [0    0.0526    0.1053    0.1579    0.2105    0.2632    0.3158    0.3684    0.4211    0.4737    0.5263    0.5789    0.6316    0.6842 0.7368    0.7895    0.8421    0.8947    0.9474    1.0000];
+            %            mark_p = [0.2411    0.1626    0.0830    0.0555    0.0407    0.0345    0.0331    0.0334    0.0283    0.0381    0.0245    0.0259    0.0226    0.0201 0.0230    0.0335    0.0358    0.0336    0.0205    0.0102];
+            %            P_mark = interp1( mark_x, mark_p, marking );
             
-            % Likelihood-based fittness funtion
-            No = local_opt.obs_num; % number of observers            
-            P_mist = local_opt.p_mist;
-            P_obs = local_opt.p_obs;
-            l_map = binopdf( round(marking * No), No, P_mist + (1-P_mist)*P_map*P_obs ); % ./ P_mark;
-            
-            %fitness = mean( (P_map(:)-marking(:)).^2 );
-            fitness = -mean(log(max(l_map(:),1e-100)));                        
+            if( 1 )
+                fitness = -mes_likelihood_pobs(P_map, marking, datasetdir, D.dataset{component_index});
+            else
+                % Likelihood-based fittness funtion
+                No = local_opt.obs_num; % number of observers
+                P_mist = local_opt.p_mist;
+                P_obs = local_opt.p_obs;
+                l_map = binopdf( round(marking * No), No, P_mist + (1-P_mist)*P_map*P_obs ); % ./ P_mark;
+                
+                %fitness = mean( (P_map(:)-marking(:)).^2 );
+                fitness = -mean(log(max(l_map(:),1e-100)));
+            end
             
             %fitness = (res.C_max-1).^2 * TS_weights(T{component_index}.testset_index);
-%            fitness = (log10(res.C_max/c_thr)).^2 * TS_weights(T{component_index}.testset_index);
+            %            fitness = (log10(res.C_max/c_thr)).^2 * TS_weights(T{component_index}.testset_index);
             
             computing_time = toc;
             computing_time_total = computing_time_total + computing_time;
-                        
+            
             %fprintf( 2, 'Fitness computed for component %d, sending the result: %g\n', component_index, fitness );
             
-            fprintf('%f\n', fitness );            
+            fprintf('%f\n', fitness );
             
         case 'N'
             fprintf('%d\n', length(D) );
-                        
+            
         otherwise
             error( 'Unknown command' );
     end
-        
+    
     
 end
 
@@ -203,18 +207,18 @@ fprintf( 2, 'Closing matlab worker\n' );
         base_path = fullfile( datasetdir, [ 'marking_' D.dataset{component_index}], D.base_fname{component_index} );
         img_test = imread2double( [base_path '-test.png'] );
         img_reference = imread2double( [base_path '-reference.png'] );
-           
+        
         det_size = ceil([size(img_test,1) size(img_test,2)]/8);
         marking = mean( double(imread( [base_path '-marking.png'] )), 3 );
         marking = imresize( marking, det_size, 'box' )/255;
         io_time = toc;
         io_time_total = io_time_total + io_time;
     end
-        
+
     function [options, local_opt] = get_options( component_index )
         %opt = cat( 2, extra_options, T{component_index}.options );
         options = extra_options;
-
+        
         for kk=1:N
             % Check if the option applies only to a specific testset(s)
             ind_rngspec = strfind( fit_for_options{kk}, '{' );
@@ -230,7 +234,7 @@ fprintf( 2, 'Closing matlab worker\n' );
             end
             options = cat( 2, options, opt_name, params{kk+1} );
         end
-
+        
         % Extract local options used by the metric script
         local_opt = struct();
         local_opt.pixels_per_degree = D.ppd(component_index);
@@ -245,7 +249,7 @@ fprintf( 2, 'Closing matlab worker\n' );
                 local_opt.(options{kk}) = options{kk+1};
             end
         end
-                                
+        
     end
 
     function res = run_metric( img_test, img_reference, local_opt, options )
@@ -257,7 +261,9 @@ fprintf( 2, 'Closing matlab worker\n' );
             case 'met_ssim'
                 res = met_ssim( img_test, img_reference, options );
             case 'met_ciedeltae'
-                res = met_ciedeltae2000( img_test, img_reference, options );                                
+                res = met_ciedeltae2000( img_test, img_reference, options );
+            case 'met_scielab'
+                res = met_scielab( img_test, img_reference, local_opt.pixels_per_degree, options );
             case 'hdrvdp'
                 black_level = local_opt.peak_lum/1000;
                 img_test_lin = local_opt.peak_lum*img_test.^2.2 + black_level;
@@ -277,16 +283,16 @@ function error = error_func( log_con_fix, metric, reference_image, diff_img, opt
 
 con_fix = 10.^(log_con_fix);
 res = metric( reference_image + diff_img*con_fix, reference_image, options );
- 
+
 v1 = res.P_det;
 
 % This heuristic ensures that the objective function is strictly
 % monotonic for P_det == 1 and P_det == 0
 m_rms = con_fix + (v1>=threshold_p)*2 - (v1<threshold_p)*2;
 v2 = (1-exp( -(v1-threshold_p).^2 / (2*0.2^2) )) * m_rms;
-        
+
 P_val = v1 + v2;
-        
+
 error = P_val-threshold_p;
 %error = abs( P_val-threshold_p );
 %display( sprintf( '%s: CON = %f \tERR = %f', image_name, con_fix, error ) );
