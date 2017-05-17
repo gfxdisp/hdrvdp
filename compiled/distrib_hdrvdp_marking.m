@@ -264,6 +264,8 @@ fprintf( 2, 'Closing matlab worker\n' );
                 res = met_ciedeltae2000( img_test, img_reference, options );
             case 'met_scielab'
                 res = met_scielab( img_test, img_reference, local_opt.pixels_per_degree, options );
+            case 'met_butteraugli'
+                res = met_butteraugli( img_test, img_reference, options );                
             case 'hdrvdp'
                 black_level = local_opt.peak_lum/1000;
                 img_test_lin = local_opt.peak_lum*img_test.^2.2 + black_level;

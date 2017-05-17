@@ -17,6 +17,7 @@ else
     MCC=/usr/groups/matlab/current/bin/mcc
     toolbox_dir=$HOME/projects/matlab_toolboxes
     metric_dir=../../analyze_marking_results/metrics
+    pfstools_dir=$HOME/sw/share/pfstools/pfstools_matlab/
 fi
 
 # LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6
@@ -31,6 +32,7 @@ $MCC ${dest}.m \
     -I ${metric_dir}/scielab_functions \
     -I ${toolbox_dir}/hdrim \
     -I ${toolbox_dir}/hvs \
+    -I ${pfstools_dir} \
     -I ${toolbox_dir}/metric_batch_utils \
     -I ${hdrvdp_dir} \
     -I ${hdrvdp_dir}/matlabPyrTools_1.4_fixed  \
