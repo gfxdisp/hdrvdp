@@ -72,7 +72,7 @@ else
             TS{kk} = TS{kk}(1:(ind_mul-1));
         end
         
-        Dn = dataset( 'file', fullfile( datasetdir, TS{kk}, 'marking_stimuli.csv' ), 'delimiter', ',' );
+        Dn = dataset( 'file', fullfile( datasetdir, ['marking_' TS{kk}], 'marking_stimuli.csv' ), 'delimiter', ',' );
         Dn.dataset = repmat( { TS{kk} }, [length(Dn) 1] );
         
         D = vertcat( D, Dn );
@@ -114,10 +114,9 @@ while( true )
     while true
         [str, remain] = strtok(remain, ' ');
         if isempty(str),  break;  end
-        if( any( isstrprop( str, 'alpha' ) ) )
+        params{ind} = str2double( str );
+        if( isnan( params{ind} ) )
             params{ind} = str;
-        else
-            params{ind} = str2double( str );
         end
         ind = ind + 1;
     end
