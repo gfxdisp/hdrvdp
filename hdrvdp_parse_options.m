@@ -205,26 +205,6 @@ metric_par.psych_func_slope=0;
 metric_par.steerpyr_filter='sp0Filters';
 metric_par.do_robust_pdet = true;
 
-% process options
-for i=1:2:length(options)
-    
-    switch options{i}
-        case 'pixels_per_degree'
-            metric_par.pix_per_deg = options{i+1};
-        case 'viewing_distance'
-            metric_par.view_dist = options{i+1};
-        case 'peak_sensitivity'
-            metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^(-options{i+1});
-        otherwise
-            % all other options
-%            if( ~isfield( metric_par, options{i} ) )
-%                error( 'hdrvdp: Unrecognized option "%s"', options{i} );
-%            end
-            metric_par.(options{i}) = options{i+1};
-    end
-        
-end
-
 if( metric_par.do_cie_glare )
    
     % Fitted using CIE MTF function
@@ -258,5 +238,58 @@ metric_par.csf_sa = [30.162 4.0627 1.6596 0.2712];
 
 end
 
+metric_par.csf_sa1 = 30.162;
+metric_par.csf_sa2 = 4.0627;
+metric_par.csf_sa3 = 1.6596;
+metric_par.csf_sa4 = 0.2712;
+
+metric_par.csf_l02_p1 = 1.29776;
+metric_par.csf_l02_p2 = 0.405782;
+metric_par.csf_l02_p3 = 4.40602;
+metric_par.csf_l02_p4 = 0.935314;
+metric_par.csf_l02_p5 = 5.61425;
+
+metric_par.csf_l20_p1 = 1.49222;
+metric_par.csf_l20_p2 = 0.334278;
+metric_par.csf_l20_p3 = 3.79542;
+metric_par.csf_l20_p4 = 1.07327;
+metric_par.csf_l20_p5 = 6.4635;
+
+metric_par.csf_l150_p1 = 1.46213;
+metric_par.csf_l150_p2 = 0.394533;
+metric_par.csf_l150_p3 = 2.7755;
+metric_par.csf_l150_p4 = 1.16577;
+metric_par.csf_l150_p5 = 7.45665;
+
+% process options
+for i=1:2:length(options)
+    
+    switch options{i}
+        case 'pixels_per_degree'
+            metric_par.pix_per_deg = options{i+1};
+        case 'viewing_distance'
+            metric_par.view_dist = options{i+1};
+        case 'peak_sensitivity'
+            metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^(-options{i+1});
+        otherwise
+            % all other options
+%            if( ~isfield( metric_par, options{i} ) )
+%                error( 'hdrvdp: Unrecognized option "%s"', options{i} );
+%            end
+            metric_par.(options{i}) = options{i+1};
+    end
+        
+end
+
+metric_par.csf_params = [ ...
+   0.0160737   0.991265   3.74038   0.50722   4.46044
+   0.383873   0.800889   3.54104   0.682505   4.94958
+   0.929301   0.476505   4.37453   0.750315   5.28678
+   metric_par.csf_l02_p1  metric_par.csf_l02_p2  metric_par.csf_l02_p3   metric_par.csf_l02_p4 metric_par.csf_l02_p5
+   metric_par.csf_l20_p1  metric_par.csf_l20_p2  metric_par.csf_l20_p3   metric_par.csf_l02_p4 metric_par.csf_l20_p5
+   metric_par.csf_l150_p1  metric_par.csf_l150_p2  metric_par.csf_l150_p3   metric_par.csf_l02_p4 metric_par.csf_l150_p5 ];
+
+
+metric_par.csf_sa = [metric_par.csf_sa1 metric_par.csf_sa2 metric_par.csf_sa3 metric_par.csf_sa4];
 
 end

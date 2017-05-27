@@ -20,6 +20,8 @@ else
     pfstools_dir=$HOME/sw/share/pfstools/pfstools_matlab/
 fi
 
+#hdrvdp_dir=$HOME/projects/hdrvdp/hdrvdp-2.2.1/
+
 # LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6
 
 echo -n "Compiling ."
