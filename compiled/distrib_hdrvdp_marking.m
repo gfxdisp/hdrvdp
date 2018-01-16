@@ -1,10 +1,10 @@
-function distrib_hdrvdp_marking( testsets, fit_for, datasetdir, extra_opts )
+function distrib_hdrvdp_marking( datasets, fit_options, datasetdir, extra_options )
 
 if( ~exist( 'extra_opts', 'var' ) )
-    extra_opts = '';
+    extra_options = '';
 end
 
-eopts = strsplit( extra_opts, ',' );
+eopts = strsplit( extra_options, ',' );
 extra_options = {};
 for kk=1:length( eopts )
     ind_eq = strfind( eopts{kk}, '=' );
@@ -28,11 +28,11 @@ if( ~exist( 'datasetdir', 'var' ) || isempty( datasetdir ) )
     datasetdir='e:/projects/fraunhofer/locovis/experiments/experiment_lici_marking/';
 end
 
-if( strcmp( testsets((end-8):end), 'train.txt' ) )
+if( strcmp( datasets((end-8):end), 'train.txt' ) )
     % Use a text file with the test and training set description
     ds = {};
     bn = {};
-    fh = fopen( fullfile( datasetdir, testsets ), 'r' );
+    fh = fopen( fullfile( datasetdir, datasets ), 'r' );
     ln = fgetl(fh);
     p = 1;
     while ischar(ln)
@@ -60,7 +60,7 @@ if( strcmp( testsets((end-8):end), 'train.txt' ) )
     
 else
     
-    TS = strsplit( testsets, ':' );
+    TS = strsplit( datasets, ':' );
     TS_weights = ones(size(TS));
     
     D = [];
@@ -84,7 +84,7 @@ end
 
 %fprintf( 2, 'Total %d tests found', length(D) )
 
-fit_for_options = strsplit( fit_for, ':' );
+fit_for_options = strsplit( fit_options, ':' );
 
 N = length( fit_for_options );
 

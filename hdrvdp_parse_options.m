@@ -188,20 +188,21 @@ metric_par.masking_pool_size=3;
 metric_par.peak_sensitivity=3.025000;
 
 
-% The best fit to 512x512 LICI dataset (side-by-side 31/03/2017, single
-% orientation)
-metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.2061056644; 
-metric_par.mask_self=0.930676250728;
-metric_par.mask_xn=-1.69443141481;
+% The best fold from the cross-validation (fold 2), 16/01/2018
+% marking_crossval_hdrvdp_all_7325639-2
+
+metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.18186732404; 
+metric_par.mask_self=1.02850288618;
+metric_par.mask_xn=-2.83520830956;
 metric_par.mask_xo=-5;
-metric_par.mask_p=0.225847540631;
+metric_par.mask_p=0.572449397906;
 metric_par.surround_l = -1;
-metric_par.si_sigma=-1.48244619169;
+metric_par.si_sigma=-0.30933492088;
 metric_par.do_sprob_sum=true;
 metric_par.ms_decomp='spyr';
 metric_par.si_mode='none';
-metric_par.mask_q=0;
-metric_par.psych_func_slope=0;
+metric_par.mask_q=0.250995310519;
+metric_par.psych_func_slope=0.251514691914;
 metric_par.steerpyr_filter='sp0Filters';
 metric_par.do_robust_pdet = true;
 
