@@ -1,6 +1,6 @@
 function distrib_hdrvdp_marking( datasets, fit_options, datasetdir, extra_options )
 
-if( ~exist( 'extra_opts', 'var' ) )
+if( ~exist( 'extra_options', 'var' ) )
     extra_options = '';
 end
 
