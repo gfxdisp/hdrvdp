@@ -190,7 +190,7 @@ metric_par.peak_sensitivity=3.025000;
 
 % The best fold from the cross-validation (fold 2), 16/01/2018
 % marking_crossval_hdrvdp_all_7325639-2
-
+if( 0 )
 metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.18186732404; 
 metric_par.mask_self=1.02850288618;
 metric_par.mask_xn=-2.83520830956;
@@ -205,6 +205,27 @@ metric_par.mask_q=0.250995310519;
 metric_par.psych_func_slope=0.251514691914;
 metric_par.steerpyr_filter='sp0Filters';
 metric_par.do_robust_pdet = true;
+
+end
+
+% Fitted to all datasets usint the updated likelihood functions (20/01/2018)
+% stdout_marking_2018_hdrvdp_all.11292728.out
+metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.11025374333; 
+metric_par.mask_self=1.24206881253;
+metric_par.mask_xn=-3.90220565414;
+metric_par.mask_xo=-5;
+metric_par.mask_p=0.50109838973;
+metric_par.surround_l = -1;
+metric_par.si_sigma=-0.495237472204;
+metric_par.do_sprob_sum=true;
+metric_par.ms_decomp='spyr';
+metric_par.si_mode='none';
+metric_par.mask_q=0.232268777883;
+metric_par.psych_func_slope=0.337677803715;
+metric_par.steerpyr_filter='sp0Filters';
+metric_par.do_robust_pdet = true;
+
+
 
 if( metric_par.do_cie_glare )
    

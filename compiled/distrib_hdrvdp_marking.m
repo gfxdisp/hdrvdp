@@ -265,6 +265,14 @@ fprintf( 2, 'Closing matlab worker\n' );
                 res = met_scielab( img_test, img_reference, local_opt.pixels_per_degree, options );
             case 'met_butteraugli'
                 res = met_butteraugli( img_test, img_reference, options );                
+            case 'met_fsim'
+                res = met_fsim( img_test, img_reference, options );                
+            case 'met_fsim_log'
+                res = met_fsimLog( img_test, img_reference, options );                
+            case 'met_vsi'
+                res = met_vsi( img_test, img_reference, options );                
+            case 'met_vsi_log'
+                res = met_vsiLog( img_test, img_reference, options );                
             case 'hdrvdp'
                 black_level = local_opt.peak_lum/1000;
                 img_test_lin = local_opt.peak_lum*img_test.^2.2 + black_level;

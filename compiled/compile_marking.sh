@@ -14,7 +14,7 @@ if [ "$host" = "Rafals-MacBook-Pro.local" ]; then
     toolbox_dir=/Users/rafal/Documents/MATLAB/toolboxes
 else
     hdrvdp_dir=../
-    MCC=/usr/groups/matlab/current/bin/mcc
+    MCC=/usr/groups/matlab/previous/bin/mcc
     toolbox_dir=$HOME/projects/matlab_toolboxes
     metric_dir=../../analyze_marking_results/metrics
     pfstools_dir=$HOME/sw/share/pfstools/pfstools_matlab/
