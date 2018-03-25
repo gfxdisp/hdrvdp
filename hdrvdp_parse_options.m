@@ -19,9 +19,12 @@ function metric_par = hdrvdp_parse_options( options )
 
 % Defaults
 
+metric_par.debug = false;
+
 % Peak contrast from Daly's CSF for L_adapt = 30 cd/m^2
 daly_peak_contrast_sens = 0.006894596;
 
+%metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.355708; 
 metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.4; 
 
 metric_par.view_dist = 0.5;
@@ -37,8 +40,11 @@ metric_par.do_mtf = true;
 metric_par.do_spatial_pooling = true;
 metric_par.noise_model = true;
 metric_par.do_quality_raw_data = false; % for development purposes only
+metric_par.do_si_gauss = false;
+metric_par.si_size = 1.008;
 
 metric_par.do_cisdm = false; % contrast indepenent structural difference metric
+metric_par.disable_lowvals_warning = false;
 
 metric_par.steerpyr_filter = 'sp3Filters';
 
@@ -47,6 +53,7 @@ metric_par.mask_self = 0.189065;
 metric_par.mask_xo = 0.449199;
 metric_par.mask_xn = 1.52512;
 metric_par.mask_q = 0.49576;
+metric_par.si_size = -0.034244;
 
 metric_par.psych_func_slope = log10(3.5);
 metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
@@ -90,16 +97,21 @@ par = [0.061466549455263 0.99727370023777070]; % old parametrization of MTF
 metric_par.mtf_params_a = [par(2)*0.426 par(2)*0.574 (1-par(2))*par(1) (1-par(2))*(1-par(1))];
 metric_par.mtf_params_b = [0.028 0.37 37 360];
 
-metric_par.quality_band_freq = [15 7.5 3.75 1.875 0.9375 0.4688 0.2344];
+%metric_par.quality_band_freq = [15 7.5 3.75 1.875 0.9375 0.4688 0.2344];
+metric_par.quality_band_freq = [60 30 15 7.5 3.75 1.875 0.9375 0.4688 0.2344 0.1172];
 
-metric_par.quality_band_w = [0.2963    0.2111    0.1737    0.0581   -0.0280    0.0586    0.2302];
+%metric_par.quality_band_w = [0.2963    0.2111    0.1737    0.0581   -0.0280    0.0586    0.2302];
 
-metric_par.quality_logistic_q1 = 4.446;
-metric_par.quality_logistic_q2 = 0.8994;
+% New quality calibration: LDR + HDR datasets - paper to be published
+%metric_par.quality_band_w = [0.2832    0.2142    0.2690    0.0398    0.0003    0.0003    0.0002];
+metric_par.quality_band_w = [0 0.2832 0.2832    0.2142    0.2690    0.0398    0.0003    0.0003    0 0];
+
+metric_par.quality_logistic_q1 = 3.455;
+metric_par.quality_logistic_q2 = 0.8886;
 
 metric_par.calibration_date = '30 Aug 2011';
 
-metric_par.surround_l = -1; %use mean image luminance
+metric_par.surround_l = 1e-5; 
 
 % process options
 i = 1;

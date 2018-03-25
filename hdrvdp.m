@@ -19,9 +19,9 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 %           corresponds to the detection threshold (P_det=0.5).
 %   C_max - maximum threshold normalized contrast, so that C_max=1
 %           corresponds to the detection threshold (P_det=0.5).
-%   Q     - Quality correlate (higher value, lower quality).
-%   Q_MOS - Mean-opinion-score prediction (from 0 to 100, where 100 is the
-%           highest quality)
+%   Q     - Quality correlate, which is 100 for the best quality and gets
+%           lower for lower quality. Q can be negative in case of very large
+%           differences.
 %
 % Test and references images are matrices of size (height, width,
 % channel_count). If there is only one channel, it is assumed to be
@@ -88,7 +88,12 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 % Default values are given in square brackets.
 %
 %   'surround_l' - [mean value of each color channel] luminance/intensity of the
-%      surround, which is assumed to be uniform outside the input images
+%      surround, which is assumed to be uniform outside the input images.
+%      The default value is 1e-5 (10^-5), which corresponds to almost
+%      absolute darkness. Note that surround_l=0 should be avoided. It is
+%      unrealistic to expect absolutely no light in physically plausible
+%      environment. The special value -1 makes the surround surround_l
+%      equal to the geometric mean of the image.
 %   'spectral_emission' - name of the comma separated file that contains
 %      spectral emission curves of color channels of reference and test
 %      images.
@@ -110,16 +115,32 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 % with a random noise and computes detection probabilities using HDR-VDP.
 %
 % reference = logspace( log10(0.1), log10(1000), 512 )' * ones( 1, 512 );
-% test = reference .* (1 + (rand( 512, 512 )-0.5)*0.02);
-% res = hdrvdp( test, reference, 'luminance', 30 );
+% test = reference .* (1 + (rand( 512, 512 )-0.5)*0.1);
+% res = hdrvdp( test, reference, 'luminance', 30, { 'surround_l', 13 } );
+% clf;
+% imshow( hdrvdp_visualize( res.P_map, test ) );
 %
 % BUGS and LIMITATIONS:
 %
 % If you suspect the predictions are wrong, check first the Frequently
 % Asked Question section on the HDR-VDP-2 web-site
-% (http://hdrvdp.sourceforge.net). If it does not help, post your problem to 
-% the HDR-VDP discussion group: http://groups.google.com/group/hdrvdp 
+% (http://hdrvdp.sourceforge.net). If it does not help, post your problem to
+% the HDR-VDP discussion group: http://groups.google.com/group/hdrvdp
 % (preffered) or send an e-mail directly to the author.
+%
+% REFERENCES
+%
+% The metric is described in the paper:
+% Mantiuk, Rafal, Kil Joong Kim, Allan G. Rempel, and Wolfgang Heidrich.
+% HDR-VDP-2: A Calibrated Visual Metric for Visibility and
+%  Quality Predictions in All Luminance Conditions.
+% ACM Trans. Graph (Proc. SIGGRAPH) 30, no. 4 (July 01, 2011): 1.
+% doi:10.1145/2010324.1964935.
+%
+% When refering to the metric, please cite the paper above and include the
+% version number, for example "HDR-VDP 2.2.0". To check the version number,
+% see the ChangeLog.txt. To check the version in the code, call
+% hdrvdp_version.txt.
 %
 % Copyright (c) 2011, Rafal Mantiuk <mantiuk@gmail.com>
 
@@ -145,7 +166,17 @@ end
 
 
 if( ~exist( 'reconSpyr', 'file' ) )
-    error( 'matlabPyrTools not found. Download it from http://www.cns.nyu.edu/~lcv/software.html and add to the matlab path' );
+    % If matlabPyrTools not in the path, add them now
+    
+    % Get the path to the hdrvdp directory
+    [pathstr, name, ext] = fileparts(mfilename( 'fullpath' ));
+    
+    addpath( fullfile( pathstr, 'matlabPyrTools_1.4_fixed' ) );
+    
+    % Re-check if everything went OK
+    if( ~exist( 'reconSpyr', 'file' ) )
+        error( 'Failed to add matlabPyrTools to the path.' );
+    end
 end
 
 metric_par = hdrvdp_parse_options( options );
@@ -161,36 +192,49 @@ end
 % Load spectral emission curves
 img_channels = size( test, 3 );
 
-if( strcmp( metric_par.color_encoding, 'luminance' ) )
-    if( img_channels ~= 1 )
-        error( 'Only one channel must be provided for "luminance" color encoding' );
-    end
-elseif( strcmp( metric_par.color_encoding, 'luma-display' ) )
-    if( img_channels ~= 1 )
-        error( 'Only one channel must be provided for "luma-display" color encoding' );
-    end
-    test = display_model( test, 2.2, 99, 1 );
-    reference = display_model( reference, 2.2, 99, 1 );
-elseif( strcmp( metric_par.color_encoding, 'sRGB-display' ) )
-    if( img_channels ~= 3 )
-        error( 'Exactly 3 color channels must be provided for "sRGB-display" color encoding' );
-    end
-    test = display_model_srgb( test );
-    reference = display_model_srgb( reference );
-elseif( strcmp( metric_par.color_encoding, 'rgb-bt.709' ) )
-    if( img_channels ~= 3 )
-        error( 'Exactly 3 color channels must be provided for "rgb-bt.709" color encoding' );
-    end
-elseif( strcmp( metric_par.color_encoding, 'XYZ' ) )
-    if( img_channels ~= 3 )
-        error( 'Exactly 3 color channels must be provided for "XYZ" color encoding' );
-    end
-    test = xyz2rgb( test );
-    reference = xyz2rgb( reference );
-elseif( strcmp( metric_par.color_encoding, 'generic' ) )
-    if( isempty( metric_par.spectral_emission ) )
-        error( '"spectral_emission" option must be specified when using the "generic" color encoding' );
-    end
+switch lower( metric_par.color_encoding )
+    case 'luminance'
+        if( img_channels ~= 1 )
+            error( 'Only one channel must be provided for "luminance" color encoding' );
+        end
+        check_if_values_plausible( test, metric_par );
+    case 'luma-display'
+        if( img_channels ~= 1 )
+            error( 'Only one channel must be provided for "luma-display" color encoding' );
+        end
+        test = display_model( test, 2.2, 99, 1 );
+        reference = display_model( reference, 2.2, 99, 1 );
+    case 'srgb-display'
+        if( img_channels ~= 3 )
+            error( 'Exactly 3 color channels must be provided for "sRGB-display" color encoding' );
+        end
+        test = display_model_srgb( test );
+        reference = display_model_srgb( reference );
+    case 'rgb-bt.709'
+        if( img_channels ~= 3 )
+            error( 'Exactly 3 color channels must be provided for "rgb-bt.709" color encoding' );
+        end
+        check_if_values_plausible( test(:,:,2), metric_par );
+    case 'xyz'
+        if( img_channels ~= 3 )
+            error( 'Exactly 3 color channels must be provided for "XYZ" color encoding' );
+        end
+        test = xyz2rgb( test );
+        reference = xyz2rgb( reference );
+        check_if_values_plausible( test(:,:,2), metric_par );
+    case 'generic'
+        if( isempty( metric_par.spectral_emission ) )
+            error( '"spectral_emission" option must be specified when using the "generic" color encoding' );
+        end
+end
+
+
+if( metric_par.surround_l == -1 )
+    % If surround_l is set to -1, use the geometric (log) mean of each color
+    % channel of the reference image
+    metric_par.surround_l = geomean( reshape( reference, [size(reference,1)*size(reference,2) size(reference,3)] ) );
+elseif( length(metric_par.surround_l) == 1 )
+    metric_par.surround_l = repmat( metric_par.surround_l, [1 img_channels] );
 end
 
 if( img_channels == 3 && ~isfield( metric_par, 'rgb_display' ) )
@@ -218,8 +262,9 @@ end
 metric_par.spectral_emission = IMG_E;
 
 % Compute spatially- and orientation-selective bands
-[B_T L_adapt_test band_freq] = hdrvdp_visual_pathway( test, 'test', metric_par );
-[B_R L_adapt_reference] = hdrvdp_visual_pathway( reference, 'reference', metric_par );
+% Process reference first to reuse bb_padvalue
+[B_R L_adapt_reference band_freq bb_padvalue] = hdrvdp_visual_pathway( reference, 'reference', metric_par, -1 );
+[B_T L_adapt_test] = hdrvdp_visual_pathway( test, 'test', metric_par, bb_padvalue );
 
 L_adapt = (L_adapt_test + L_adapt_reference)./2;
 
@@ -239,6 +284,9 @@ D_bands = B_T;
 
 % Pixels that are actually different
 diff_mask = any((abs( test-reference ) ./ reference) > 0.001, 3);
+if( isfield( metric_par, 'cmp_mask' ) )
+    diff_mask = diff_mask .* metric_par.cmp_mask;
+end
 
 if( metric_par.do_quality_raw_data )
     qres = quality_pred_init();
@@ -253,7 +301,7 @@ for b = 1:b_count
     p = 10.^metric_par.mask_p;
     q = 10.^metric_par.mask_q;
     pf = (10.^metric_par.psych_func_slope)/p;
-        
+    
     % accumulate masking activity across orientations (cross-orientation
     % masking)
     mask_xo = zeros( get_band_size(B_T,b,1) );
@@ -267,8 +315,8 @@ for b = 1:b_count
     
     % REMOVED: Transform CSF linear sensitivity to the non-linear space of the
     % photoreceptor response
-%    CSF_b = CSF_b .* 1./hdrvdp_joint_rod_cone_sens_diff( 10.^log_La_rs, metric_par );
-        
+    %    CSF_b = CSF_b .* 1./hdrvdp_joint_rod_cone_sens_diff( 10.^log_La_rs, metric_par );
+    
     band_norm = 2^(b-1); % = 1/n_f from the paper
     band_mult = 1; %2^-(b-1);
     
@@ -276,7 +324,18 @@ for b = 1:b_count
         
         %excitation difference
         band_diff = (get_band(B_T,b,o) - get_band(B_R,b,o))*band_mult;
-        ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
+        
+        if( metric_par.do_si_gauss )
+            band_scale = size(band_diff,1)/size(test,1);
+            % Sigma grows with lower frequencies to subtend a similar number of
+            % cycles. Note that the scale differs between the bands.
+            sigma = 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale;
+            local_sum = fast_gauss( abs(band_diff), sigma, false );
+            ex_diff = (sign_pow(band_diff/band_norm, p-1) * band_norm) .* local_sum;
+        else
+            ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
+        end
+        
         
         if( b > 4 )
             ex_diff = zeros(size(ex_diff));
@@ -291,11 +350,11 @@ for b = 1:b_count
         
         if( metric_par.do_masking )
             
-            k_mask_self = 10.^metric_par.mask_self;
-            k_mask_xo = 10.^metric_par.mask_xo;            
-            k_mask_xn = 10.^metric_par.mask_xn;
-
-            self_mask = mutual_masking( b, o );            
+            k_mask_self = 10.^metric_par.mask_self; % self-masking
+            k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
+            k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
+            
+            self_mask = mutual_masking( b, o );
             
             mask_xn = zeros( size( self_mask ) );
             if( b > 1 )
@@ -304,7 +363,7 @@ for b = 1:b_count
             if( b < (b_count-1) )
                 mask_xn = mask_xn + max( imresize( mutual_masking( b+1, o ), size( self_mask ) ), 0 )/(band_norm*2);
             end
-                        
+            
             % correct activity for this particular channel
             band_mask_xo = max( mask_xo - self_mask, 0 );
             
@@ -312,14 +371,15 @@ for b = 1:b_count
                 k_mask_xo*(band_mask_xo./N_nCSF/band_norm).^q + ...
                 k_mask_xn*(mask_xn./N_nCSF).^q);
             
-                      
+            
+            
             
             D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
-%            if( b == b_count )
-%                D_bands = set_band( D_bands, b, o, D );
-%            else
-
-%            end
+            %            if( b == b_count )
+            %                D_bands = set_band( D_bands, b, o, D );
+            %            else
+            
+            %            end
         else
             % NO masking
             D = ex_diff./N_nCSF.^p;
@@ -327,12 +387,13 @@ for b = 1:b_count
         D_bands = set_band( D_bands, b, o, sign_pow(D/band_norm, pf)*band_norm );
         
         if( isfield(metric_par, 'dump_band_diff' ) )
-            if( ~isempty( D ) )                                   
-              res.band_diff{b,o} = D;
+            if( ~isempty( D ) )
+                res.band_diff{b,o} = D;
             end
         end
         
         % Quality prediction
+        % test
         w_f = interp1( metric_par.quality_band_freq, metric_par.quality_band_w, ...
             clamp( band_freq(b), metric_par.quality_band_freq(end), metric_par.quality_band_freq(1) ) );
         epsilon = 1e-12;
@@ -343,8 +404,8 @@ for b = 1:b_count
         diff_mask_b = imresize( double(diff_mask), size( D ) );
         D_p = D .* diff_mask_b;
         
-        Q = Q + log( msre( D_p ) + epsilon ) * w_f / sum(D_bands.sz);
-
+        Q = Q + (log( msre( D_p ) + epsilon )-log(epsilon)) * w_f;
+        
         if( metric_par.do_quality_raw_data )
             qres = quality_pred_band( qres, D_p, b, o );
         end
@@ -372,8 +433,10 @@ res.P_det = max( res.P_map(:) );
 
 res.C_map = S_map;
 res.C_max = max( S_map(:) );
-res.Q = Q;
-res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
+res.Q = 100-Q;
+
+% This MOS fitting did not work very well, disabled for now
+%res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
 
 if( metric_par.do_cisdm )
     res.cisdm = cisdm( B_T, B_R, CSF, metric_par );
@@ -385,13 +448,14 @@ end
 
     function m = mutual_masking( b, o )
         m = min( abs(get_band(B_T,b,o)), abs(get_band(B_R,b,o)) );
-        % simplistic phase-uncertainty mechanism 
+        % simplistic phase-uncertainty mechanism
         % TODO - improve it
-%        F = ones( 9, 9 );
-%        m = conv2( m, F/numel(F), 'same');
-
-        m = imdilate( m, strel('disk',6) );
-
+        if( metric_par.do_si_gauss )
+            m = blur_gaussian( m, 10^metric_par.si_size );
+        else
+            F = ones( 3, 3 );
+            m = conv2( m, F/numel(F), 'same');
+        end
     end
 
 end
@@ -480,10 +544,10 @@ for b = 1:b_count
     
     log_La_rs = clamp( imresize(CSF.log_La,get_band_size(B_T,b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
     % per-pixel contrast sensitivity
-    CSF_b = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_rs );    
-
+    CSF_b = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_rs );
+    
     for o=1:B_T.sz(b)
-
+        
         if( b == b_count )
             % base band
             N_nCSF = 1;
@@ -495,19 +559,19 @@ for b = 1:b_count
         ref = get_band(B_R,b,o);
         
         epsilon = 1e-8;
-        % P of test visible = (1-exp(-c)) 
+        % P of test visible = (1-exp(-c))
         P_t_v = psych_func(test./N_nCSF/c_vis);
         P_t_iv = 1-psych_func(test./N_nCSF/c_invis);
-
+        
         P_r_v = psych_func(ref./N_nCSF/c_vis);
         P_r_iv = 1-psych_func(ref./N_nCSF/c_invis);
         
         % To get actual probability (for debugging)
         % pfsview( 1-exp(P_t_v) )
         
-%        DD{b} = (P_r_v + P_t_iv);
+        %        DD{b} = (P_r_v + P_t_iv);
         P_loss = set_band( P_loss, b, o, log(1 - P_r_v .* P_t_iv + epsilon)*band_norm );
-        P_ampl = set_band( P_ampl, b, o, log(1 - P_r_iv .* P_t_v + epsilon)*band_norm );                
+        P_ampl = set_band( P_ampl, b, o, log(1 - P_r_iv .* P_t_v + epsilon)*band_norm );
         rev_map = get_band( B_T, b, o ).*get_band( B_R, b, o );
         P_rev = set_band( P_rev, b, o, log(1 - P_t_v .* P_r_v .* (rev_map<0) + epsilon)*band_norm );
     end
@@ -527,3 +591,28 @@ R.rev = 1-exp(-abs(reconSpyr( P_rev.pyr, P_rev.pind, metric_par.steerpyr_filter 
 
 end
 
+function Y = spatial_summation( X, sigma )
+% Essentilally a non-normalized Gaussian filter
+%
+
+ksize = round(sigma*6);
+h = fspecial( 'gaussian', ksize, sigma );
+h = h / max(h(:));
+Y = imfilter( X, h, 'replicate' );
+
+end
+
+function check_if_values_plausible( img, metric_par )
+% Check if the image is in plausible range and report a warning if not.
+% This is because the metric is often misused and used for with
+% non-absolute luminace data.
+
+if( ~metric_par.disable_lowvals_warning )
+    if( max(img(:)) <= 1 )
+        warning( 'hdrvdp:lowvals', [ 'The images contain very low physical values, below 1 cd/m^2. ' ...
+            'The passed values are most probably not scaled in absolute units, as requied for this color encoding. ' ...
+            'See ''doc hdrvdp'' for details. To disable this wanrning message, add option { ''disable_lowvals_warning'', ''true'' }.' ] );
+    end
+end
+
+end

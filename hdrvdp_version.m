@@ -1,5 +1,5 @@
 function ver = hdrvdp_version()
 
-ver = 2.2;
+ver = 3.0;
 
 end

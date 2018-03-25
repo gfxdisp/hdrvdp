@@ -2445,6 +2445,7 @@ t = t+1;
 
 end
 
+if( 0 )
 fitseq{t}.name = 'test aging';
 fitseq{t}.test_set = { 'aging_sloane' };
 fitseq{t}.subset = { }; %'young'
@@ -2452,7 +2453,68 @@ fitseq{t}.test_subset = {  };
 fitseq{t}.fit_params = { };
 fitseq{t}.extra_options = { 'peak_sensitivity', 2.050792 , 'do_aslw', false, 'do_sl', false, 'do_aesl', false, 'do_aod', false, ...
     'do_cie_glare', false, 'do_mtf_aging', true };
+%t = t+1;
+end
+
+%  'mask_self', 0.189065, 'mask_xo', 0.449199, 'mask_xn', 1.52512, 'mask_q', 0.49576
+
+if( 0 )
+
+    fitseq{t}.name = 'ct fit';
+fitseq{t}.test_set = { 'ctimages' };
+fitseq{t}.subset = { 'train' };
+fitseq{t}.test_subset = { 'test' };
+fitseq{t}.fit_params = { 'peak_sensitivity', 1.9, 'mask_self', 0.189065, 'mask_xo', 0.449199, 'mask_xn', 1.52512, 'mask_q', 0.49576 };
+fitseq{t}.extra_options = { 'do_spatial_pooling', false };
+t = t+1;
+end
+
+if( 0 )
+fitseq{t}.name = 'test masking';
+fitseq{t}.test_set = { 'black_level' };
+fitseq{t}.subset = {  };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 3.674357 };
+fitseq{t}.extra_options = { 'mask_self', 0.184418, 'mask_xo', 0.44451, 'mask_xn', 1.45171, 'mask_q', 0.513536, ...
+    'do_spatial_pooling', false };
 t = t+1;
 
+end
+
+if( 0 )
+fitseq{t}.name = 'test color quantization';
+fitseq{t}.test_set = { 'color_quantization_2b_diff_luma' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = { };
+fitseq{t}.fit_params = { 'peak_sensitivity', 4.277 };
+fitseq{t}.extra_options = { 'do_spatial_pooling', true, 'do_masking', true, 'do_mtf', true, 'do_si_gauss', true };
+t = t+1;
+
+fitseq{t}.name = 'test color quantization';
+fitseq{t}.test_set = { 'color_quantization_2b_diff_luma' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = { };
+fitseq{t}.fit_params = { 'peak_sensitivity', 4.277 };
+fitseq{t}.extra_options = { 'do_spatial_pooling', true, 'do_masking', true, 'do_mtf', true, 'do_si_gauss', false };
+t = t+1;
+end
+
+if( 0 )
+fitseq{t}.name = 'test smallest field';
+fitseq{t}.test_set = { 'modelfest' };
+fitseq{t}.subset = { 'gabor'  };
+fitseq{t}.test_subset = { };
+fitseq{t}.fit_params = { 'peak_sensitivity', 3 };
+fitseq{t}.extra_options = { };
+t = t+1;
+end
+
+fitseq{t}.name = 'LMiNI';
+fitseq{t}.test_set = { 'LMiNI' };
+fitseq{t}.subset = { };
+fitseq{t}.test_subset = { };
+fitseq{t}.fit_params = {  };
+fitseq{t}.extra_options = { 'peak_sensitivity', 2.381250 };
+t = t+1;
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );

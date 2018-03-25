@@ -1,48 +1,79 @@
-function map = hdrvdp_visualize( P, img, target, colormap )
+function map = hdrvdp_visualize( p1, varargin )
 % HDRVDP_VISUALIZE produces color or grayscale visualization of the metric
 % predictions
 %
 % map = HDRVDP_VISUALIZE( P )
-% map = HDRVDP_VISUALIZE( P, img )
-% map = HDRVDP_VISUALIZE( P, img, target )
-% map = HDRVDP_VISUALIZE( P, img, target, colormap )
+% map = HDRVDP_VISUALIZE( P, context_image )
+% map = HDRVDP_VISUALIZE( P, context_image, target )
+% map = HDRVDP_VISUALIZE( P, context_image, target, colormap )
+% map = HDRVDP_VISUALIZE( 'pmap', P, options )
+% map = HDRVDP_VISUALIZE( 'diff', P, test, reference, options )
 %
-% The function visualizes error map P and optionally adds a context image
-% img. Visual differences P must be within range 0-1. If you do not want to
-% show a context image, pass an empty matrix ([]) instead.
+% Creates a colorful visualization from the HDR-VDP-2 results. Depending on
+% whether 'diff' or 'pmap' type is selected, the function visualizes a
+% different aspect of the prediction. The older syntax with the first
+% parameter 'P' is equivalent to 'pmap'.
 %
-% 'target' parameter specifies desired output device and can be one of:
+% 'pmap' produces the probability of detection map. Such a map shows where 
+%        and how likely a difference will be noticed. However, It does not 
+%        show what this differece is. 
 %
-%   'screen' - (default) - the map be shown on a color screen. The map will
-%   contain good reproduction of the context image 'img'.
+%        The required argument 'P' is the probability of detection map. P 
+%         must be within the range 0-1
+%
+% 'diff' shows the contrast-normalized per-pixel difference weighted by the
+%        probability of detection. The resulting images do NOT show
+%        probabilities. However, they better correspond to the perceived
+%        differences and thus are easier to interpret.
+%     
+%        The required argument 'P' is the probability of detection map. P 
+%         must be within the range 0-1
+%
+%        The two required argumants are the test and references images, the
+%        same as passed to the hdrvdp.
+%
+% 'options' a cell array with { 'name', value } pairs. Refer to the examples
+%        below. Available options:
+%
+%    'context_image' (default: []) - display context image on top of a
+%        colour map. This is usually a 'test' image passed to the hdrvdp.
+%
+%
+%    'target' (default 'screen') - specifies desired output device and can 
+%        be one of:
+%
+%        'screen' - (default) - the map be shown on a color screen. 
+%                 The map will contain good reproduction of the context
+%                 image 'img'. 
 %  
-%   'print' - the map can be printed on a gray-scale printer, so color
-%   information will be lost. If this target is selected, a color map used
-%   to represent errors 'P' will contain luma differences in addition to
-%   color. To ensure that the context image does not interfere with errors,
-%   only low-contrast and high frequency content of the image will be
-%   preserved. 
+%        'print' - the map can be printed on a gray-scale printer, so color
+%                  information will be lost. If this target is selected,
+%                  the color map will contain luma differences in addition
+%                  to color differences. To ensure that the context image
+%                  does not interfere with errors, only low-contrast and
+%                  high frequency content of the image will be preserved. 
 %
-% 'colormap' parameter can be one of:
+%     'colormap' (default 'trichromatic') parameter can be one of:
 %
-%   'trichromatic' - this is default if no colormap is specified. Errors are
-%   represented as multiple colors: blue, cyan, green, yellow and red, which
-%   correspond to P equal 0, 0.25, 0.5, 0.75 and 1.
+%        'trichromatic' - Errors are represented as multiple colors: blue,
+%                  cyan, green, yellow and red, which correspond to P equal
+%                  0, 0.25, 0.5, 0.75 and 1.  
 %
-%   'dichromatic' - more appropriate if observes may be color deficient. The
-%   hue changes from cyan (0.0) to gray (0.5) and then yellow (1.0). The look
-%   of images for color-deficient observers can be tested at:
-%   http://www.colblindor.com/coblis-color-blindness-simulator/
+%        'dichromatic' - more appropriate if observes may be color
+%                  deficient. The hue changes from cyan (0.0) to gray (0.5)
+%                  and then yellow (1.0). The look of images for
+%                  color-deficient observers can be tested at: 
+%             http://www.colblindor.com/coblis-color-blindness-simulator/
 %
-%   'monochromatic' - use only grayscale. Makes sense only with
-%   target='print' or when no context image is specified
+%        'monochromatic' - use only grayscale. Makes sense only with
+%                  target='print' or when no context image is specified
 % 
 %
-% Tone-mapping is applied to img to reduce the dynamic range so that highly
-% saturated colors can be used also in bright image regions. Tone-mapping
-% will enhance contrast if it is lower than the available contrast. This
-% behavior is useful for images that have contrast that is near detection
-% threshold (e.g. ModelFest stimuli).
+% Tone-mapping is applied to the context image to reduce the dynamic range
+% so that highly saturated colors can be used also in bright image regions.
+% Tone-mapping will enhance contrast if it is lower than the available
+% contrast. This behavior is useful for images that have contrast that is
+% near detection threshold (e.g. ModelFest stimuli).
 %
 % The function returns a gamma-corrected sRGB image.
 %
@@ -52,7 +83,7 @@ function map = hdrvdp_visualize( P, img, target, colormap )
 % test = reference .* (1 + (rand( 512, 512 )-0.5)*0.02);
 % res = hdrvdp( test, reference, 'luminance', 30 );
 %
-% imshow( hdrvdp_visualize( res.P_map, test ) )
+% imshow( hdrvdp_visualize( 'pmap', res.P_map, { 'context_image', test } ) )
 %
 % Legend for the color-scales can be found in the color_scales
 % directory.
@@ -71,32 +102,42 @@ function map = hdrvdp_visualize( P, img, target, colormap )
 % ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 % OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-
-if( ~exist( 'colormap', 'var' ) )
-    colormap = 'trichromatic';
+if( ischar( p1 ) ) % new syntax
+    switch( p1 )
+        case 'diff'
+            [P, test_img, reference_img, options] = set_params( varargin, 'required', 'required', 'required', {} );
+            opt = parse_options( options );
+            P = norm_diff_img( test_img, reference_img ) .* P;
+        case 'pmap'
+            [P, options] = set_params( varargin, 'required', {} );
+            opt = parse_options( options );            
+        otherwise
+            error( 'Urecognizaed visuzalization type' );
+    end
+    
+else % old syntax
+    P = p1;
+    opt = struct();    
+    [opt.context_image, opt.target, opt.colormap] = set_params( varargin, [], 'screen', 'trichromatic' );
 end
 
-if( ~exist( 'target', 'var' ) )
-    target = 'screen';
-end
-
-if( ~exist( 'img', 'var' ) || isempty(img) )
+if( isempty(opt.context_image) )
     tmo_img = ones(size(P))*0.5;
-elseif( strcmp( target, 'print' ) )   
-    l = log_luminance( img );
+elseif( strcmp( opt.target, 'print' ) )   
+    l = log_luminance( opt.context_image );
     hp_img = (l - blur_gaussian( l, 2 ) + mean(l(:)));
     tmo_img = vis_tonemap(hp_img, 0.1) + 0.5;
-elseif( strcmp( target, 'screen' ) )
-    tmo_img = vis_tonemap( log_luminance(img), 0.6 );
+elseif( strcmp( opt.target, 'screen' ) )
+    tmo_img = vis_tonemap( log_luminance(opt.context_image), 0.6 );
 else
-    error( 'Unknown target: %s', target );
+    error( 'Unknown target: %s', opt.target );
 end
 
 P(P<0) = 0;
 P(P>1) = 1;
 
 
-    if( strcmp( colormap, 'trichromatic' ) || strcmp( colormap, 'print' ) )
+    if( strcmp( opt.colormap, 'trichromatic' ) || strcmp( opt.colormap, 'print' ) )
         
         color_map = [0.2  0.2  1.0;
             0.2  1.0  1.0;
@@ -106,7 +147,7 @@ P(P>1) = 1;
         
         color_map_in = [0 0.25 0.5 0.75 1];
         
-    elseif( strcmp( colormap, 'dichromatic' ) )
+    elseif( strcmp( opt.colormap, 'dichromatic' ) )
         
         color_map = [0.2  1.0  1.0;
             1.0  1.0  1.0
@@ -114,7 +155,7 @@ P(P>1) = 1;
         
         color_map_in = [0 0.5 1];
 
-    elseif( strcmp( colormap, 'monochromatic' ) )
+    elseif( strcmp( opt.colormap, 'monochromatic' ) )
         
         color_map = [1.0  1.0  1.0;
             1.0  1.0  1.0];
@@ -122,15 +163,15 @@ P(P>1) = 1;
         color_map_in = [0 1];        
         
     else
-        error( 'Unknown colormap: %s', colormap );
+        error( 'Unknown colormap: %s', opt.colormap );
     end
     
 
-    if( strcmp( target, 'screen' ) )
+    if( strcmp( opt.target, 'screen' ) )
         color_map_l = color_map * [0.2126 0.7152 0.0722]'; %sum(color_map,2);
         color_map_ch = color_map ./ repmat( color_map_l, [1 3] );
     else
-        if( strcmp( colormap, 'monochromatic' ) )
+        if( strcmp( opt.colormap, 'monochromatic' ) )
             color_map_l = (color_map * [0.2126 0.7152 0.0722]') ./ color_map_in';
         else
             % luminance map start at 0.3, so that colors are visible
@@ -138,6 +179,7 @@ P(P>1) = 1;
         end
         color_map_ch = color_map ./ repmat( color_map_l, [1 3] );
     end
+    
     
     %The line belows display pixel values
     %round(min( color_map_ch*255, 255 ))
@@ -192,5 +234,89 @@ gauss_1d = gauss_1d/sum(gauss_1d);
 
 Y = conv2( X, gauss_1d, 'same' );
 Y = conv2( Y, gauss_1d', 'same' );
+
+end
+
+function varargout = set_params( vals, varargin )
+
+
+for kk=1:length(varargin)
+    
+    if( length(vals) >= kk )
+        varargout(kk) = vals(kk);
+    else
+        if( ischar( varargin{kk} ) && strcmp( 'required', varargin{kk} ) )
+            error( 'Required parameter missing' );
+        else
+            varargout(kk) = varargin(kk);
+        end
+    end
+    
+end
+
+end
+
+
+function I = norm_diff_img( test, reference )
+% Computer contrast-normalized difference image
+
+D = get_luminance(test)-get_luminance(reference);
+
+sigma = 5;
+window = fspecial('gaussian', round(sigma*4), sigma);
+img_mu = filter2(window, D, 'same');
+sigma_sq = max(0, filter2(window, D.^2, 'same' ) - img_mu.^2);
+v = ( sigma_sq ).^(1/2);
+
+I = min(D./(v+1),1);
+
+end
+
+
+function Y = get_luminance( img )
+% Return 2D matrix of luminance values for 3D matrix with an RGB image
+
+%dims = sum(nnz( size(img)>1 ));
+dims = find(size(img)>1,1,'last');
+
+if( dims == 3 )
+    Y = img(:,:,1) * 0.212656 + img(:,:,2) * 0.715158 + img(:,:,3) * 0.072186;
+elseif( dims == 1 || dims == 2 )
+    Y = img;
+else
+    error( 'get_luminance: wrong matrix dimension' );
+end
+
+end
+
+function opt = parse_options( options )
+
+opt = struct();
+
+valid_opts = { 'colormap', 'trichromatic', 'target', 'screen', 'context_image', [] };
+
+for kk=1:2:length(options)
+    
+    opt_found = false;
+    for ll=1:2:length(valid_opts)
+        if( strcmp( options{kk}, valid_opts{ll} ) )
+            opt_found = true;
+            valid_opts{ll+1} = 'done';
+            break;
+        end
+    end
+    if( ~opt_found )
+        error( 'Unrecognized option: %s', options{kk} );
+    end
+    opt.(options{kk}) = options{kk+1};
+end
+
+%Insert default options
+for kk=1:2:length(valid_opts)
+    if( ~ischar( valid_opts{kk+1} ) || ~strcmp( valid_opts{kk+1}, 'done' ) )
+        opt.(valid_opts{kk}) = valid_opts{kk+1};
+    end
+end
+
 
 end
