@@ -528,7 +528,8 @@ a = (-log(0.5)).^(1/pf);
 %P_vis = 0.5;
 P_vis = 0.95;
 c_vis = (log(1-P_vis)/-a^pf)^(1/pf);
-P_invis = 0.5;
+%P_invis = 0.5;
+P_invis = 0.05;
 c_invis = (log(1-P_invis)/-a^pf)^(1/pf);
 
 P_loss = B_T;
@@ -547,6 +548,16 @@ for b = 1:b_count
     CSF_b = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_rs );
     
     for o=1:B_T.sz(b)
+        
+        % Low frequencies are almost impossible to interpret so better to
+        % ignore them
+        if( b > 3 )
+            test = get_band(B_T,b,o);
+            P_loss = set_band( P_loss, b, o, zeros(size(test)) );
+            P_ampl = set_band( P_ampl, b, o, zeros(size(test)) );
+            P_rev = set_band( P_rev, b, o, zeros(size(test)) );
+            continue;
+        end
         
         if( b == b_count )
             % base band
