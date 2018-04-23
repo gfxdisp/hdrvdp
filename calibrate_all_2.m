@@ -301,6 +301,7 @@ fitseq{t}.extra_options = {  };
 t = t+1;
 end
 
+if( 0 )
 fitseq{t}.name = 'shallow pf';
 fitseq{t}.test_set = { 'modelfest' };
 fitseq{t}.subset = { };
@@ -308,6 +309,6 @@ fitseq{t}.test_subset = { };
 fitseq{t}.fit_params = { 'peak_sensitivity', 0.1, 'si_sigma', 1.56277 };
 fitseq{t}.extra_options = { 'mask_p', log10(2), 'psych_func_slope', log10(2) };
 t = t+1;
-
+end
 
 calibrate_metric( @hdrvdp, fitseq, fit_global );

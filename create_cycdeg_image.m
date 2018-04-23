@@ -13,43 +13,14 @@ function D = create_cycdeg_image( im_size, pix_per_deg )
 % This is an experimental code for internal use. Do not redistribute.
 
 nyquist_freq = 0.5 * pix_per_deg;
-half_size = floor(im_size/2);
-odd = mod( im_size, 2 );
-freq_step = nyquist_freq./half_size;
 
-if( odd(2) )
-    xx = [ linspace( 0, nyquist_freq, half_size(2)+1 ) linspace( -nyquist_freq, -freq_step(2), half_size(2) ) ];
-else
-    xx = [ linspace( 0, nyquist_freq-freq_step(2), half_size(2) ) linspace( -nyquist_freq, -freq_step(2), half_size(2) ) ];
-end
+KX0 = (mod(1/2 + (0:(im_size(2)-1))/im_size(2), 1) - 1/2);
+KX1 = KX0 * nyquist_freq * 2;
+KY0 = (mod(1/2 + (0:(im_size(1)-1))/im_size(1), 1) - 1/2);
+KY1 = KY0 * nyquist_freq * 2;
 
-if( odd(1) )
-    yy = [ linspace( 0, nyquist_freq, half_size(1)+1 ) linspace( -nyquist_freq, -freq_step(1), half_size(1) ) ];
-else
-    yy = [ linspace( 0, nyquist_freq-freq_step(1), half_size(1) ) linspace( -nyquist_freq, -freq_step(1), half_size(1) ) ];
-end
-
-[XX YY] = meshgrid( xx, yy );
+[XX, YY] = meshgrid( KX1, KY1 );
 
 D = sqrt( XX.^2 + YY.^2 );
-
-%[XX YY] = meshgrid( linspace( 0, nyquist_freq, half_size(2)+even(2) ), linspace( 0, nyquist_freq, half_size(1)+even(1) ) );
-%D1 = sqrt( XX.^2 + YY.^2 );
-%[XX YY] = meshgrid( linspace( nyquist_freq-frec_step(2), frec_step(2), half_size(2) ), linspace( 0, nyquist_freq, half_size(1)+even(1) ) );
-%D2 = sqrt( XX.^2 + YY.^2 );
-%[XX YY] = meshgrid( linspace( 0, nyquist_freq, half_size(2)+even(2) ), linspace( nyquist_freq-frec_step(1), frec_step(1), half_size(1) ) );
-%D3 = sqrt( XX.^2 + YY.^2 );
-%[XX YY] = meshgrid( linspace( nyquist_freq-frec_step(2), frec_step(2), half_size(2) ), linspace( nyquist_freq-frec_step(1), frec_step(1), half_size(1) ) );
-%D4 = sqrt( XX.^2 + YY.^2 );
-%D = [ D1 D2; D3 D4 ];
-
-%[XX YY] = meshgrid( linspace( 0, nyquist_freq, half_size(2)+even(2) ), linspace( 0, nyquist_freq, half_size(1)+even(1) ) );
-%D1 = sqrt( XX.^2 + YY.^2 );
-%[XX YY] = meshgrid( linspace( nyquist_freq-frec_step(2), frec_step(2), half_size(2) ), linspace( 0, nyquist_freq, half_size(1)+even(1) ) );
-%D2 = sqrt( XX.^2 + YY.^2 );
-%[XX YY] = meshgrid( linspace( 0, nyquist_freq, half_size(2)+even(2) ), linspace( nyquist_freq-frec_step(1), frec_step(1), half_size(1) ) );
-%D3 = sqrt( XX.^2 + YY.^2 );
-%[XX YY] = meshgrid( linspace( nyquist_freq-frec_step(2), frec_step(2), half_size(2) ), linspace( nyquist_freq-frec_step(1), frec_step(1), half_size(1) ) );
-%D4 = sqrt( XX.^2 + YY.^2 );
 
 end

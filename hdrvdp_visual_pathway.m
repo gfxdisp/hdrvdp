@@ -1,4 +1,4 @@
-function [bands, L_adapt, band_freq, bb_padvalue] = hdrvdp_visual_pathway( img, name, metric_par, bb_padvalue )
+function [bands, L_adapt, bb_padvalue, P] = hdrvdp_visual_pathway( img, name, metric_par, bb_padvalue )
 % HDRVDP_VISUAL_PATHWAY (internal) Process image along the visual pathway
 % to compute normalized perceptual response
 %
@@ -43,7 +43,38 @@ img_ch = size(img,3); % number of color channels
 rho2 = create_cycdeg_image( img_sz*2, metric_par.pix_per_deg ); % spatial frequency for each FFT coefficient, for 2x image size
 
 if( metric_par.do_mtf )
-    mtf_filter = hdrvdp_mtf( rho2, metric_par ); % only the last param is adjusted
+    if( metric_par.do_cie_glare )
+        psf_cie_wrap = @( theta, pix_area ) psf_cie99( theta, metric_par.age, 0.5 );
+        psf_filter = psf2filter( size(rho2), metric_par.pix_per_deg, metric_par.view_dist, psf_cie_wrap );
+        psf_filter = psf_filter / sum( psf_filter(:) );
+        mtf_filter = fft2( psf_filter );
+        mtf_filter = abs( mtf_filter );
+    else
+        mtf_filter = hdrvdp_mtf( rho2, metric_par ); % only the last param is adjusted
+                
+        if( metric_par.do_mtf_aging )
+            
+            f = linspace( 0, max(rho2(:)), 1024 );
+            
+            s = .02;
+            a = 1.3;
+            % MTF for 64 years mean observer
+            mtf_64 = (1 - s + a*f.^.5) ./ (1 + a*f.^.5 + .6*f.^2.) + s;
+
+            s = .0;
+            a = 1.;
+            % MTF for 29 years mean observer
+            mtf_29 = (1 - s + a*f.^.5) ./ (1 + a*f.^.5 + .1*f.^2.) + s;
+            
+            alpha = clamp( (metric_par.age-29)/(64-29), 0, 1 );
+            mtf_a = (1-alpha)*mtf_29 + alpha*mtf_64;
+            
+            mtf_filter = mtf_filter + interp1( f, mtf_a-mtf_29, rho2 );            
+            
+        end
+            
+        
+    end
 else
     mtf_filter = ones( size(rho2) );
 end
@@ -97,6 +128,50 @@ end
 %TODO - MTF reduces luminance values
 
 % =================================
+% Age-related spectral luminous efficiency loss - wavelength-dependent
+% effect
+% =================================
+
+if( metric_par.do_aslw )
+
+    lam = 420:50:670;  % a few lambda samples
+    beta = - [.0163  .0122  .0055  0  .0060  .0068];  % est. from Fig.4
+
+    % age-related transmission filter. The effect is simulated as an optical
+    % filter which reduces light at certain wavelengths.
+    
+    age_r = max( 15, metric_par.age );    
+    trans_filter = 10.^((age_r-25) * interp1( lam, beta, lambda, 'cubic', 'extrap' ));
+    %trans_filter = 10.^((metric_par.age-35) * interp1( lam, beta, lambda, 'cubic', 'extrap' ));
+
+    IMG_E = IMG_E .* repmat( trans_filter', [1 size(IMG_E,2)] );
+
+end
+
+if( metric_par.do_aod )
+
+    lam = [400 410 420 430 440 450 460 470 480 490 500 510 520 530 540 550 560 570 580 590 600 610 620 630 640 650];
+    TL1 = [0.600 0.510 0.433 0.377 0.327 0.295 0.267 0.233 0.207 0.187 0.167 0.147 0.133 0.120 0.107 0.093 0.080 0.067 0.053 0.040 0.033 0.027 0.020 0.013 0.007 0.000];
+    TL2 = [1.000 0.583 0.300 0.116 0.033 0.005 zeros(1,20)];
+    
+    OD_y = TL1 + TL2;
+%    trans_y = 10.^-interp1( lam, OD_y, lambda, 'cubic', 'extrap' );
+    
+    if metric_par.age <= 60
+        OD = TL1 .* (1 + .02*(metric_par.age-32)) + TL2;
+    else
+        OD = TL1 .* (1.56 + .0667*(metric_par.age-60)) + TL2; 
+    end
+    
+%    trans_filter = min( (10.^-interp1( lam, OD, lambda, 'cubic', 'extrap' ))./trans_y, 1 );
+
+    trans_filter = 10.^-interp1( lam, OD-OD_y, clamp( lambda, lam(1), lam(end)), 'pchip' );
+    
+    IMG_E = IMG_E .* repmat( trans_filter', [1 size(IMG_E,2)] );
+
+end
+
+% =================================
 % Photoreceptor spectral sensitivity
 % =================================
 
@@ -123,6 +198,38 @@ end
 % =================================
 
 L_adapt = R_LMSR(:,:,1) + R_LMSR(:,:,2);
+
+
+% =================================
+% Age related pupil contraction at low luminance
+% =================================
+
+if( metric_par.do_sl )
+    % light reduction due to senile miosis
+    L_a = geomean( L_adapt(:) );
+    d = 4.6 - 2.8*tanh(0.4 * log10(0.625*L_a));   % pupil diam. (as in barten_csf)
+    dslope = -.05 ./ (1 + ((.0025 .* L_a).^.5)); % Watson Fig.15b
+    lum_reduction = ( d + dslope.*(clamp( metric_par.age, 20, 80 )-20) ).^2 ./ d.^2;
+    
+    R_LMSR = R_LMSR * lum_reduction;    
+end
+
+if( metric_par.do_slum )
+    % light reduction due to senile miosis (Unified Formula based on
+    % the Stanley and Davies function [Watson & Yellott 2012]
+    
+    L_a = geomean( L_adapt(:) );
+    area = size(img,1)*size(img,2)/metric_par.pix_per_deg^2;
+            
+    d_ref = pupil_d_unified( L_a, area, 28 );
+    d_age = pupil_d_unified( L_a, area, metric_par.age );
+    
+    lum_reduction = d_age.^2 ./ d_ref.^2;
+    
+    R_LMSR = R_LMSR * lum_reduction;    
+end
+
+
 
 % =================================
 % Photoreceptor non-linearity
@@ -162,11 +269,12 @@ end
 % TODO - check if there is a better way to do it
 % cones
 P_C = P_LMR(:,:,1)+P_LMR(:,:,2);
-mm = mean(mean( P_C ));
-P_C = P_C - mm;
+%mm = mean(mean( P_C ));
+%P_C = P_C - mm;
 % rods
-mm = mean(mean( P_LMR(:,:,3) ));
-P_R = P_LMR(:,:,3) - mm;
+P_R = P_LMR(:,:,3);
+%mm = mean(mean( P_LMR(:,:,3) ));
+%P_R = P_LMR(:,:,3) - mm;
 
 
 % =================================
@@ -192,17 +300,20 @@ end
 %max_ht = maxPyrHt(size(P), size(lofilt,1));
 %[bands.pyr,bands.pind] = buildSpyr( P, min(max_ht,6), metric_par.steerpyr_filter );
 
-[bands.pyr,bands.pind] = buildSpyr( P, 'auto', metric_par.steerpyr_filter );
+bands = metric_par.mult_scale.decompose( P, metric_par.pix_per_deg );
 
-bands.sz = ones( spyrHt( bands.pind ) + 2, 1 );
-bands.sz(2:end-1) = spyrNumBands( bands.pind );
-
-band_freq = 2.^-(0:(spyrHt( bands.pind )+1)) * metric_par.pix_per_deg / 2;
+%[bands.pyr,bands.pind] = buildSpyr( P, 'auto', metric_par.steerpyr_filter, 'zero' );
+%bands.sz = ones( spyrHt( bands.pind ) + 2, 1 );
+%bands.sz(2:end-1) = spyrNumBands( bands.pind );
 
 % CSF-filter the base band
 L_mean = mean( L_adapt(:) );
     
-BB = pyrBand( bands.pyr, bands.pind, sum(bands.sz) );
+%BB = pyrBand( bands.pyr, bands.pind, sum(bands.sz) );
+BB = bands.get_band( bands.band_count(), 1 );
+
+band_freq = bands.get_freqs();
+
 % I wish to know why sqrt(2) works better, as it should be 2
 rho_bb = create_cycdeg_image( size(BB)*2, band_freq(end)*2*sqrt(2) ); 
 csf_bb = hdrvdp_ncsf( rho_bb, L_mean, metric_par );
@@ -212,8 +323,8 @@ if( bb_padvalue == -1 )
     bb_padvalue = mean(BB(:));
 end
     
-bands.pyr(pyrBandIndices(bands.pind,sum(bands.sz))) = fast_conv_fft( BB, csf_bb, bb_padvalue );
-
+%bands.pyr(pyrBandIndices(bands.pind,sum(bands.sz))) = fast_conv_fft( BB, csf_bb, bb_padvalue );
+bands = bands.set_band( bands.band_count(), 1, fast_conv_fft( BB, csf_bb, bb_padvalue ) );
 
 if( 0 )
 for b=1:length(bands.sz)
@@ -229,7 +340,7 @@ for b=1:length(bands.sz)
         else
             pad_value = metric_par.surround_l;
         end
-    
+        
         bands.pyr(pyrBandIndices(bands.pind,b_ind)) = fast_conv_fft( BB, csf_bb, pad_value );
 
     end

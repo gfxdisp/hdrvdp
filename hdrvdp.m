@@ -134,7 +134,7 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 % Mantiuk, Rafal, Kil Joong Kim, Allan G. Rempel, and Wolfgang Heidrich.
 % HDR-VDP-2: A Calibrated Visual Metric for Visibility and
 %  Quality Predictions in All Luminance Conditions.
-% ACM Trans. Graph (Proc. SIGGRAPH) 30, no. 4 (July 01, 2011): 1.
+% ACM Trans. Graph (Proc. SIGGRAPH) 30, no. 4 (July 01, 2011)
 % doi:10.1145/2010324.1964935.
 %
 % When refering to the metric, please cite the paper above and include the
@@ -163,7 +163,6 @@ end
 if( ~exist( 'options', 'var' ) )
     options = {};
 end
-
 
 if( ~exist( 'reconSpyr', 'file' ) )
     % If matlabPyrTools not in the path, add them now
@@ -261,26 +260,49 @@ if( img_channels ~= size( IMG_E, 2 ) )
 end
 metric_par.spectral_emission = IMG_E;
 
+% ==== Age-related effect ====
+
+if( metric_par.do_asl )
+    % Adjust sensitivity for the age related sensitivity loss
+    % TODO - this should be wavelength dependent effect
+    
+    age_lut = [20  30    40    50    60    70];
+    ASL_lut = [.0  .078  .156  .234  .312  .39];
+    
+    asl = interp1( age_lut, ASL_lut, clamp( metric_par.age, age_lut(1), age_lut(end) ) );
+    metric_par.sensitivity_correction = metric_par.sensitivity_correction / 10^asl;
+    
+end
+
+switch( metric_par.ms_decomp )
+    case 'spyr'
+        metric_par.mult_scale = hdrvdp_spyr( metric_par.steerpyr_filter );
+    case 'lpyr' 
+        metric_par.mult_scale = hdrvdp_lpyr( );
+    otherwise
+        error( 'Unknown multiscale decomposition "%s"', metric_par.ms_decomp );
+end
+
 % Compute spatially- and orientation-selective bands
 % Process reference first to reuse bb_padvalue
-[B_R L_adapt_reference band_freq bb_padvalue] = hdrvdp_visual_pathway( reference, 'reference', metric_par, -1 );
-[B_T L_adapt_test] = hdrvdp_visual_pathway( test, 'test', metric_par, bb_padvalue );
+[B_R, L_adapt_reference, bb_padvalue, P_ref] = hdrvdp_visual_pathway( reference, 'reference', metric_par, -1 );
+[B_T, L_adapt_test, bb_padvalue, P_test] = hdrvdp_visual_pathway( test, 'test', metric_par, bb_padvalue );
+
+band_freq = B_T.get_freqs();
 
 L_adapt = (L_adapt_test + L_adapt_reference)./2;
-
-b_count = length(B_T.sz);
 
 % precompute CSF
 CSF.csf_la = logspace( -5, 5, 256 );
 CSF.csf_log_la = log10( CSF.csf_la );
 
-CSF.S = zeros( length(CSF.csf_la), b_count );
-for b=1:b_count
+CSF.S = zeros( length(CSF.csf_la), B_T.band_count() );
+for b=1:B_T.band_count()
     CSF.S(:,b) = hdrvdp_ncsf( band_freq(b), CSF.csf_la', metric_par );
 end
 CSF.log_La = log10(clamp( L_adapt, CSF.csf_la(1), CSF.csf_la(end) ));
 
-D_bands = B_T;
+%log_La = log10(clamp( L_adapt, csf_la(1), csf_la(end) ));
 
 % Pixels that are actually different
 diff_mask = any((abs( test-reference ) ./ reference) > 0.001, 3);
@@ -292,10 +314,12 @@ if( metric_par.do_quality_raw_data )
     qres = quality_pred_init();
 end
 
+D_bands = B_T;
+
 Q = 0; % quality correlate
 
 % For each band
-for b = 1:b_count
+for b = 1:B_T.band_count()
     
     %masking params
     p = 10.^metric_par.mask_p;
@@ -304,12 +328,13 @@ for b = 1:b_count
     
     % accumulate masking activity across orientations (cross-orientation
     % masking)
-    mask_xo = zeros( get_band_size(B_T,b,1) );
-    for o=1:B_T.sz(b)
-        mask_xo = mask_xo + mutual_masking( b, o ); %min( abs(B_T{b,o}), abs(B_R{b,o}) );
+    mask_xo = zeros( B_T.band_size(b,1) );
+    for o=1:B_T.orient_count(b)
+        mask_xo = mask_xo + mutual_masking( b, o );
     end
     
-    log_La_rs = clamp( imresize(CSF.log_La,get_band_size(B_T,b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
+    log_La_rs = clamp( imresize(CSF.log_La,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
+
     % per-pixel contrast sensitivity
     CSF_b = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_rs );
     
@@ -317,80 +342,109 @@ for b = 1:b_count
     % photoreceptor response
     %    CSF_b = CSF_b .* 1./hdrvdp_joint_rod_cone_sens_diff( 10.^log_La_rs, metric_par );
     
-    band_norm = 2^(b-1); % = 1/n_f from the paper
     band_mult = 1; %2^-(b-1);
-    
-    for o=1:B_T.sz(b)
-        
-        %excitation difference
-        band_diff = (get_band(B_T,b,o) - get_band(B_R,b,o))*band_mult;
-        
-        if( metric_par.do_si_gauss )
-            band_scale = size(band_diff,1)/size(test,1);
-            % Sigma grows with lower frequencies to subtend a similar number of
-            % cycles. Note that the scale differs between the bands.
-            sigma = 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale;
-            local_sum = fast_gauss( abs(band_diff), sigma, false );
-            ex_diff = (sign_pow(band_diff/band_norm, p-1) * band_norm) .* local_sum;
-        else
-            ex_diff = sign_pow(band_diff/band_norm, p) * band_norm;
-        end
-        
-        
-        if( b > 4 )
-            ex_diff = zeros(size(ex_diff));
-        end
-        
-        if( b == b_count )
-            % base band
-            N_nCSF = 1;
-        else
-            N_nCSF = (1./CSF_b);
-        end
-        
-        if( metric_par.do_masking )
+           
+    for o=1:B_T.orient_count(b)
+                    
+            %excitation difference
+            band_diff = B_T.get_band(b,o) - B_R.get_band(b,o);
             
-            k_mask_self = 10.^metric_par.mask_self; % self-masking
-            k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
-            k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
-            
-            self_mask = mutual_masking( b, o );
-            
-            mask_xn = zeros( size( self_mask ) );
-            if( b > 1 )
-                mask_xn = max( imresize( mutual_masking( b-1, o ), size( self_mask ) ), 0 )/(band_norm/2);
-            end
-            if( b < (b_count-1) )
-                mask_xn = mask_xn + max( imresize( mutual_masking( b+1, o ), size( self_mask ) ), 0 )/(band_norm*2);
+            if( metric_par.do_si_gauss )
+                band_scale = size(band_diff,1)/size(test,1);
+                switch metric_par.sich_mode
+                    case 'fixed_cycles'
+                        % Sigma grows with lower frequencies to subtend a similar number of
+                        % cycles. Note that the scale differs between the bands.
+                        sigma = max( 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale, 0.1);
+                        local_sum = fast_gauss( abs(band_diff), sigma, false, 0 );
+                    case 'fixed_cycles_exp'
+                        % Sigma grows with lower frequencies to subtend a similar number of
+                        % cycles. Note that the scale differs between the bands.
+                        si_exp = 10^metric_par.si_exp;
+                        sigma = max( 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale, 0.1);
+                        local_sum = fast_gauss( abs(band_diff).^si_exp, sigma, false, 0 ).^(1/si_exp);
+                    case 'fixed_size'
+                        sigma = max( 10^metric_par.si_size * metric_par.pix_per_deg * band_scale, 0.1);
+                        local_sum = fast_gauss( abs(band_diff), sigma, false, 0 );
+                end
+                ex_diff = (sign_pow(band_diff, p-1)) .* local_sum;
+            else
+                ex_diff = sign_pow(band_diff, p);
             end
             
-            % correct activity for this particular channel
-            band_mask_xo = max( mask_xo - self_mask, 0 );
-            
-            N_mask = band_norm * (k_mask_self*(self_mask./N_nCSF/band_norm).^q + ...
-                k_mask_xo*(band_mask_xo./N_nCSF/band_norm).^q + ...
-                k_mask_xn*(mask_xn./N_nCSF).^q);
-            
-            
-            
-            
-            D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
-            %            if( b == b_count )
-            %                D_bands = set_band( D_bands, b, o, D );
-            %            else
-            
-            %            end
-        else
-            % NO masking
-            D = ex_diff./N_nCSF.^p;
-        end
-        D_bands = set_band( D_bands, b, o, sign_pow(D/band_norm, pf)*band_norm );
-        
-        if( isfield(metric_par, 'dump_band_diff' ) )
-            if( ~isempty( D ) )
-                res.band_diff{b,o} = D;
+            if( b == B_T.band_count() )
+                % base band
+                N_nCSF = 1;
+            else
+                N_nCSF = (1./CSF_b);
             end
-        end
+            
+            if( metric_par.do_masking )
+                
+                k_mask_self = 10.^metric_par.mask_self; % self-masking
+                k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
+                k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
+                
+                self_mask = mutual_masking( b, o );
+                
+                mask_xn = zeros( size( self_mask ) );
+                if( b > 1 )
+                    mask_xn = max( imresize( mutual_masking( b-1, o ), size( self_mask ) ), 0 );
+                end
+                if( b < (B_T.band_count()-1) )
+                    mask_xn = mask_xn + max( imresize( mutual_masking( b+1, o ), size( self_mask ) ), 0 );
+                end
+                
+                % correct activity for this particular channel
+                band_mask_xo = max( mask_xo - self_mask, 0 );
+                
+                
+                switch metric_par.masking_model
+                    case 'mul_norm'
+                        N_mask = (k_mask_self*(abs(self_mask./N_nCSF)).^q + ...
+                            k_mask_xo*(abs(band_mask_xo./N_nCSF)).^q + ...
+                            k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
+%                    case 'add_norm_nf'
+%                        N_mask = band_norm * (k_mask_self*(max(self_mask-N_nCSF,0)/band_norm).^q + ...
+%                            k_mask_xo*(max(band_mask_xo-N_nCSF,0)/band_norm).^q + ...
+%                            k_mask_xn*(max(mask_xn-N_nCSF,0)).^q);
+                    case 'xn_only'
+                        N_mask = (k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
+                    case 'no_csf_norm'
+                        N_mask = (k_mask_self*(abs(self_mask)).^q + ...
+                            k_mask_xo*(abs(band_mask_xo)).^q + ...
+                            k_mask_xn*(abs(mask_xn)).^q);
+%                    case 'add_norm'
+%                        N_mask = band_norm * (k_mask_self*(abs(self_mask/band_norm-N_nCSF)).^q + ...
+%                            k_mask_xo*(abs(band_mask_xo/band_norm-N_nCSF)).^q + ...
+%                            k_mask_xn*(abs(mask_xn-N_nCSF)).^q);
+                    otherwise
+                        error( 'Unknown masking model "%s"', metric_par.masking_model );
+                end
+                
+                
+                
+                D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
+                
+                %            if( o == 1 )
+                %                DD{b} = D;
+                %            end
+                
+                %            if( b == b_count )
+                %                D_bands = set_band( D_bands, b, o, D );
+                %            else
+                %            if( band_freq(b) < 3 )
+                %                D = zeros(size(D));
+                %            end
+                
+                D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
+                %            end
+            else
+                % NO masking
+                D = ex_diff./N_nCSF.^p;
+                D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
+            end
+            
         
         % Quality prediction
         % test
@@ -414,8 +468,7 @@ for b = 1:b_count
     
 end
 
-
-S_map = abs(reconSpyr( D_bands.pyr, D_bands.pind, metric_par.steerpyr_filter ));
+S_map = abs(D_bands.reconstruct( ));
 
 % TODO: localized distortions may cause prediction of visibilble differences
 % in other parts of an image because they affect low frequencies. This is
@@ -428,8 +481,64 @@ if( metric_par.do_spatial_pooling )
     S_map = sum(S_map(:))/max(S_map(:)+1e-12)*S_map;
 end
 
+if( isfield( metric_par, 'si_mode' ) )
+    
+    si_sigma = 10^metric_par.si_sigma * metric_par.pix_per_deg;
+    si_exp = 10^metric_par.si_exp;
+    switch metric_par.si_mode
+        case 'gauss'
+            S_map = fast_gauss( S_map.^si_exp, si_sigma, true, 0 ).^(1/si_exp);
+        case 'gauss_amp'
+            S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp) .* S_map;
+        case 'gauss_amp_exp'
+            si_amp_exp = 10^metric_par.si_amp_exp;
+            S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp*si_amp_exp) .* S_map;
+        case 'gauss_morph'
+            se = strel('disk', clamp(round(si_sigma), 3, 200 ) );
+            S_map = max(fast_gauss( S_map.^si_exp, si_sigma, false, 0 ),0).^(1/si_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
+        case 'gauss_morph_test'
+            se = strel('disk', clamp(round(si_sigma), 3, 200 ) );
+            S_map =  sum(S_map(:)) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
+        case 'gauss_morph_exp'
+            se = strel('disk', clamp(round(si_sigma), 3, 200 ) );
+            si_amp_exp = 10^metric_par.si_amp_exp;
+            S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp*si_amp_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
+        case 'gauss_morph_fixed'
+            se = strel('disk', round(metric_par.pix_per_deg*1) );
+            S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
+        case 'none'
+            1;
+        otherwise
+            error( 'Unknown spatial integration mode' );
+    end
+    
+end
+
+
 res.P_map = 1 - exp( log(0.5)*S_map );
-res.P_det = max( res.P_map(:) );
+
+if( metric_par.do_sprob_sum )
+    si_sigma = 10^metric_par.si_sigma * metric_par.pix_per_deg;
+    res.P_map = 1 - exp(fast_gauss( log(1-res.P_map+1e-4), si_sigma, true, 0 ));
+end
+
+
+if( metric_par.do_pixel_threshold )
+    m_thr = 0.01;
+    is_diff = 1 - exp( log(0.5)*(abs(L_adapt_reference-L_adapt_test)./L_adapt_reference / m_thr).^3.5 );
+    res.P_map = res.P_map.*is_diff;
+end
+
+if( metric_par.do_robust_pdet )
+% Since max operator will pick up the maximum prediction error, a more robust estimate is given if
+% P_map is gauss-filtered before computing max. 
+  rpd_sigma = 0.25 * metric_par.pix_per_deg;
+  pm = fast_gauss( res.P_map, rpd_sigma, true, 0 );
+  res.P_det = max( pm(:) );
+else
+  res.P_det = max( res.P_map(:) );
+end
+  
 
 res.C_map = S_map;
 res.C_max = max( S_map(:) );
@@ -447,15 +556,24 @@ if( metric_par.do_quality_raw_data )
 end
 
     function m = mutual_masking( b, o )
-        m = min( abs(get_band(B_T,b,o)), abs(get_band(B_R,b,o)) );
+        m = min( abs(B_T.get_band(b,o)), abs(B_R.get_band(b,o)) );
         % simplistic phase-uncertainty mechanism
         % TODO - improve it
+        
         if( metric_par.do_si_gauss )
-            m = blur_gaussian( m, 10^metric_par.si_size );
+            m = fast_gauss( m, 10^metric_par.si_size, false, 0 );
+            %m = blur_gaussian( m, 10^metric_par.si_size );
+            
         else
-            F = ones( 3, 3 );
-            m = conv2( m, F/numel(F), 'same');
+            if( metric_par.do_pu_dilate )
+                m = imdilate( m, strel('disk', metric_par.pu_dilate) );
+            else
+                F = ones( metric_par.masking_pool_size, metric_par.masking_pool_size);
+                masking_norm = 10^metric_par.masking_norm;
+                m = conv2( m.^masking_norm, F/numel(F), 'same').^(1/masking_norm);
+            end
         end
+        
     end
 
 end
@@ -464,23 +582,23 @@ function y = sign_pow( x, e )
 y = sign(x) .* abs(x).^e;
 end
 
-function B = get_band( bands, b, o )
+%function B = get_band( bands, b, o )
 
-oc = min( o, bands.sz(b) );
+%oc = min( o, bands.sz(b) );
 
-B = pyrBand( bands.pyr, bands.pind, sum(bands.sz(1:(b-1)))+oc );
+%B = pyrBand( bands.pyr, bands.pind, sum(bands.sz(1:(b-1)))+oc );
 
-end
+%end
 
-function sz = get_band_size( bands, b, o )
-sz = bands.pind(sum(bands.sz(1:(b-1)))+o,:);
-end
+%function sz = get_band_size( bands, b, o )
+%sz = bands.pind(sum(bands.sz(1:(b-1)))+o,:);
+%end
 
-function bands = set_band( bands, b, o, B )
+%function bands = set_band( bands, b, o, B )
 
-bands.pyr(pyrBandIndices(bands.pind,sum(bands.sz(1:(b-1)))+o)) = B;
+%bands.pyr(pyrBandIndices(bands.pind,sum(bands.sz(1:(b-1)))+o)) = B;
 
-end
+%end
 
 function d = msre( X )
 
