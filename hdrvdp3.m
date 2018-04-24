@@ -1,5 +1,5 @@
-function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, options )
-% HDR-VDP-2 compute visually significant differences between an image pair.
+function res = hdrvdp3( test, reference, color_encoding, pixels_per_degree, options )
+% HDR-VDP-3 compute visually significant differences between an image pair.
 %
 % diff = HDRVDP( test, reference, color_encoding, pixels_per_degree, options )
 %
@@ -341,36 +341,13 @@ for b = 1:B_T.band_count()
     % REMOVED: Transform CSF linear sensitivity to the non-linear space of the
     % photoreceptor response
     %    CSF_b = CSF_b .* 1./hdrvdp_joint_rod_cone_sens_diff( 10.^log_La_rs, metric_par );
-    
-    band_mult = 1; %2^-(b-1);
-           
+               
     for o=1:B_T.orient_count(b)
                     
-            %excitation difference
             band_diff = B_T.get_band(b,o) - B_R.get_band(b,o);
             
-            if( metric_par.do_si_gauss )
-                band_scale = size(band_diff,1)/size(test,1);
-                switch metric_par.sich_mode
-                    case 'fixed_cycles'
-                        % Sigma grows with lower frequencies to subtend a similar number of
-                        % cycles. Note that the scale differs between the bands.
-                        sigma = max( 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale, 0.1);
-                        local_sum = fast_gauss( abs(band_diff), sigma, false, 0 );
-                    case 'fixed_cycles_exp'
-                        % Sigma grows with lower frequencies to subtend a similar number of
-                        % cycles. Note that the scale differs between the bands.
-                        si_exp = 10^metric_par.si_exp;
-                        sigma = max( 10^metric_par.si_size / band_freq(b) * metric_par.pix_per_deg * band_scale, 0.1);
-                        local_sum = fast_gauss( abs(band_diff).^si_exp, sigma, false, 0 ).^(1/si_exp);
-                    case 'fixed_size'
-                        sigma = max( 10^metric_par.si_size * metric_par.pix_per_deg * band_scale, 0.1);
-                        local_sum = fast_gauss( abs(band_diff), sigma, false, 0 );
-                end
-                ex_diff = (sign_pow(band_diff, p-1)) .* local_sum;
-            else
-                ex_diff = sign_pow(band_diff, p);
-            end
+            %excitation difference
+            ex_diff = sign_pow(band_diff, p);
             
             if( b == B_T.band_count() )
                 % base band
@@ -397,48 +374,14 @@ for b = 1:B_T.band_count()
                 
                 % correct activity for this particular channel
                 band_mask_xo = max( mask_xo - self_mask, 0 );
-                
-                
-                switch metric_par.masking_model
-                    case 'mul_norm'
-                        N_mask = (k_mask_self*(abs(self_mask./N_nCSF)).^q + ...
-                            k_mask_xo*(abs(band_mask_xo./N_nCSF)).^q + ...
-                            k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
-%                    case 'add_norm_nf'
-%                        N_mask = band_norm * (k_mask_self*(max(self_mask-N_nCSF,0)/band_norm).^q + ...
-%                            k_mask_xo*(max(band_mask_xo-N_nCSF,0)/band_norm).^q + ...
-%                            k_mask_xn*(max(mask_xn-N_nCSF,0)).^q);
-                    case 'xn_only'
-                        N_mask = (k_mask_xn*(abs(mask_xn./N_nCSF)).^q);
-                    case 'no_csf_norm'
-                        N_mask = (k_mask_self*(abs(self_mask)).^q + ...
-                            k_mask_xo*(abs(band_mask_xo)).^q + ...
-                            k_mask_xn*(abs(mask_xn)).^q);
-%                    case 'add_norm'
-%                        N_mask = band_norm * (k_mask_self*(abs(self_mask/band_norm-N_nCSF)).^q + ...
-%                            k_mask_xo*(abs(band_mask_xo/band_norm-N_nCSF)).^q + ...
-%                            k_mask_xn*(abs(mask_xn-N_nCSF)).^q);
-                    otherwise
-                        error( 'Unknown masking model "%s"', metric_par.masking_model );
-                end
-                
-                
+                                
+                N_mask = (k_mask_self*(abs(self_mask)).^q + ...
+                    k_mask_xo*(abs(band_mask_xo)).^q + ...
+                    k_mask_xn*(abs(mask_xn)).^q);                                
                 
                 D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
-                
-                %            if( o == 1 )
-                %                DD{b} = D;
-                %            end
-                
-                %            if( b == b_count )
-                %                D_bands = set_band( D_bands, b, o, D );
-                %            else
-                %            if( band_freq(b) < 3 )
-                %                D = zeros(size(D));
-                %            end
-                
+                                
                 D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
-                %            end
             else
                 % NO masking
                 D = ex_diff./N_nCSF.^p;
@@ -477,51 +420,12 @@ S_map = abs(D_bands.reconstruct( ));
 %
 %S_map = S_map .* double(diff_mask);
 
-if( metric_par.do_spatial_pooling )
-    S_map = sum(S_map(:))/max(S_map(:)+1e-12)*S_map;
-end
-
-if( isfield( metric_par, 'si_mode' ) )
-    
-    si_sigma = 10^metric_par.si_sigma * metric_par.pix_per_deg;
-    si_exp = 10^metric_par.si_exp;
-    switch metric_par.si_mode
-        case 'gauss'
-            S_map = fast_gauss( S_map.^si_exp, si_sigma, true, 0 ).^(1/si_exp);
-        case 'gauss_amp'
-            S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp) .* S_map;
-        case 'gauss_amp_exp'
-            si_amp_exp = 10^metric_par.si_amp_exp;
-            S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp*si_amp_exp) .* S_map;
-        case 'gauss_morph'
-            se = strel('disk', clamp(round(si_sigma), 3, 200 ) );
-            S_map = max(fast_gauss( S_map.^si_exp, si_sigma, false, 0 ),0).^(1/si_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
-        case 'gauss_morph_test'
-            se = strel('disk', clamp(round(si_sigma), 3, 200 ) );
-            S_map =  sum(S_map(:)) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
-        case 'gauss_morph_exp'
-            se = strel('disk', clamp(round(si_sigma), 3, 200 ) );
-            si_amp_exp = 10^metric_par.si_amp_exp;
-            S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp*si_amp_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
-        case 'gauss_morph_fixed'
-            se = strel('disk', round(metric_par.pix_per_deg*1) );
-            S_map = fast_gauss( S_map.^si_exp, si_sigma, false, 0 ).^(1/si_exp) ./ (imdilate( S_map, se ) + 1e-12) .* S_map;
-        case 'none'
-            1;
-        otherwise
-            error( 'Unknown spatial integration mode' );
-    end
-    
-end
-
-
 res.P_map = 1 - exp( log(0.5)*S_map );
 
-if( metric_par.do_sprob_sum )
-    si_sigma = 10^metric_par.si_sigma * metric_par.pix_per_deg;
-    res.P_map = 1 - exp(fast_gauss( log(1-res.P_map+1e-4), si_sigma, true, 0 ));
-end
-
+% Spatial probability summation - integrate probabilities within a small
+% area
+si_sigma = 10^metric_par.si_sigma * metric_par.pix_per_deg;
+res.P_map = 1 - exp(fast_gauss( log(1-res.P_map+1e-4), si_sigma, true, 0 ));
 
 if( metric_par.do_pixel_threshold )
     m_thr = 0.01;
@@ -548,7 +452,7 @@ res.Q = 100-Q;
 %res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
 
 if( metric_par.do_cisdm )
-    res.cisdm = cisdm( B_T, B_R, CSF, metric_par );
+    res.cisdm = civdm( B_T, B_R, CSF, metric_par );
 end
 
 if( metric_par.do_quality_raw_data )
@@ -581,24 +485,6 @@ end
 function y = sign_pow( x, e )
 y = sign(x) .* abs(x).^e;
 end
-
-%function B = get_band( bands, b, o )
-
-%oc = min( o, bands.sz(b) );
-
-%B = pyrBand( bands.pyr, bands.pind, sum(bands.sz(1:(b-1)))+oc );
-
-%end
-
-%function sz = get_band_size( bands, b, o )
-%sz = bands.pind(sum(bands.sz(1:(b-1)))+o,:);
-%end
-
-%function bands = set_band( bands, b, o, B )
-
-%bands.pyr(pyrBandIndices(bands.pind,sum(bands.sz(1:(b-1)))+o)) = B;
-
-%end
 
 function d = msre( X )
 
@@ -635,57 +521,54 @@ RGB = reshape( (M * reshape( XYZ, [size(XYZ,1)*size(XYZ,2) 3] )')', ...
 end
 
 
-function R = cisdm( B_T, B_R, CSF, metric_par )
+function R = civdm( B_T, B_R, CSF, metric_par )
 % This is the adaptation of the dynamic range independent quality metric to
-% HDR-VDP-2. It is rebranded as a Contrast Idenependent Structural
+% HDR-VDP-2. It is rebranded as a Contrast Invariant Visibility
 % Difference Metric to avoid confusion with the original paper.
 
 pf = 10.^metric_par.psych_func_slope;
 a = (-log(0.5)).^(1/pf);
 
 %P_vis = 0.5;
-P_vis = 0.95;
+P_vis = 0.5;
 c_vis = (log(1-P_vis)/-a^pf)^(1/pf);
 %P_invis = 0.5;
-P_invis = 0.05;
+P_invis = 0.5;
 c_invis = (log(1-P_invis)/-a^pf)^(1/pf);
 
 P_loss = B_T;
 P_ampl = B_T;
 P_rev = B_T;
 
-b_count = length(B_T.sz);
-
-
-for b = 1:b_count
+for b = 1:B_T.band_count()
     
-    band_norm = 2^(b-1); % = 1/n_f from the paper
+    %band_norm = 2^(b-1); % = 1/n_f from the paper
     
-    log_La_rs = clamp( imresize(CSF.log_La,get_band_size(B_T,b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
+    log_La_rs = clamp( imresize(CSF.log_La,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
     % per-pixel contrast sensitivity
     CSF_b = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_rs );
     
-    for o=1:B_T.sz(b)
+    for o=1:B_T.orient_count(b)
         
         % Low frequencies are almost impossible to interpret so better to
         % ignore them
         if( b > 3 )
-            test = get_band(B_T,b,o);
-            P_loss = set_band( P_loss, b, o, zeros(size(test)) );
-            P_ampl = set_band( P_ampl, b, o, zeros(size(test)) );
-            P_rev = set_band( P_rev, b, o, zeros(size(test)) );
+            test = B_T.get_band(b,o);
+            P_loss = P_loss.set_band( b, o, zeros(size(test)) );
+            P_ampl = P_ampl.set_band( b, o, zeros(size(test)) );
+            P_rev = P_rev.set_band( b, o, zeros(size(test)) );
             continue;
         end
         
-        if( b == b_count )
+        if( b == B_T.orient_count(b) )
             % base band
             N_nCSF = 1;
         else
             N_nCSF = (1./CSF_b);
         end
         
-        test = get_band(B_T,b,o);
-        ref = get_band(B_R,b,o);
+        test = B_T.get_band(b,o);
+        ref = B_R.get_band(b,o);
         
         epsilon = 1e-8;
         % P of test visible = (1-exp(-c))
@@ -699,16 +582,16 @@ for b = 1:b_count
         % pfsview( 1-exp(P_t_v) )
         
         %        DD{b} = (P_r_v + P_t_iv);
-        P_loss = set_band( P_loss, b, o, log(1 - P_r_v .* P_t_iv + epsilon)*band_norm );
-        P_ampl = set_band( P_ampl, b, o, log(1 - P_r_iv .* P_t_v + epsilon)*band_norm );
-        rev_map = get_band( B_T, b, o ).*get_band( B_R, b, o );
-        P_rev = set_band( P_rev, b, o, log(1 - P_t_v .* P_r_v .* (rev_map<0) + epsilon)*band_norm );
+        P_loss = P_loss.set_band( b, o, log(1 - P_r_v .* P_t_iv + epsilon) );
+        P_ampl = P_ampl.set_band( b, o, log(1 - P_r_iv .* P_t_v + epsilon) );
+        rev_map = B_T.get_band( b, o ).*B_R.get_band( b, o );
+        P_rev = P_rev.set_band( b, o, log(1 - P_t_v .* P_r_v .* (rev_map<0) + epsilon) );
     end
 end
 
-R.loss = 1-exp(-abs(reconSpyr( P_loss.pyr, P_loss.pind, metric_par.steerpyr_filter )));
-R.ampl = 1-exp(-abs(reconSpyr( P_ampl.pyr, P_ampl.pind, metric_par.steerpyr_filter )));
-R.rev = 1-exp(-abs(reconSpyr( P_rev.pyr, P_rev.pind, metric_par.steerpyr_filter )));
+R.loss = 1-exp(-abs(P_loss.reconstruct()));
+R.ampl = 1-exp(-abs(P_ampl.reconstruct()));
+R.rev = 1-exp(-abs(P_rev.reconstruct()));
 
     function y = norm_pow( x, e )
         y = (abs(x)/band_norm).^e * band_norm;

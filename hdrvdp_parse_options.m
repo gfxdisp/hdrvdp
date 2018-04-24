@@ -70,7 +70,6 @@ metric_par.orient_count = 4; % the number of orientations to consider
 % Various optional features
 metric_par.do_masking = true;
 metric_par.do_mtf = true;
-metric_par.do_spatial_pooling = true;
 metric_par.noise_model = true;
 metric_par.do_quality = false; % Do quality predictions
 metric_par.do_quality_raw_data = false; % for development purposes only
@@ -179,9 +178,6 @@ metric_par.do_aesl=false;
 metric_par.do_aod=false;
 metric_par.do_cie_glare=false;
 metric_par.do_slum=false;
-metric_par.masking_model='no_csf_norm';
-metric_par.do_si_gauss=false;
-metric_par.do_spatial_pooling=false;
 metric_par.si_mode='gauss_morph';
 metric_par.masking_norm=0;
 metric_par.masking_pool_size=3;
