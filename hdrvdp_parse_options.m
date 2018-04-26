@@ -1,4 +1,4 @@
-function metric_par = hdrvdp_parse_options( options )
+function metric_par = hdrvdp_parse_options( task, options )
 % HDRVDP_PARSE_OPTIONS (internal) parse HDR-VDP options and create two
 % structures: view_cond with viewing conditions and metric_par with metric
 % parameters
@@ -47,7 +47,6 @@ metric_par.do_aslw = false; % Age related sensitivity loss - wavelength dependen
 metric_par.do_sl = false; % Senile miosis (smaller pupil at old age and low light) [Sloane 1988]
 metric_par.do_aesl = true; % Empirical (neural) sensitivity loss as a function of age
 metric_par.do_aod = true; % Aging optical density (Pokorny 1987).
-metric_par.do_cie_glare = true;
 metric_par.do_mtf_aging = false;
 metric_par.do_slum = true; % light reduction due to senile miosis (Unified Formula based on
     % the Stanley and Davies function [Watson & Yellott 2012]
@@ -77,47 +76,16 @@ metric_par.do_si_gauss = false;
 metric_par.si_size = 1.008;
 metric_par.si_mode='none';
 
-metric_par.do_cisdm = false; % contrast indepenent structural difference metric
+metric_par.do_civdm = false; % contrast indepenent structural difference metric
 metric_par.disable_lowvals_warning = false;
 
 metric_par.steerpyr_filter = 'sp3Filters';
-
-% Masking model
-%metric_par.masking_model = 'add_norm_nf';
-
-%switch metric_par.masking_model
-%    case 'mul_norm'
-%        metric_par.mask_p = 0.544068;
-%        metric_par.mask_q = 0.49576;
-%        metric_par.mask_self = 0.189065;
-%        metric_par.mask_xo = 0.449199;
-%        metric_par.mask_xn = 1.52512;
-%    case 'add_norm'
-%        metric_par.mask_p = 0.544068;
-%        metric_par.mask_q = 0.430162;
-%        metric_par.mask_self = -0.75845;
-%        metric_par.mask_xo = -1.07746;
-%        metric_par.mask_xn = -0.98522;
-%    case 'add_norm_nf'         % Additive masking, no facilitation
-%      metric_par.mask_self = -0.361623;
-%      metric_par.mask_xo = -0.933903;
-%      metric_par.mask_xn = -6.7171;
-%      metric_par.mask_p = 0.544068;
-%        metric_par.mask_q = 0.430162;
-%    otherwise
-%        error( 'Unknown masking model' );
-%end
 
 % Psychometric function
 metric_par.psych_func_slope = log10(3.5);
 %metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
 
 
-metric_par.mask_p = 0.544068;
-metric_par.mask_self = 0.189065;
-metric_par.mask_xo = 0.449199;
-metric_par.mask_xn = 1.52512;
-metric_par.mask_q = 0.49576;
 metric_par.si_size = -0.034244;
 
 metric_par.pu_dilate = 3;
@@ -164,9 +132,6 @@ metric_par.calibration_date = '30 Aug 2011';
 
 metric_par.surround_l = 1e-5; 
 
-% Psychometric function
-metric_par.psych_func_slope = log10(3.5);
-metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
 
 % Detection task: flicker
 metric_par.si_sigma = -0.522759983191;
@@ -178,49 +143,48 @@ metric_par.do_aesl=false;
 metric_par.do_aod=false;
 metric_par.do_cie_glare=false;
 metric_par.do_slum=false;
-metric_par.si_mode='gauss_morph';
 metric_par.masking_norm=0;
 metric_par.masking_pool_size=3;
 metric_par.peak_sensitivity=3.025000;
 
-
-% The best fold from the cross-validation (fold 2), 16/01/2018
-% marking_crossval_hdrvdp_all_7325639-2
-if( 0 )
-metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.18186732404; 
-metric_par.mask_self=1.02850288618;
-metric_par.mask_xn=-2.83520830956;
-metric_par.mask_xo=-5;
-metric_par.mask_p=0.572449397906;
-metric_par.surround_l = -1;
-metric_par.si_sigma=-0.30933492088;
-metric_par.do_sprob_sum=true;
 metric_par.ms_decomp='spyr';
-metric_par.si_mode='none';
-metric_par.mask_q=0.250995310519;
-metric_par.psych_func_slope=0.251514691914;
 metric_par.steerpyr_filter='sp0Filters';
+metric_par.surround_l = -1;
 metric_par.do_robust_pdet = true;
 
+switch( task )
+    case { 'side-by-side', 'sbs' }
+        % Fitted to all datasets using the updated likelihood functions (20/01/2018)
+        % stdout_marking_2018_hdrvdp_all.11292728.out
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.11025374333;
+        metric_par.mask_self=1.24206881253;
+        metric_par.mask_xn=-3.90220565414;
+        metric_par.mask_xo=-5;
+        metric_par.mask_p=0.50109838973;
+        metric_par.si_sigma=-0.495237472204;
+        metric_par.do_sprob_sum=true;
+        metric_par.mask_q=0.232268777883;
+        metric_par.psych_func_slope=0.337677803715;
+        
+    case 'flicker'
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.32048532335;
+        metric_par.mask_self=0.608246738634;
+        metric_par.mask_xn=-2.7514665898;
+        metric_par.mask_xo=-5;
+        metric_par.mask_p=0.543582421728;
+        metric_par.do_sprob_sum=true;
+        metric_par.mask_q=0.393489109511;
+        metric_par.psych_func_slope=0.337677803715;
+        metric_par.si_sigma=-0.495237472204;        
+        
+    case 'civdm'
+        metric_par.do_civdm = true;
+    otherwise
+        error( 'Unknown task "%s"', task );
+        
 end
 
-% Fitted to all datasets usint the updated likelihood functions (20/01/2018)
-% stdout_marking_2018_hdrvdp_all.11292728.out
-metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.11025374333; 
-metric_par.mask_self=1.24206881253;
-metric_par.mask_xn=-3.90220565414;
-metric_par.mask_xo=-5;
-metric_par.mask_p=0.50109838973;
-metric_par.surround_l = -1;
-metric_par.si_sigma=-0.495237472204;
-metric_par.do_sprob_sum=true;
-metric_par.ms_decomp='spyr';
-metric_par.si_mode='none';
-metric_par.mask_q=0.232268777883;
-metric_par.psych_func_slope=0.337677803715;
-metric_par.steerpyr_filter='sp0Filters';
-metric_par.do_robust_pdet = true;
-
+%metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
 
 
 if( metric_par.do_cie_glare )

@@ -243,6 +243,7 @@ fprintf( 2, 'Closing matlab worker\n' );
         local_opt.p_mist = 0.03;
         local_opt.p_obs = 0.97;
         local_opt.metric='hdrvdp';
+        local_opt.task='side-by-side';
         for kk=1:2:length(options)
             if isfield( local_opt, options{kk} )
                 local_opt.(options{kk}) = options{kk+1};
@@ -277,7 +278,7 @@ fprintf( 2, 'Closing matlab worker\n' );
                 black_level = local_opt.peak_lum/1000;
                 img_test_lin = local_opt.peak_lum*img_test.^2.2 + black_level;
                 img_reference_lin = local_opt.peak_lum*img_reference.^2.2 + black_level;
-                res = hdrvdp( img_test_lin, img_reference_lin, local_opt.color_encoding, local_opt.pixels_per_degree, options );
+                res = hdrvdp3( local_opt.task, img_test_lin, img_reference_lin, local_opt.color_encoding, local_opt.pixels_per_degree, options );
             otherwise
                 error( 'Unknown metric' );
         end

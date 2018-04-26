@@ -1,9 +1,18 @@
-function res = hdrvdp3( test, reference, color_encoding, pixels_per_degree, options )
+function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree, options )
 % HDR-VDP-3 compute visually significant differences between an image pair.
 %
-% diff = HDRVDP( test, reference, color_encoding, pixels_per_degree, options )
+% diff = HDRVDP3( test, reference, color_encoding, pixels_per_degree, options )
 %
 % Parameters:
+%   task - the task for which the metric should predict. The options are:
+%     'side-by-side' - side-by-side comparison of two images
+%     'flicker' - the comparison of two images shown interchangibly for 0.5
+%                 second
+%     'detection' - detection of a single difference in
+%                 multiple-alternative-forced-choice task
+%     'quality' - prediction of image quality
+%     'civdm' - contrast invariant visual difference metric (compares LDR
+%               and HDR for instance).
 %   test - image to be tested (e.g. with distortions)
 %   reference - reference image (e.g. without distortions)
 %   color_encoding - color representation for both input images. See below.
@@ -178,7 +187,7 @@ if( ~exist( 'reconSpyr', 'file' ) )
     end
 end
 
-metric_par = hdrvdp_parse_options( options );
+metric_par = hdrvdp_parse_options( task, options );
 
 % The parameters overwrite the options
 if( ~isempty( pixels_per_degree ) )
@@ -451,7 +460,7 @@ res.Q = 100-Q;
 % This MOS fitting did not work very well, disabled for now
 %res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
 
-if( metric_par.do_cisdm )
+if( metric_par.do_civdm )
     res.cisdm = civdm( B_T, B_R, CSF, metric_par );
 end
 
