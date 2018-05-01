@@ -234,6 +234,8 @@ switch lower( metric_par.color_encoding )
         if( isempty( metric_par.spectral_emission ) )
             error( '"spectral_emission" option must be specified when using the "generic" color encoding' );
         end
+    otherwise
+        error( 'Unknown color encoding "%s"', metric_par.color_encoding );
 end
 
 
@@ -448,13 +450,15 @@ if( metric_par.do_robust_pdet )
   rpd_sigma = 0.25 * metric_par.pix_per_deg;
   pm = fast_gauss( res.P_map, rpd_sigma, true, 0 );
   res.P_det = max( pm(:) );
+  cm = fast_gauss( S_map, rpd_sigma, true, 0 );
+  res.C_max = max( cm(:) );  
 else
   res.P_det = max( res.P_map(:) );
+  res.C_max = max( S_map(:) );
 end
   
 
 res.C_map = S_map;
-res.C_max = max( S_map(:) );
 res.Q = 100-Q;
 
 % This MOS fitting did not work very well, disabled for now

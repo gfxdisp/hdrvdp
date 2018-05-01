@@ -8,6 +8,6 @@ elseif( col_channels == 3 )
     color_encoding = 'rgb-bt.709';
 end
 
-res = hdrvdp( test, reference, color_encoding, [], options );
+res = hdrvdp3( 'flicker', test, reference, color_encoding, [], cat( 2, 'do_robust_pdet', false, 'psych_func_slope', log10(3.5), 'si_sigma', log10(5), options ) );
 
 end
