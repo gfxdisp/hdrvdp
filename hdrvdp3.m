@@ -424,6 +424,10 @@ end
 
 S_map = abs(D_bands.reconstruct( ));
 
+if( metric_par.do_spatial_total_pooling )
+    S_map = sum(S_map(:))/(max(S_map(:))+1e-12)*S_map;
+end
+
 % TODO: localized distortions may cause prediction of visibilble differences
 % in other parts of an image because they affect low frequencies. This is
 % especially apparent for super-threshold differences. A mechanism to
@@ -435,8 +439,10 @@ res.P_map = 1 - exp( log(0.5)*S_map );
 
 % Spatial probability summation - integrate probabilities within a small
 % area
-si_sigma = 10^metric_par.si_sigma * metric_par.pix_per_deg;
-res.P_map = 1 - exp(fast_gauss( log(1-res.P_map+1e-4), si_sigma, true, 0 ));
+if( metric_par.do_sprob_sum )
+    si_sigma = 10^metric_par.si_sigma * metric_par.pix_per_deg;
+    res.P_map = 1 - exp(fast_gauss( log(1-res.P_map+1e-4), si_sigma, true, 0 ));
+end
 
 if( metric_par.do_pixel_threshold )
     m_thr = 0.01;

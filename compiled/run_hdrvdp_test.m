@@ -139,7 +139,7 @@ while( true )
             end
             
             tic;
-            res = hdrvdp( img_test, img_reference, color_encoding, ppd, opt );
+            res = hdrvdp3( 'detection', img_test, img_reference, color_encoding, ppd, opt );
             
             c_thr = log(1-threshold_p)/log(0.5);
             
@@ -234,7 +234,7 @@ fprintf( 2, 'Closing matlab worker\n' );
             color_encoding = 'rgb-bt.709';
         end        
 
-        metric = @( img_test, img_reference, opt ) hdrvdp( img_test, img_reference, color_encoding, ppd, opt );
+        metric = @( img_test, img_reference, opt ) hdrvdp3( 'detection', img_test, img_reference, color_encoding, ppd, opt );
         
         metric_error = @(log_con_fix) error_func(log_con_fix, metric, img_reference, diff_img, opt, 'Blee', threshold_p );
     

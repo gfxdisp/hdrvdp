@@ -13,7 +13,7 @@ tic
 
 options = { 'psych_func_slope', 0.5441 }; %{ 'no_masking', 'true' };
 
-res = hdrvdp3( 'flicker', test, reference, 'luminance', 64, options );
+res = hdrvdp3( 'detection', test, reference, 'luminance', 64, options );
 
 toc
 
