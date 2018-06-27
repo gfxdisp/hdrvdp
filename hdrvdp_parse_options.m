@@ -181,14 +181,15 @@ switch( task )
         metric_par.do_spatial_total_pooling = false;
 
     case 'detection'
-        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.8019;
-        metric_par.mask_self=1.3964;
-        metric_par.mask_xn=0.96478;
+        % detection_2018_all (2018/06/26)
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.59822921759;
+        metric_par.mask_self=1.66995101604;
+        metric_par.mask_xn=1.49105080304;
         metric_par.mask_xo=-5;
-        metric_par.mask_p=0.40579;
+        metric_par.mask_p=0.303024197155;
         metric_par.do_sprob_sum=false;
-        metric_par.mask_q=0.10079;
-        metric_par.psych_func_slope=0.327941523076;
+        metric_par.mask_q=0.106491519067;
+        metric_par.psych_func_slope=0.314844455987;
         metric_par.do_robust_pdet = false;
         metric_par.do_spatial_total_pooling = true;
         
