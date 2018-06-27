@@ -181,17 +181,18 @@ switch( task )
         metric_par.do_spatial_total_pooling = false;
 
     case 'detection'
-        % detection_2018_all (2018/06/26)
+        % detection_2018_all_orient (2018/06/27)
         metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.59822921759;
-        metric_par.mask_self=1.66995101604;
-        metric_par.mask_xn=1.49105080304;
+        metric_par.mask_self=1.6967;
+        metric_par.mask_xn=1.3272;
         metric_par.mask_xo=-5;
-        metric_par.mask_p=0.303024197155;
+        metric_par.mask_p=0.30214;
         metric_par.do_sprob_sum=false;
-        metric_par.mask_q=0.106491519067;
-        metric_par.psych_func_slope=0.314844455987;
+        metric_par.mask_q=0.053827;
+        metric_par.psych_func_slope=0.31336;
         metric_par.do_robust_pdet = false;
         metric_par.do_spatial_total_pooling = true;
+        metric_par.steerpyr_filter='sp3Filters';
         
     case 'civdm'
         metric_par.do_civdm = true;
