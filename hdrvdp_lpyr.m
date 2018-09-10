@@ -36,6 +36,7 @@ classdef hdrvdp_lpyr < hdrvdp_multscale
             for kk=1:length(ms.P)
                 I = I + ms.P{kk};
             end
+            I = imresize( I, ms.img_sz );            
         end
         
         function B = get_band( ms, band, o )
