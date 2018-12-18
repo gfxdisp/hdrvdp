@@ -1,7 +1,7 @@
 function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree, options )
 % HDR-VDP-3 compute visually significant differences between an image pair.
 %
-% diff = HDRVDP3( test, reference, color_encoding, pixels_per_degree, options )
+% diff = HDRVDP3( task, test, reference, color_encoding, pixels_per_degree, options )
 %
 % Parameters:
 %   task - the task for which the metric should predict. The options are:
@@ -436,6 +436,12 @@ end
 %S_map = S_map .* double(diff_mask);
 
 res.P_map = 1 - exp( log(0.5)*S_map );
+
+% TODO: this seems to be redundant - similar as C_max
+% Find the maximum in a low-pass filetered map - more robust
+si_sigma = 10^metric_par.si_sigma * metric_par.pix_per_deg;
+S_map_si = fast_gauss( S_map, si_sigma, true, 0 );
+res.S_max = max( S_map_si(:) );
 
 % Spatial probability summation - integrate probabilities within a small
 % area
