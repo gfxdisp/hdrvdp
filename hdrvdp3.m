@@ -412,7 +412,7 @@ for b = 1:B_T.band_count()
         diff_mask_b = imresize( double(diff_mask), size( D ) );
         D_p = D .* diff_mask_b;
         
-        Q = Q + (log( msre( D_p ) + epsilon )-log(epsilon)) * w_f;
+        Q = Q + (log( rmse( D_p ) + epsilon )-log(epsilon)) * w_f;
         
         if( metric_par.do_quality_raw_data )
             qres = quality_pred_band( qres, D_p, b, o );
@@ -511,7 +511,7 @@ function y = sign_pow( x, e )
 y = sign(x) .* abs(x).^e;
 end
 
-function d = msre( X )
+function d = rmse( X )
 
 d = sqrt(sum(X(:).^2))/numel(X);
 

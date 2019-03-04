@@ -166,6 +166,21 @@ switch( task )
         metric_par.si_sigma=-0.495237472204;
         metric_par.do_robust_pdet = true;
         metric_par.do_spatial_total_pooling = false;
+
+    case { 'quality' }
+        % Fitted to all datasets using the updated likelihood functions (20/01/2018)
+        % stdout_marking_2018_hdrvdp_all.11292728.out
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.11025374333;
+        metric_par.mask_self=1.24206881253;
+        metric_par.mask_xn=-3.90220565414;
+        metric_par.mask_xo=-5;
+        metric_par.mask_p=0.50109838973;
+        metric_par.do_sprob_sum=true;
+        metric_par.mask_q=0.232268777883;
+        metric_par.psych_func_slope=0.337677803715;
+        metric_par.si_sigma=-0.495237472204;
+        metric_par.do_robust_pdet = true;
+        metric_par.do_spatial_total_pooling = false;
         
     case 'flicker'
         metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.32048532335;
