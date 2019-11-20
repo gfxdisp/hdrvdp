@@ -288,7 +288,7 @@ end
 switch( metric_par.ms_decomp )
     case 'spyr'
         metric_par.mult_scale = hdrvdp_spyr( metric_par.steerpyr_filter );
-    case 'lpyr' 
+    case 'lpyr'
         metric_par.mult_scale = hdrvdp_lpyr( );
     otherwise
         error( 'Unknown multiscale decomposition "%s"', metric_par.ms_decomp );
@@ -345,30 +345,33 @@ for b = 1:B_T.band_count()
     end
     
     log_La_rs = clamp( imresize(CSF.log_La,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
-
+    
     % per-pixel contrast sensitivity
     CSF_b = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_rs );
     
     % REMOVED: Transform CSF linear sensitivity to the non-linear space of the
     % photoreceptor response
     %    CSF_b = CSF_b .* 1./hdrvdp_joint_rod_cone_sens_diff( 10.^log_La_rs, metric_par );
-               
+    
     for o=1:B_T.orient_count(b)
-                    
-            band_diff = B_T.get_band(b,o) - B_R.get_band(b,o);
+        
+        band_diff = B_T.get_band(b,o) - B_R.get_band(b,o);
+        
+        %excitation difference
+        ex_diff = sign_pow(band_diff, p);
+        
+        if( b == B_T.band_count() )
+            % base band
+            N_nCSF = 1;
+        else
+            N_nCSF = (1./CSF_b);
+        end
+        
+        if( metric_par.do_masking )
             
-            %excitation difference
-            ex_diff = sign_pow(band_diff, p);
-            
-            if( b == B_T.band_count() )
-                % base band
-                N_nCSF = 1;
-            else
-                N_nCSF = (1./CSF_b);
-            end
-            
-            if( metric_par.do_masking )
-                
+            if( ~isempty( metric_par.ignore_freqs_lower_than ) && band_freq(b) < metric_par.ignore_freqs_lower_than )
+                D_bands = D_bands.set_band( b, o, zeros(size(ex_diff)) );
+            else                
                 k_mask_self = 10.^metric_par.mask_self; % self-masking
                 k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
                 k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
@@ -385,20 +388,21 @@ for b = 1:B_T.band_count()
                 
                 % correct activity for this particular channel
                 band_mask_xo = max( mask_xo - self_mask, 0 );
-                                
+                
                 N_mask = (k_mask_self*(abs(self_mask)).^q + ...
                     k_mask_xo*(abs(band_mask_xo)).^q + ...
-                    k_mask_xn*(abs(mask_xn)).^q);                                
+                    k_mask_xn*(abs(mask_xn)).^q);
                 
                 D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
-                                
-                D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
-            else
-                % NO masking
-                D = ex_diff./N_nCSF.^p;
+                
                 D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
             end
-            
+        else
+            % NO masking
+            D = ex_diff./N_nCSF.^p;
+            D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
+        end
+        
         
         % Quality prediction
         % test
@@ -457,18 +461,18 @@ if( metric_par.do_pixel_threshold )
 end
 
 if( metric_par.do_robust_pdet )
-% Since max operator will pick up the maximum prediction error, a more robust estimate is given if
-% P_map is gauss-filtered before computing max. 
-  rpd_sigma = 0.25 * metric_par.pix_per_deg;
-  pm = fast_gauss( res.P_map, rpd_sigma, true, 0 );
-  res.P_det = max( pm(:) );
-  cm = fast_gauss( S_map, rpd_sigma, true, 0 );
-  res.C_max = max( cm(:) );  
+    % Since max operator will pick up the maximum prediction error, a more robust estimate is given if
+    % P_map is gauss-filtered before computing max.
+    rpd_sigma = 0.25 * metric_par.pix_per_deg;
+    pm = fast_gauss( res.P_map, rpd_sigma, true, 0 );
+    res.P_det = max( pm(:) );
+    cm = fast_gauss( S_map, rpd_sigma, true, 0 );
+    res.C_max = max( cm(:) );
 else
-  res.P_det = max( res.P_map(:) );
-  res.C_max = max( S_map(:) );
+    res.P_det = max( res.P_map(:) );
+    res.C_max = max( S_map(:) );
 end
-  
+
 
 res.C_map = S_map;
 res.Q = 100-Q;

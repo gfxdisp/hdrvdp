@@ -30,6 +30,8 @@ metric_par.ms_decomp = 'spyr';
 metric_par.do_new_diff = false;
 metric_par.do_sprob_sum = false;
 
+metric_par.ignore_freqs_lower_than = [];
+
 % Peak contrast from Daly's CSF for L_adapt = 30 cd/m^2
 daly_peak_contrast_sens = 0.006894596;
 
