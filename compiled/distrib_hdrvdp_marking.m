@@ -91,16 +91,23 @@ N = length( fit_for_options );
 wait_time_total = 0;
 computing_time_total = 0;
 io_time_total = 0;
+n_computed = 0;
+
+debug = false;
 
 while( true )
     
-    %fprintf( 2, 'Waiting for input\n' );
+    if debug
+        fprintf( 2, 'Waiting for input\n' );
+    end
     tic;
     line = input(char(0),'s');
     wait_time = toc;
     wait_time_total = wait_time_total + wait_time;
     
-    %fprintf( 2, 'Received %s, processing...\n', line );
+    if debug
+        fprintf( 2, 'Received %s, processing...\n', line );
+    end
     
     if( isempty( line ) )
         break;
@@ -174,8 +181,16 @@ while( true )
             
             computing_time = toc;
             computing_time_total = computing_time_total + computing_time;
+            n_computed = n_computed + 1;
+            if mod( n_computed-1, 100 ) == 99
+              fprintf( 2, 'Mean time in seconds (wait:io:computing) = (%g:%g:%g)\n', wait_time_total/n_computed, ...
+                       io_time_total/n_computed, computing_time_total/n_computed );
+
+            end
             
-            %fprintf( 2, 'Fitness computed for component %d, sending the result: %g\n', component_index, fitness );
+            if debug
+                fprintf( 2, 'Fitness computed for component %d, sending the result: %g\n', component_index, fitness );
+            end
             
             fprintf('%f\n', fitness );
             
@@ -192,6 +207,9 @@ end
 t_total = wait_time_total + io_time_total + computing_time_total;
 fprintf( 2, 'Time ratio (wait:io:computing) = (%.3g:%.3g:%.3g)\n', wait_time_total/t_total*100, ...
     io_time_total/t_total*100, computing_time_total/t_total*100 );
+
+fprintf( 2, 'Time in seconds (wait:io:computing) = (%g:%g:%g)\n', wait_time_total, ...
+    io_time_total, computing_time_total );
 
 fprintf( 2, 'Closing matlab worker\n' );
 %    if( ~isempty( stats_file ) )
@@ -305,6 +323,7 @@ P_val = v1 + v2;
 
 error = P_val-threshold_p;
 %error = abs( P_val-threshold_p );
+
 %display( sprintf( '%s: CON = %f \tERR = %f', image_name, con_fix, error ) );
 
 end
