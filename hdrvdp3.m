@@ -565,6 +565,10 @@ c_vis = (log(1-P_vis)/-a^pf)^(1/pf);
 P_invis = 0.5;
 c_invis = (log(1-P_invis)/-a^pf)^(1/pf);
 
+c_vis = 2;
+c_invis = 0.5;
+
+
 P_loss = B_T;
 P_ampl = B_T;
 P_rev = B_T;
