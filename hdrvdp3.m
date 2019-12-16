@@ -558,15 +558,10 @@ function R = civdm( B_T, B_R, CSF, metric_par )
 pf = 10.^metric_par.psych_func_slope;
 a = (-log(0.5)).^(1/pf);
 
-%P_vis = 0.5;
-P_vis = 0.5;
-c_vis = (log(1-P_vis)/-a^pf)^(1/pf);
-%P_invis = 0.5;
-P_invis = 0.5;
-c_invis = (log(1-P_invis)/-a^pf)^(1/pf);
+c_sep = 0.6; % separation between visible and invisible in log10 units
 
-c_vis = 2;
-c_invis = 0.5;
+c_vis = 10^(c_sep/2);  % contrast considered as visible
+c_invis = 10^(-c_sep/2); % contrast considered as invisible
 
 
 P_loss = B_T;
