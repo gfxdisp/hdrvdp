@@ -1,9 +1,9 @@
-HDR-VDP: A calibrated visual metric for visibility and quality
+HDR-VDP-3: A calibrated visual metric for visibility and quality
 predictions in all luminance conditions
 
-This directory contains matlab code of the HDR-VDP - a visual
+This directory contains matlab code of the HDR-VDP-3 - a visual
 difference predictor for high dynamic range images. This is the
-successor of the original HDR-VDP.
+successor of the original HDR-VDP and HDR-VDP-2.
 
 Always check for the latest release of the metric at:
 

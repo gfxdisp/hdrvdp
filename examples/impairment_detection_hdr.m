@@ -7,6 +7,11 @@
 % absolute photometric units and parts of the image are much darker than
 % shown in tone-mapped images, making distortions less visible.
 
+if ~exist( 'hdrvdp3', 'file' )
+    addpath( fullfile( pwd, '..') );
+end
+
+
 I_ref = hdrread( 'nancy_church.hdr' );
 
 % Make the image smaller so that we can fit more on the screen

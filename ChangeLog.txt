@@ -1,3 +1,8 @@
+HDR-VDP 3.0
+   * hdrvdp is not configured differently for different tasks, such as 'side-by-side' or 'flicker' comparison
+   * Calibrated on the dataset from: http://dx.doi.org/10.1145/3196493, http://visibility-metrics.mpi-inf.mpg.de/
+   * Added Contrast Invariant Visible Difference Metric (a.k.a.) Dynamic Range Independent Metrics
+
 ? HDR-VDP 2.2.2
    * Added an experimental "cmp_mask" option
    * Fixed a few typos in the documentation

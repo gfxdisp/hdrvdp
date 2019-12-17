@@ -190,6 +190,8 @@ if( ~exist( 'reconSpyr', 'file' ) )
     [pathstr, name, ext] = fileparts(mfilename( 'fullpath' ));
     
     addpath( fullfile( pathstr, 'matlabPyrTools_1.4_fixed' ) );
+    addpath( fullfile( pathstr, 'utils' ) );
+    addpath( fullfile( pathstr, 'data' ) );
     
     % Re-check if everything went OK
     if( ~exist( 'reconSpyr', 'file' ) )
@@ -272,7 +274,7 @@ if( img_channels == 3 && ~isfield( metric_par, 'rgb_display' ) )
 end
 
 if( ~isempty( metric_par.spectral_emission ) )
-    [tmp, IMG_E] = load_spectral_resp( [metric_par.base_dir '/' metric_par.spectral_emission] );
+    [tmp, IMG_E] = load_spectral_resp( fullfile(metric_par.base_dir, metric_par.spectral_emission) );
 elseif( isfield( metric_par, 'rgb_display' ) )
     [tmp, IMG_E] = load_spectral_resp( sprintf( 'emission_spectra_%s.csv', metric_par.rgb_display ) );
 elseif( img_channels == 1 )
@@ -598,9 +600,8 @@ for b = 1:B_T.band_count()
     
     for o=1:B_T.orient_count(b)
         
-        % Low frequencies are almost impossible to interpret so better to
-        % ignore them
-        if( b > 3 )
+        % Skip base-band
+        if( b == B_T.band_count() )
             test = B_T.get_band(b,o);
             P_loss = P_loss.set_band( b, o, zeros(size(test)) );
             P_ampl = P_ampl.set_band( b, o, zeros(size(test)) );

@@ -9,6 +9,10 @@
 % “Dynamic range independent image quality assessment,” 
 % ACM Trans. Graph. (Proc. SIGGRAPH), vol. 27, no. 3, p. 69, 2008.
 
+if ~exist( 'hdrvdp3', 'file' )
+    addpath( fullfile( pwd, '..') );
+end
+
 I_hdr = hdrread( 'nancy_church.hdr' );
 
 I_tmo = cell(3,1);
@@ -32,7 +36,7 @@ for kk=1:length(I_tmo)
     % values
     Y_tone_mapped = hdrvdp_gog_display_model( I_tmo{kk}, 200 );
     
-    res{kk} = hdrvdp3( 'civdm', Y_tone_mapped, I_hdr, 'rgb-bt.709', ppd );
+    res{kk} = hdrvdp3( 'civdm', Y_tone_mapped, I_hdr, 'rgb-bt.709', ppd, { 'ms_decomp', 'lpyr' } );
    
     vis{kk} = hdrvdp_visualize( 'civdm', res{kk}.civdm, I_hdr );
 end
