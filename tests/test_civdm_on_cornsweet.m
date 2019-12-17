@@ -8,7 +8,7 @@ sz = [512 512];
 
 res = hdrvdp3( 'civdm', getCornsweet(sz,10,0.5), getCornsweet(sz,10,0.5), 'luminance', ppd, { 'surround_l', -1 } );
 
-civdm_map = ":hdrvdp_visualize( 'civdm', res.civdm );
+civdm_map = hdrvdp_visualize( 'civdm', res.civdm );
 
 pfsview( 'Two same images', civdm_map );
 
