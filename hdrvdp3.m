@@ -11,8 +11,13 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %     'detection' - detection of a single difference in
 %                 multiple-alternative-forced-choice task
 %     'quality' - prediction of image quality
-%     'civdm' - contrast invariant visual difference metric (compares LDR
-%               and HDR for instance).
+%     'civdm' - contrast invariant visual difference metric,  (compares LDR
+%               and HDR for instance). This is a modern implementation of
+%               the dynamic range independent metric from: 
+%          T. O. Aydin, R. Mantiuk, K. Myszkowski, and H.-P. Seidel, 
+%          “Dynamic range independent image quality assessment,” 
+%          ACM Trans. Graph. (Proc. SIGGRAPH), vol. 27, no. 3, p. 69, 2008.%                 
+%            
 %   test - image to be tested (e.g. with distortions)
 %   reference - reference image (e.g. without distortions)
 %   color_encoding - color representation for both input images. See below.
@@ -481,7 +486,7 @@ res.Q = 100-Q;
 %res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
 
 if( metric_par.do_civdm )
-    res.cisdm = civdm( B_T, B_R, CSF, metric_par );
+    res.civdm = civdm( B_T, B_R, CSF, metric_par );
 end
 
 if( metric_par.do_quality_raw_data )

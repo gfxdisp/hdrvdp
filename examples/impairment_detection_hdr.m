@@ -12,26 +12,28 @@ I_ref = hdrread( 'nancy_church.hdr' );
 % Make the image smaller so that we can fit more on the screen
 I_ref = max( imresize( I_ref, 0.5, 'lanczos2' ), 0.0001 );
 
-%% Noise
+% Find the angular resolution in pixels per visual degree:
+% 30" 4K monitor seen from 0.5 meters
+ppd = hdrvdp_pix_per_deg( 30, [3840 2160], 0.5 );
+
+% Noise
 
 % Create test image with added noise
 noise = randn(size(I_ref,1),size(I_ref,2)) .* get_luminance( I_ref ) * 0.2;
 I_test_noise = max( I_ref + repmat( noise, [1 1 3] ), 0.0001 );
 
-ppd = 40;
 res_noise_sbs = hdrvdp3( 'side-by-side', I_test_noise, I_ref, 'rgb-bt.709', ppd, {} );
 res_noise_flicker = hdrvdp3( 'flicker', I_test_noise, I_ref, 'rgb-bt.709', ppd, {} );
 
-%% Blur
+% Blur
 
 % Create test image that is blurry
 I_test_blur = imgaussfilt( I_ref, 2 );
 
-ppd = 40;
 res_blur_sbs = hdrvdp3( 'side-by-side', I_test_blur, I_ref, 'rgb-bt.709', ppd, {} );
 res_blur_flicker = hdrvdp3( 'flicker', I_test_blur, I_ref, 'rgb-bt.709', ppd, {} );
 
-%%
+%
 
 % context image to show in the visualization
 I_context = get_luminance( I_ref );

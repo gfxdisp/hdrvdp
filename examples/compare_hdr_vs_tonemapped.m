@@ -11,30 +11,33 @@
 
 I_hdr = hdrread( 'nancy_church.hdr' );
 
-
-I_tmo = cell(2,1);
+I_tmo = cell(3,1);
 I_tmo{1} = double(imread( 'nancy_church_mai11.png' ))/255;
 I_tmo{2} = double(imread( 'nancy_church_saturated.png' ))/255;
-%I_tmo{3} = double(imread( 'nancy_church_mantiuk06.png' ))/255;
+I_tmo{3} = double(imread( 'nancy_church_mantiuk06.png' ))/255;
 
 
-%%
+% Run the Contrast Invariant Visibility Difference Metric on each
+% tone-mapped image
 res = cell(length(I_tmo),1);
 vis = cell(length(I_tmo),1);
 for kk=1:length(I_tmo)
     fprintf( 1, '.' );
-    ppd = 40;
-    res{kk} = hdrvdp3( 'civdm', 200*I_tmo{kk}.^2.2, I_hdr, 'rgb-bt.709', ppd, { 'do_cisdm', true, 'peak_sensitivity', 2.4 } );
+    
+    % Find the angular resolution in pixels per visual degree:
+    % 30" 4K monitor seen from 0.5 meters
+    ppd = hdrvdp_pix_per_deg( 30, [3840 2160], 0.5 ); 
+    
+    % Convert from gamma corrected pixel values to linear colorimetric
+    % values
+    Y_tone_mapped = hdrvdp_gog_display_model( I_tmo{kk}, 200 );
+    
+    res{kk} = hdrvdp3( 'civdm', Y_tone_mapped, I_hdr, 'rgb-bt.709', ppd );
+    vis{kk} = hdrvdp_visualize( 'civdm', res{kk}.civdm, I_hdr );
 end
 
-%%
 
-for kk=1:length(I_tmo)
-    fprintf( 1, '.' );
-    vis{kk} = hdrvdp_visualize( res{kk}.cisdm.loss, get_luminance(I_hdr) );
-end
-
-pfsview( cat( 1, cat( 2, I_tmo{1}, I_tmo{2} ) , cat( 2, vis{1}, vis{2} ) ) )
+imshow( cat( 1, cat( 2, I_tmo{1}, I_tmo{2}, I_tmo{3} ) , cat( 2, vis{1}, vis{2}, vis{3} ) ) )
 
 
 
