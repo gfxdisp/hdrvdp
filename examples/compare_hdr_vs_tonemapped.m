@@ -33,10 +33,11 @@ for kk=1:length(I_tmo)
     Y_tone_mapped = hdrvdp_gog_display_model( I_tmo{kk}, 200 );
     
     res{kk} = hdrvdp3( 'civdm', Y_tone_mapped, I_hdr, 'rgb-bt.709', ppd );
+   
     vis{kk} = hdrvdp_visualize( 'civdm', res{kk}.civdm, I_hdr );
 end
 
-
+clf
 imshow( cat( 1, cat( 2, I_tmo{1}, I_tmo{2}, I_tmo{3} ) , cat( 2, vis{1}, vis{2}, vis{3} ) ) )
 
 

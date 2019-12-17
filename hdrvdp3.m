@@ -101,13 +101,18 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % The options must be given as name-value pairs in a cell array.
 % Default values are given in square brackets.
 %
-%   'surround_l' - [mean value of each color channel] luminance/intensity of the
-%      surround, which is assumed to be uniform outside the input images.
-%      The default value is 1e-5 (10^-5), which corresponds to almost
-%      absolute darkness. Note that surround_l=0 should be avoided. It is
-%      unrealistic to expect absolutely no light in physically plausible
-%      environment. The special value -1 makes the surround surround_l
-%      equal to the geometric mean of the image.
+%   'surround' - absolute luminance / color of the display surround or one
+%       of the special settings: 'none', 'mean'. Default is 'none'.
+%       The surround luminance affects the glare introduced into the image.
+%       This option is useful when simulating displays in bright
+%       environments. It should be either a scalar, a vector of the length
+%       corresponding to the color channels of the image, or one of:
+%       'mean' - use the geometric mean of the reference image
+%                (separately for each color channel).
+%       'none' (default) - try to avoid the influence of the surround.
+%       (this is done by a mirror reflection of the pixels outside the
+%       image)
+%
 %   'spectral_emission' - name of the comma separated file that contains
 %      spectral emission curves of color channels of reference and test
 %      images.
@@ -243,13 +248,23 @@ switch lower( metric_par.color_encoding )
         error( 'Unknown color encoding "%s"', metric_par.color_encoding );
 end
 
-
-if( metric_par.surround_l == -1 )
-    % If surround_l is set to -1, use the geometric (log) mean of each color
-    % channel of the reference image
-    metric_par.surround_l = geomean( reshape( reference, [size(reference,1)*size(reference,2) size(reference,3)] ) );
-elseif( length(metric_par.surround_l) == 1 )
-    metric_par.surround_l = repmat( metric_par.surround_l, [1 img_channels] );
+if ischar( metric_par.surround )
+    switch metric_par.surround
+        case 'none'
+            metric_par.pad_value = 'symmetric';
+        case 'mean'
+            metric_par.pad_value = geomean( reshape( reference, [size(reference,1)*size(reference,2) size(reference,3)] ) );
+        otherwise
+            error( 'Unrecognized "surround" setting' );
+    end
+else
+    if( length(metric_par.surround) == 1 )
+        metric_par.pad_value = repmat( metric_par.surround, [1 img_channels] );
+    elseif( length(metric_par.surround) == img_channels )
+        metric_par.pad_value = metric_par.surround;
+    else
+        error( 'The length of the "surround" vector should be 1 or equal to the number of channels' );
+    end
 end
 
 if( img_channels == 3 && ~isfield( metric_par, 'rgb_display' ) )

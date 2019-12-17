@@ -112,7 +112,11 @@ L_O = zeros( size(img) );
 for k=1:img_ch  % for each color channel
     if( metric_par.do_mtf )
         % Use per-channel or one per all channels surround value
-        pad_value = metric_par.surround_l( k );
+        if ischar( metric_par.pad_value )
+            pad_value = metric_par.pad_value;
+        else
+            pad_value = metric_par.pad_value( k );
+        end
         L_O(:,:,k) =  clamp( fast_conv_fft( double(img(:,:,k)), mtf_filter, pad_value ), 1e-5, 1e10 );
     else
         % NO mtf
@@ -335,12 +339,12 @@ for b=1:length(bands.sz)
         rho_bb = create_cycdeg_image( size(BB)*2, band_freq(b)*4 );
         csf_bb = hdrvdp_csf( rho_bb, L_mean, metric_par );
     
-        if( metric_par.surround_l == -1 )
-            pad_value = mean(BB(:));
+        if ischar( metric_par.pad_value )
+            pad_value = metric_par.pad_value;
         else
-            pad_value = metric_par.surround_l;
+            pad_value = metric_par.pad_value(1);
         end
-        
+                
         bands.pyr(pyrBandIndices(bands.pind,b_ind)) = fast_conv_fft( BB, csf_bb, pad_value );
 
     end

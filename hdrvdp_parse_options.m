@@ -132,7 +132,7 @@ metric_par.quality_logistic_q2 = 0.8886;
 
 metric_par.calibration_date = '30 Aug 2011';
 
-metric_par.surround_l = 1e-5; 
+metric_par.surround = 'none'; 
 
 
 % Detection task: flicker
@@ -151,7 +151,6 @@ metric_par.peak_sensitivity=3.025000;
 
 metric_par.ms_decomp='spyr';
 metric_par.steerpyr_filter='sp0Filters';
-metric_par.surround_l = -1;
 
 switch( task )
     case { 'side-by-side', 'sbs' }
@@ -318,5 +317,10 @@ metric_par.csf_params = [ ...
 
 
 metric_par.csf_sa = [metric_par.csf_sa1 metric_par.csf_sa2 metric_par.csf_sa3 metric_par.csf_sa4];
+
+
+if isfield( metric_par, 'surround_l' )
+    error( 'surround_l option is no longer supported. See "surround" option.' ); 
+end
 
 end
