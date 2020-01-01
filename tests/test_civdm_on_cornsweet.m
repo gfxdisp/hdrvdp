@@ -39,7 +39,7 @@ civdm_map = hdrvdp_visualize( 'civdm', res.civdm );
 pfsview( 'Test image at 100 cd/m^2, reference at 0.1 cd/m^2', civdm_map );
 
 
-%% Test 4: 
+%% Test 4: Contrast reduced
 
 sz = [512 512];
 

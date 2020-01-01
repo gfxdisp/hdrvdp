@@ -646,8 +646,15 @@ for b = 1:B_T.band_count()
         %        DD{b} = (P_r_v + P_t_iv);
         P_loss = P_loss.set_band( b, o, log(1 - P_r_v .* P_t_iv + epsilon) );
         P_ampl = P_ampl.set_band( b, o, log(1 - P_r_iv .* P_t_v + epsilon) );
-        rev_map = B_T.get_band( b, o ).*B_R.get_band( b, o );
-        P_rev = P_rev.set_band( b, o, log(1 - P_t_v .* P_r_v .* (rev_map<0) + epsilon) );
+%        rev_map = B_T.get_band( b, o ).*B_R.get_band( b, o );
+%        P_rev = P_rev.set_band( b, o, log(1 - P_t_v .* P_r_v .* (rev_map<0) + epsilon) );
+%        pp_rev = max( 0, 1-(local_correlation( test, ref, metric_par.pix_per_deg )/2+0.5) );
+%        pp_rev = (local_correlation( test, ref, metric_par.pix_per_deg ) < 0.05) .* P_t_v .* P_r_v;
+
+        % Contrast reversal is disabled in this version - this measures is
+        % unreliable because of local interference within the band
+        pp_rev = zeros(size(test));
+        P_rev = P_rev.set_band( b, o, log(1 - pp_rev ) );        
     end
 end
 
@@ -655,6 +662,23 @@ R.loss = 1-exp(-abs(P_loss.reconstruct()));
 R.ampl = 1-exp(-abs(P_ampl.reconstruct()));
 R.rev = 1-exp(-abs(P_rev.reconstruct()));
 
+
+R.loss = imopen( R.loss, strel('disk', 3) );
+R.ampl = imopen( R.ampl, strel('disk', 3) );
+
+%     function P = local_correlation( x, y, pix_per_deg )
+%         
+%         sigma = 4; %0.25*pix_per_deg;
+%         
+%         mx = fast_gauss( x, sigma );
+%         my = fast_gauss( y, sigma );
+%         
+%         sx = sqrt( fast_gauss( x.^2, sigma ) - mx.^2 );
+%         sy = sqrt( fast_gauss( y.^2, sigma ) - my.^2 );
+%         
+%         P = fast_gauss( (x-mx).*(y-my), sigma ) ./ (sx.*sy);
+%         
+%     end
 
 %     function y = norm_pow( x, e )
 %         y = (abs(x)/band_norm).^e * band_norm;
