@@ -6,7 +6,7 @@
 % Metric from the paper:
 %
 % T. O. Aydin, R. Mantiuk, K. Myszkowski, and H.-P. Seidel, 
-% “Dynamic range independent image quality assessment,” 
+% “Dynamic range independent image quality assessment,�? 
 % ACM Trans. Graph. (Proc. SIGGRAPH), vol. 27, no. 3, p. 69, 2008.
 
 if ~exist( 'hdrvdp3', 'file' )
@@ -36,7 +36,7 @@ for kk=1:length(I_tmo)
     % values
     Y_tone_mapped = hdrvdp_gog_display_model( I_tmo{kk}, 200 );
     
-    res{kk} = hdrvdp3( 'civdm', Y_tone_mapped, I_hdr, 'rgb-bt.709', ppd, { 'ms_decomp', 'lpyr' } );
+    res{kk} = hdrvdp3( 'civdm', Y_tone_mapped, I_hdr, 'rgb-bt.709', ppd );
    
     vis{kk} = hdrvdp_visualize( 'civdm', res{kk}.civdm, I_hdr );
 end

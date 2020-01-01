@@ -6,20 +6,20 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % Parameters:
 %   task - the task for which the metric should predict. The options are:
 %     'side-by-side' - side-by-side comparison of two images
-%     'flicker' - the comparison of two images shown interchangibly for 0.5
-%                 second
-%     'detection' - detection of a single difference in
-%                 multiple-alternative-forced-choice task
+%     'flicker' - the comparison of two images shown in the same place and 
+%                 swapped every 0.5 second.                 
+%     'detection' - detection of a single difference in 
+%                 multiple-alternative-forced-choice task.
 %     'quality' - prediction of image quality
-%     'civdm' - contrast invariant visual difference metric,  (compares LDR
-%               and HDR for instance). This is a modern implementation of
+%     'civdm' - contrast invariant visual difference metric that can compare LDR
+%               and HDR images. This is a modern implementation of
 %               the dynamic range independent metric from: 
 %          T. O. Aydin, R. Mantiuk, K. Myszkowski, and H.-P. Seidel, 
-%          “Dynamic range independent image quality assessment,” 
-%          ACM Trans. Graph. (Proc. SIGGRAPH), vol. 27, no. 3, p. 69, 2008.%                 
+%          "Dynamic range independent image quality assessment" 
+%          ACM Trans. Graph. (Proc. SIGGRAPH), vol. 27, no. 3, p. 69, 2008.                 
 %            
-%   test - image to be tested (e.g. with distortions)
-%   reference - reference image (e.g. without distortions)
+%   test - image to be tested (e.g. with distortions) 
+%   reference - reference image (e.g. without distortions) 
 %   color_encoding - color representation for both input images. See below.
 %   pixels_per_degree - visual resolution of the image. See below.
 %   options - cell array with { 'option', value } pairs. See the list of options
@@ -293,7 +293,7 @@ elseif( isfield( metric_par, 'rgb_display' ) )
 elseif( img_channels == 1 )
     [tmp, IMG_E] = load_spectral_resp( 'd65.csv' );
 else
-    error( '"spectral_emissiom" option needs to be specified' );
+    error( '"spectral_emission" option needs to be specified' );
 end
 
 if( img_channels == 1 && size(IMG_E,2)>1 )
@@ -655,9 +655,29 @@ R.loss = 1-exp(-abs(P_loss.reconstruct()));
 R.ampl = 1-exp(-abs(P_ampl.reconstruct()));
 R.rev = 1-exp(-abs(P_rev.reconstruct()));
 
-    function y = norm_pow( x, e )
-        y = (abs(x)/band_norm).^e * band_norm;
-    end
+
+%     function y = norm_pow( x, e )
+%         y = (abs(x)/band_norm).^e * band_norm;
+%     end
+% 
+%     function P_map_corr = spatial_pooling( P_map, pix_per_deg )
+%         A = estimate_area( P_map, pix_per_deg );
+%         
+%         a0 = 114;
+%         f0 = 0.65;
+%         f = 4;
+%         a_b = pi*(1/f)^2;        
+%         
+%         C = sqrt((A*f^2) ./ (a0 + A*f0 + A*f^2)) / sqrt((a_b*f^2) ./ (a0 + a_b*f0 + a_b*f^2));
+%         
+%         P_map_corr = clamp( P_map.*C, 0, 1 );
+%         
+%     end
+% 
+%     function A = estimate_area( P_map, pix_per_deg )
+%         sigma = 1*pix_per_deg;
+%         A = fast_gauss( P_map, sigma, false, 0 ) / pix_per_deg.^2;        
+%     end
 
     function P = psych_func( contrast )
         P = 1.0 - exp( -(abs(a*contrast)).^pf);
