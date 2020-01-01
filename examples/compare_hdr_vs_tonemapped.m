@@ -6,7 +6,7 @@
 % Metric from the paper:
 %
 % T. O. Aydin, R. Mantiuk, K. Myszkowski, and H.-P. Seidel, 
-% â€œDynamic range independent image quality assessment,â€? 
+% "Dynamic range independent image quality assessment", 
 % ACM Trans. Graph. (Proc. SIGGRAPH), vol. 27, no. 3, p. 69, 2008.
 
 if ~exist( 'hdrvdp3', 'file' )

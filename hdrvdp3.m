@@ -12,11 +12,7 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %                 multiple-alternative-forced-choice task.
 %     'quality' - prediction of image quality
 %     'civdm' - contrast invariant visual difference metric that can compare LDR
-%               and HDR images. This is a modern implementation of
-%               the dynamic range independent metric from: 
-%          T. O. Aydin, R. Mantiuk, K. Myszkowski, and H.-P. Seidel, 
-%          "Dynamic range independent image quality assessment" 
-%          ACM Trans. Graph. (Proc. SIGGRAPH), vol. 27, no. 3, p. 69, 2008.                 
+%               and HDR images. See CIVDM section below. 
 %            
 %   test - image to be tested (e.g. with distortions) 
 %   reference - reference image (e.g. without distortions) 
@@ -98,6 +94,7 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % degree parameter.
 %
 % OPTIONS:
+%
 % The options must be given as name-value pairs in a cell array.
 % Default values are given in square brackets.
 %
@@ -129,15 +126,55 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %   'mask_p' - excitation of the visual contrast masking model
 %   'mask_q' - inhibition of the visual contrast masking model
 %
+% CIVDM
+%
+% When the "target" parametyer is set to 'civdm', the metric runs a modern
+% implementation of the dynamic range independent metric from: 
+%
+% T. O. Aydin, R. Mantiuk, K. Myszkowski, and H.-P. Seidel, 
+% "Dynamic range independent image quality assessment" 
+% ACM Trans. Graph. (Proc. SIGGRAPH), vol. 27, no. 3, p. 69, 2008.                 
+%
+% The dynamic range independent metric can compare HDR and SDR images and
+% can be used to evaluate tone-mapping or inverse-tone-mapping. Note that
+% this implementation is different from the one presented in the original
+% paper in a few aspects:
+% - "contrast reversal" map is disabled (always returns 0s) because it
+%   prooved to be unreliable predictor of artifacts. 
+% - the detection model is build on a newer HDR-VDP architecture. The
+%   original metric was based on HDR-VDP 1.0
+% - the results are processed by morfological openning operator to
+%   eliminate spurious predictions (artifact of multi-scale decomposition).
+%
 % EXAMPLE:
+%
 % The following example creates a luminance ramp (gradient), distorts it
 % with a random noise and computes detection probabilities using HDR-VDP.
+% More examples can be found in the "examples" foder. 
 %
+% %The reference image is a luminance gradient from 0.1 to 1000 cd/m^2
 % reference = logspace( log10(0.1), log10(1000), 512 )' * ones( 1, 512 );
-% test = reference .* (1 + (rand( 512, 512 )-0.5)*0.1);
-% res = hdrvdp( test, reference, 'luminance', 30, { 'surround_l', 13 } );
+%
+% % The test image is the reference image with added relative (multiplicative)
+% % noise. 
+% noise_contrast = 0.05;
+% test = reference .* (1 + (rand( 512, 512 )-0.5)*2*noise_contrast);
+%
+% % Find the angular resolution in pixels per visual degree:
+% % 24" HD monitor seen from 0.5 meters
+% ppd = hdrvdp_pix_per_deg( 30, [1920 1200], 0.5 );
+%
+% % Find the detection threshold for two images shown side by size. The
+% % images are shown on the background of 13 cd/m^2. Note that "test" and 
+% % "reference" images contain absolute luminance in cd/m^2 (nit). 
+% res = hdrvdp3( 'side-by-side', test, reference, 'luminance', ppd, { 'surround', 13 } );
+%
 % clf;
-% imshow( hdrvdp_visualize( res.P_map, test ) );
+%
+% % Show the visualization of the differences. Note that the noise is more
+% % visible in the brighter part (bottom of the image). 
+% imshow( hdrvdp_visualize( 'pmap', res.P_map ) );
+
 %
 % BUGS and LIMITATIONS:
 %

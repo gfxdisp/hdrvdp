@@ -25,9 +25,9 @@ that toolbox.
 -----------------------------------------------------------------
 To run the metric:
 
-Check Contents.m and the documentation for hdrvdp.m,
-hdrvdp_visualize.m and hdrvdp_pix_per_deg.m
+Check "examples" folder. 
 
+Please consult also the documentation for hdrvdp3.m before running the metric. 
 
 -----------------------------------------------------------------
 Citations:
