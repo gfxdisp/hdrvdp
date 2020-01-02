@@ -32,8 +32,9 @@ for kk=1:length(I_tmo)
     % 30" 4K monitor seen from 0.5 meters
     ppd = hdrvdp_pix_per_deg( 30, [3840 2160], 0.5 ); 
     
-    % Convert from gamma corrected pixel values to linear colorimetric
-    % values
+    % Convert from gamma corrected pixel values stored in SDR images 
+    % to linear colorimetric values shown on a display with the peak
+    % luminance of 200 cd/m^2
     Y_tone_mapped = hdrvdp_gog_display_model( I_tmo{kk}, 200 );
     
     res{kk} = hdrvdp3( 'civdm', Y_tone_mapped, I_hdr, 'rgb-bt.709', ppd, { 'ms_decomp', 'lpyr' } );
