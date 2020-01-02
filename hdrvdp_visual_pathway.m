@@ -191,14 +191,20 @@ end
 % Photoreceptor spectral sensitivity
 % =================================
 
+% Matrix M_img_lmsr converts from the native color space (of a display)
+% into absolute reponse of LMS cones and rods
 M_img_lmsr = zeros( img_ch, 4 ); % Color space transformation matrix
 for k=1:4
     for l=1:img_ch
-        M_img_lmsr(l,k) = trapz( lambda, LMSR_S(:,k).*IMG_E(:,l) );                
+        M_img_lmsr(l,k) = trapz( lambda, LMSR_S(:,k).*IMG_E(:,l) * 683.002 );                
     end
 end
 
-% Color space conversion
+% Normalization step
+% We want RGB=[1 1 1] to result in L+M=1 (L+M is equivalent to luminance)
+M_img_lmsr = M_img_lmsr / sum(sum(M_img_lmsr(:,1:2)));
+
+% Convert from the native color space of the display into LMSR responses
 R_LMSR = reshape( reshape( L_O, width*height, img_ch )*M_img_lmsr, height, width, 4 );
 
 if( ~metric_par.debug )

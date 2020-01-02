@@ -41,6 +41,7 @@ for kk=1:length(I_tmo)
    
     vis{kk} = hdrvdp_visualize( 'civdm', res{kk}.civdm, I_hdr );
 end
+fprintf( 1, '\n' );
 
 clf
 imshow( cat( 1, cat( 2, I_tmo{1}, I_tmo{2}, I_tmo{3} ) , cat( 2, vis{1}, vis{2}, vis{3} ) ) )

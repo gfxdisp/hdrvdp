@@ -1,16 +1,20 @@
 function M = hdrvdp_iturgb2native( itu_standard, IMG_E )
 % Find a transformation matrix from one of the standard ITU color spaces
-% into the native color space of the display, given its emission spectra
+% into the native color space of the display, given its emission spectra.
+% The matrix operates on relative values: RGB=[1 1 1] result in Y=1
 
-[lambda, XYZ_cmf] = load_spectra( 'ciexyz31.csv' );
+[lambda, XYZ_cmf] = load_spectral_resp( 'ciexyz31.csv' );
 
 M_native2XYZ = zeros(3,3);
 for rr=1:3
     for cc=1:3
-        M_native2XYZ(rr,cc) = trapz( lambda, XYZ_cmf(:,rr).*IMG_E(:,cc) );
+        M_native2XYZ(rr,cc) = trapz( lambda, XYZ_cmf(:,rr).*IMG_E(:,cc) ) * 683.002;
     end
 end
 
+% The absolute luminance must not change - we make sure that the row
+% responsible for Y sums up to 1
+M_native2XYZ = M_native2XYZ / sum(M_native2XYZ(2,:));
 
 switch itu_standard
 

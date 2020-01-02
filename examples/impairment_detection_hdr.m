@@ -27,8 +27,8 @@ ppd = hdrvdp_pix_per_deg( 30, [3840 2160], 0.5 );
 noise = randn(size(I_ref,1),size(I_ref,2)) .* get_luminance( I_ref ) * 0.2;
 I_test_noise = max( I_ref + repmat( noise, [1 1 3] ), 0.0001 );
 
-res_noise_sbs = hdrvdp3( 'side-by-side', I_test_noise, I_ref, 'rgb-bt.709', ppd, {} );
-res_noise_flicker = hdrvdp3( 'flicker', I_test_noise, I_ref, 'rgb-bt.709', ppd, {} );
+res_noise_sbs = hdrvdp3( 'side-by-side', I_test_noise, I_ref, 'rgb-bt.709', ppd );
+res_noise_flicker = hdrvdp3( 'flicker', I_test_noise, I_ref, 'rgb-bt.709', ppd );
 
 % Blur
 

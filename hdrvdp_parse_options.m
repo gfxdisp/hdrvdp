@@ -35,7 +35,6 @@ metric_par.debug = false;
 
 metric_par.base_dir = ''; % Used for calibration
 metric_par.threshold_p = 0.75;
-metric_par.rgb_display = 'ccfl-lcd';
 metric_par.p_obs = 0.8;
 
 metric_par.ms_decomp = 'spyr';

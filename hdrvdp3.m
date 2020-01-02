@@ -6,16 +6,16 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % Parameters:
 %   task - the task for which the metric should predict. The options are:
 %     'side-by-side' - side-by-side comparison of two images
-%     'flicker' - the comparison of two images shown in the same place and 
-%                 swapped every 0.5 second.                 
-%     'detection' - detection of a single difference in 
+%     'flicker' - the comparison of two images shown in the same place and
+%                 swapped every 0.5 second.
+%     'detection' - detection of a single difference in
 %                 multiple-alternative-forced-choice task.
 %     'quality' - prediction of image quality
 %     'civdm' - contrast invariant visual difference metric that can compare LDR
-%               and HDR images. See CIVDM section below. 
-%            
-%   test - image to be tested (e.g. with distortions) 
-%   reference - reference image (e.g. without distortions) 
+%               and HDR images. See CIVDM section below.
+%
+%   test - image to be tested (e.g. with distortions)
+%   reference - reference image (e.g. without distortions)
 %   color_encoding - color representation for both input images. See below.
 %   pixels_per_degree - visual resolution of the image. See below.
 %   options - cell array with { 'option', value } pairs. See the list of options
@@ -68,30 +68,54 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %
 % where L is luminance and V is luma. This corresponds to a display with
 % 2.2 gamma, 100 cd/m^2 maximum luminance and 1 cd/m^2 black level.
+% For more flexible display model, use hdrvdp_gog_display_model().
 %
 % 'sRGB-display' - use this color encoding for standard (LDR) color images.
 % This encoding assumes an sRGB display, with 100 cd/m^2 peak luminance and
 % 1 cd/m^2 black level. Note that this is different from sRGB->XYZ
 % transform, which assumes the peak luminance of 80 cd/m^2 and 1 cd/m^2
 % black level. The maximum pixel value must be 1 (not 256).
+% For more flexible display model, use hdrvdp_gog_display_model().
+% If not specified, 'spectral_emission' is set to 'led-lcd' when using this
+% color space.
 %
-% 'rgb-bt.709' - use this color space for HDR images AFTER they are at
-% least roughly calibrated in absolute photometric units. The encoding
-% assumes the ITU-R BT.709 RGB color primaries (the same as for sRGB), but also
-% non-gamma corrected RGB color space.
+% 'rgb-bt.709' - linear RGB colour space with BT.709 primaries. This is a
+% standard colour spaces used for HD content and most monitors. sRGB colour
+% space is using the same primaries.
+% If not specified, 'spectral_emission' is set to 'led-lcd' when using this
+% color space.
+%
+% 'rgb-bt.2020' - linear RGB colour space with BT.2020 primaries. This is a
+% standard colour spaces used for HDR content.
+% If not specified, 'spectral_emission' is set to 'oled' when using this
+% color space.
 %
 % 'XYZ' - input image is provided as ABSOLUTE trichromatic color values in
 % CIE XYZ (1931) color space. The Y channel must be equal luminance in
 % cd/m^2.
+% If not specified, 'spectral_emission' is set to 'oled' when using this
+% color space.
+%
+% Important note on using linear color spaces: 'rgb-bt.709', 'rgb-bt.2020',
+% 'XYZ' and 'luminance'.
+%
+% The values must be in absolute (not relative) units. This means that if a
+% monitor has a peak brightness of 400 cd/m^2 (nits), the white color of
+% the input image needs to have the RGB values of [400 400 400]. Note that
+% most HDR images available are stored in relative units, which needs to be
+% mapped to a display by multiplying by appropriate constant. HDR-VDP
+% operates on absolute colorimetric values and makes a distinction between
+% brighter and darker displays.
+%
 %
 % PIXELS_PER_DEGREE:
 %
 % This argument specifies the angular resolution of the image in terms of the
 % number of pixels per one visual degree. It
 % will change with a viewing distance and display resolution. A typical
-% value for a stanard resolution computer display is around 30. A
-% convenience function hdrvdp_pix_per_deg can be used to compute pixels per
-% degree parameter.
+% value for a stanard resolution computer display is around 30.
+% You can use hdrvdp_pix_per_deg() function  to compute the value of this
+% parameter.
 %
 % OPTIONS:
 %
@@ -113,12 +137,15 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %   'spectral_emission' - name of the comma separated file that contains
 %      spectral emission curves of color channels of reference and test
 %      images.
-%   'rgb_display' - [ccfl-lcd] use this option to specify one of the
-%   predefined emission spectra for typical displays. Availaeble options
-%   are:
-%        crt - a typical CRT display
-%        ccfl-lcd - an LCD display with CCFL backlight
-%        led-lcd - an LCD display with LED backlight
+%   'rgb_display' - use this option to specify one of the
+%      predefined emission spectra for typical displays. Available options
+%      are:
+%        led-lcd - an LCD display with an LED backlight (rec.709 gamut)
+%        oled - an AMOLED display (wide colour gamut)
+%        crt - [depreciated] a typical CRT display
+%        ccfl-lcd - [depreciated] an LCD display with CCFL backlight
+%     If the option is left unspecified, either led-lcd or oled will be used,
+%     depending on the selected color encoding (see above).
 %
 % The following are the most important options used to fine-tune and calibrate
 % HDR-VDP:
@@ -129,18 +156,18 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % CIVDM
 %
 % When the "target" parametyer is set to 'civdm', the metric runs a modern
-% implementation of the dynamic range independent metric from: 
+% implementation of the dynamic range independent metric from:
 %
-% T. O. Aydin, R. Mantiuk, K. Myszkowski, and H.-P. Seidel, 
-% "Dynamic range independent image quality assessment" 
-% ACM Trans. Graph. (Proc. SIGGRAPH), vol. 27, no. 3, p. 69, 2008.                 
+% T. O. Aydin, R. Mantiuk, K. Myszkowski, and H.-P. Seidel,
+% "Dynamic range independent image quality assessment"
+% ACM Trans. Graph. (Proc. SIGGRAPH), vol. 27, no. 3, p. 69, 2008.
 %
 % The dynamic range independent metric can compare HDR and SDR images and
 % can be used to evaluate tone-mapping or inverse-tone-mapping. Note that
 % this implementation is different from the one presented in the original
 % paper in a few aspects:
 % - "contrast reversal" map is disabled (always returns 0s) because it
-%   prooved to be unreliable predictor of artifacts. 
+%   prooved to be unreliable predictor of artifacts.
 % - the detection model is build on a newer HDR-VDP architecture. The
 %   original metric was based on HDR-VDP 1.0
 % - the results are processed by morfological openning operator to
@@ -150,13 +177,13 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %
 % The following example creates a luminance ramp (gradient), distorts it
 % with a random noise and computes detection probabilities using HDR-VDP.
-% More examples can be found in the "examples" foder. 
+% More examples can be found in the "examples" foder.
 %
 % %The reference image is a luminance gradient from 0.1 to 1000 cd/m^2
 % reference = logspace( log10(0.1), log10(1000), 512 )' * ones( 1, 512 );
 %
 % % The test image is the reference image with added relative (multiplicative)
-% % noise. 
+% % noise.
 % noise_contrast = 0.05;
 % test = reference .* (1 + (rand( 512, 512 )-0.5)*2*noise_contrast);
 %
@@ -165,14 +192,14 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % ppd = hdrvdp_pix_per_deg( 30, [1920 1200], 0.5 );
 %
 % % Find the detection threshold for two images shown side by size. The
-% % images are shown on the background of 13 cd/m^2. Note that "test" and 
-% % "reference" images contain absolute luminance in cd/m^2 (nit). 
+% % images are shown on the background of 13 cd/m^2. Note that "test" and
+% % "reference" images contain absolute luminance in cd/m^2 (nit).
 % res = hdrvdp3( 'side-by-side', test, reference, 'luminance', ppd, { 'surround', 13 } );
 %
 % clf;
 %
 % % Show the visualization of the differences. Note that the noise is more
-% % visible in the brighter part (bottom of the image). 
+% % visible in the brighter part (bottom of the image).
 % imshow( hdrvdp_visualize( 'pmap', res.P_map ) );
 
 %
@@ -202,25 +229,25 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 
 % All rights reserved.
 %
-% Redistribution and use in source and binary forms, with or without 
+% Redistribution and use in source and binary forms, with or without
 % modification, are permitted provided that the following conditions are met:
-%  * Redistributions of source code must retain the above copyright notice, 
+%  * Redistributions of source code must retain the above copyright notice,
 %    this list of conditions and the following disclaimer.
 %  * Redistributions in binary form must reproduce the above copyright notice,
 %    this list of conditions and the following disclaimer in the  documentation
-%    and/or other materials provided with the distribution.  
+%    and/or other materials provided with the distribution.
 %  * Neither the name of the HDR-VDP nor the names of its contributors may be
-%    used to endorse or promote products derived from this software without 
+%    used to endorse or promote products derived from this software without
 %    specific prior written permission.
 %
 % THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE 
-% IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE 
-% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY 
-% DIRECT, INDIRECT, INCIDENTAL, SPECIAL,  EXEMPLARY, OR CONSEQUENTIAL DAMAGES 
-% (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; 
-% LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND 
-% ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT 
+% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+% IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY
+% DIRECT, INDIRECT, INCIDENTAL, SPECIAL,  EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+% (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+% LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+% ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 % (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 % SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
@@ -278,11 +305,25 @@ switch lower( metric_par.color_encoding )
         if( img_channels ~= 3 )
             error( 'Exactly 3 color channels must be provided for "sRGB-display" color encoding' );
         end
+        if ~isfield( metric_par, 'rgb_display' )
+            metric_par.rgb_display = 'led-lcd';
+        end
         test = display_model_srgb( test );
         reference = display_model_srgb( reference );
     case 'rgb-bt.709'
         if( img_channels ~= 3 )
             error( 'Exactly 3 color channels must be provided for "rgb-bt.709" color encoding' );
+        end
+        if ~isfield( metric_par, 'rgb_display' )
+            metric_par.rgb_display = 'led-lcd';
+        end
+        check_if_values_plausible( test(:,:,2), metric_par );
+    case 'rgb-bt.2020'
+        if( img_channels ~= 3 )
+            error( 'Exactly 3 color channels must be provided for "rgb-bt.2020" color encoding' );
+        end
+        if ~isfield( metric_par, 'rgb_display' )
+            metric_par.rgb_display = 'oled';
         end
         check_if_values_plausible( test(:,:,2), metric_par );
     case 'xyz'
@@ -291,6 +332,9 @@ switch lower( metric_par.color_encoding )
         end
         test = xyz2rgb( test );
         reference = xyz2rgb( reference );
+        if ~isfield( metric_par, 'rgb_display' )
+            metric_par.rgb_display = 'oled';
+        end
         check_if_values_plausible( test(:,:,2), metric_par );
     case 'generic'
         if( isempty( metric_par.spectral_emission ) )
@@ -342,6 +386,25 @@ if( img_channels ~= size( IMG_E, 2 ) )
     error( 'Spectral response data is either missing or is specified for different number of color channels than the input image' );
 end
 metric_par.spectral_emission = IMG_E;
+
+
+% ==== Tranform from a standard to native (RGB) colour space
+
+M_itu2native = [];
+switch lower( metric_par.color_encoding )
+    
+    case 'rgb-bt.2020'
+        M_itu2native = hdrvdp_iturgb2native( 'rgb-bt.2020', IMG_E );
+        
+    case { 'rgb-bt.709', 'srgb-display' }
+        M_itu2native = hdrvdp_iturgb2native( 'rgb-bt.709', IMG_E );
+end
+if ~isempty( M_itu2native )
+    test = fix_out_of_gamut( hdrvdp_colorspace_transform( test, M_itu2native ), metric_par );
+    reference = fix_out_of_gamut( hdrvdp_colorspace_transform( reference, M_itu2native ), metric_par );
+end
+
+
 
 % ==== Age-related effect ====
 
@@ -443,7 +506,7 @@ for b = 1:B_T.band_count()
             
             if( ~isempty( metric_par.ignore_freqs_lower_than ) && band_freq(b) < metric_par.ignore_freqs_lower_than )
                 D_bands = D_bands.set_band( b, o, zeros(size(ex_diff)) );
-            else                
+            else
                 k_mask_self = 10.^metric_par.mask_self; % self-masking
                 k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
                 k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
@@ -683,15 +746,15 @@ for b = 1:B_T.band_count()
         %        DD{b} = (P_r_v + P_t_iv);
         P_loss = P_loss.set_band( b, o, log(1 - P_r_v .* P_t_iv + epsilon) );
         P_ampl = P_ampl.set_band( b, o, log(1 - P_r_iv .* P_t_v + epsilon) );
-%        rev_map = B_T.get_band( b, o ).*B_R.get_band( b, o );
-%        P_rev = P_rev.set_band( b, o, log(1 - P_t_v .* P_r_v .* (rev_map<0) + epsilon) );
-%        pp_rev = max( 0, 1-(local_correlation( test, ref, metric_par.pix_per_deg )/2+0.5) );
-%        pp_rev = (local_correlation( test, ref, metric_par.pix_per_deg ) < 0.05) .* P_t_v .* P_r_v;
-
+        %        rev_map = B_T.get_band( b, o ).*B_R.get_band( b, o );
+        %        P_rev = P_rev.set_band( b, o, log(1 - P_t_v .* P_r_v .* (rev_map<0) + epsilon) );
+        %        pp_rev = max( 0, 1-(local_correlation( test, ref, metric_par.pix_per_deg )/2+0.5) );
+        %        pp_rev = (local_correlation( test, ref, metric_par.pix_per_deg ) < 0.05) .* P_t_v .* P_r_v;
+        
         % Contrast reversal is disabled in this version - this measures is
         % unreliable because of local interference within the band
         pp_rev = zeros(size(test));
-        P_rev = P_rev.set_band( b, o, log(1 - pp_rev ) );        
+        P_rev = P_rev.set_band( b, o, log(1 - pp_rev ) );
     end
 end
 
@@ -704,40 +767,40 @@ R.loss = imopen( R.loss, strel('disk', 3) );
 R.ampl = imopen( R.ampl, strel('disk', 3) );
 
 %     function P = local_correlation( x, y, pix_per_deg )
-%         
+%
 %         sigma = 4; %0.25*pix_per_deg;
-%         
+%
 %         mx = fast_gauss( x, sigma );
 %         my = fast_gauss( y, sigma );
-%         
+%
 %         sx = sqrt( fast_gauss( x.^2, sigma ) - mx.^2 );
 %         sy = sqrt( fast_gauss( y.^2, sigma ) - my.^2 );
-%         
+%
 %         P = fast_gauss( (x-mx).*(y-my), sigma ) ./ (sx.*sy);
-%         
+%
 %     end
 
 %     function y = norm_pow( x, e )
 %         y = (abs(x)/band_norm).^e * band_norm;
 %     end
-% 
+%
 %     function P_map_corr = spatial_pooling( P_map, pix_per_deg )
 %         A = estimate_area( P_map, pix_per_deg );
-%         
+%
 %         a0 = 114;
 %         f0 = 0.65;
 %         f = 4;
-%         a_b = pi*(1/f)^2;        
-%         
+%         a_b = pi*(1/f)^2;
+%
 %         C = sqrt((A*f^2) ./ (a0 + A*f0 + A*f^2)) / sqrt((a_b*f^2) ./ (a0 + a_b*f0 + a_b*f^2));
-%         
+%
 %         P_map_corr = clamp( P_map.*C, 0, 1 );
-%         
+%
 %     end
-% 
+%
 %     function A = estimate_area( P_map, pix_per_deg )
 %         sigma = 1*pix_per_deg;
-%         A = fast_gauss( P_map, sigma, false, 0 ) / pix_per_deg.^2;        
+%         A = fast_gauss( P_map, sigma, false, 0 ) / pix_per_deg.^2;
 %     end
 
     function P = psych_func( contrast )
@@ -766,8 +829,29 @@ if( ~metric_par.disable_lowvals_warning )
     if( max(img(:)) <= 1 )
         warning( 'hdrvdp:lowvals', [ 'The images contain very low physical values, below 1 cd/m^2. ' ...
             'The passed values are most probably not scaled in absolute units, as requied for this color encoding. ' ...
-            'See ''doc hdrvdp'' for details. To disable this wanrning message, add option { ''disable_lowvals_warning'', ''true'' }.' ] );
+            'See ''doc hdrvdp'' for details. To disable this warning message, add option { ''disable_lowvals_warning'', ''true'' }.' ] );
     end
+end
+
+end
+
+
+function RGB_out = fix_out_of_gamut( RGB_in, metric_par )
+% Report if any color are out of native color gamut and clamp them
+
+min_v = 1e-6;
+clamp_pix = nnz( any( RGB_in < min_v, 3 ) );
+total_pix = size(RGB_in,1)*size(RGB_in,2);
+if clamp_pix > 0
+    if ~metric_par.disable_lowvals_warning && (clamp_pix/total_pix>=0.01)
+        warning( 'hdrvdp:lowvals', cat( 2, 'Image contains values that are out of the native colour gamut of the display. ', ...
+        sprintf( '%.2f percent of pixels will be clamped. ', clamp_pix/total_pix*100 ), ...
+        'Consider using different "rgb_display" or "native" color space. ', ...
+        'To disable this warning message, add option { ''disable_lowvals_warning'', ''true'' }.' ) );
+    end
+    RGB_out = max( RGB_in, min_v );
+else
+    RGB_out = RGB_in;
 end
 
 end
