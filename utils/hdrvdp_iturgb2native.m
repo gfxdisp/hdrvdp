@@ -27,6 +27,9 @@ switch itu_standard
         M_iturgb2xyz = [0.6370, 0.1446, 0.1689;
                0.2627, 0.6780, 0.0593;
                0.0000, 0.0281, 1.0610];           
+    case 'xyz'
+        M_iturgb2xyz = eye(3);
+        
     otherwise
         error( 'Unknown RGB color space' );        
 end

@@ -76,24 +76,28 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % transform, which assumes the peak luminance of 80 cd/m^2 and 1 cd/m^2
 % black level. The maximum pixel value must be 1 (not 256).
 % For more flexible display model, use hdrvdp_gog_display_model().
-% If not specified, 'spectral_emission' is set to 'led-lcd' when using this
+% If not specified, 'rgb_display' is set to 'led-lcd' when using this
 % color space.
 %
 % 'rgb-bt.709' - linear RGB colour space with BT.709 primaries. This is a
 % standard colour spaces used for HD content and most monitors. sRGB colour
 % space is using the same primaries.
-% If not specified, 'spectral_emission' is set to 'led-lcd' when using this
+% If not specified, 'rgb_display' is set to 'led-lcd' when using this
 % color space.
 %
 % 'rgb-bt.2020' - linear RGB colour space with BT.2020 primaries. This is a
 % standard colour spaces used for HDR content.
-% If not specified, 'spectral_emission' is set to 'oled' when using this
+% If not specified, 'rgb_display' is set to 'oled' when using this
 % color space.
+%
+% 'rgb-native' - native linear RGB color space of the specified display. 
+% If this color encoding is used, you must specify 'rgb_display' option
+% (see below).
 %
 % 'XYZ' - input image is provided as ABSOLUTE trichromatic color values in
 % CIE XYZ (1931) color space. The Y channel must be equal luminance in
 % cd/m^2.
-% If not specified, 'spectral_emission' is set to 'oled' when using this
+% If not specified, 'rgb_display' is set to 'oled' when using this
 % color space.
 %
 % Important note on using linear color spaces: 'rgb-bt.709', 'rgb-bt.2020',
@@ -145,7 +149,10 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %        crt - [depreciated] a typical CRT display
 %        ccfl-lcd - [depreciated] an LCD display with CCFL backlight
 %     If the option is left unspecified, either led-lcd or oled will be used,
-%     depending on the selected color encoding (see above).
+%     depending on the selected color encoding (see above). Note that if 
+%     the image contains colors that are out of color gamut of the
+%     specified display, those colors will be clamped and a warning message
+%     will be shown if at least 1% of the pixels was clipped. 
 %
 % The following are the most important options used to fine-tune and calibrate
 % HDR-VDP:
@@ -326,12 +333,18 @@ switch lower( metric_par.color_encoding )
             metric_par.rgb_display = 'oled';
         end
         check_if_values_plausible( test(:,:,2), metric_par );
+    case 'rgb-native'
+        if( img_channels ~= 3 )
+            error( 'Exactly 3 color channels must be provided for "rgb-native" color encoding' );
+        end
+        if ~isfield( metric_par, 'rgb_display' )
+            error( '"rgb_display" option must be specified when using "rgb-native" color encoding' );
+        end
+        check_if_values_plausible( test(:,:,2), metric_par );
     case 'xyz'
         if( img_channels ~= 3 )
             error( 'Exactly 3 color channels must be provided for "XYZ" color encoding' );
         end
-        test = xyz2rgb( test );
-        reference = xyz2rgb( reference );
         if ~isfield( metric_par, 'rgb_display' )
             metric_par.rgb_display = 'oled';
         end
@@ -398,6 +411,9 @@ switch lower( metric_par.color_encoding )
         
     case { 'rgb-bt.709', 'srgb-display' }
         M_itu2native = hdrvdp_iturgb2native( 'rgb-bt.709', IMG_E );
+
+    case 'xyz'
+        M_itu2native = hdrvdp_iturgb2native( 'xyz', IMG_E );
 end
 if ~isempty( M_itu2native )
     test = fix_out_of_gamut( hdrvdp_colorspace_transform( test, M_itu2native ), metric_par );
@@ -671,19 +687,6 @@ RGB(sRGB>thr) = ((sRGB(sRGB>thr)+a)/(1+a)).^2.4;
 RGB = 99*RGB + 1;
 
 end
-
-function RGB = xyz2rgb( XYZ )
-% Transform image color space using matrix M
-% dest = M * src
-
-M = [ 3.240708 -1.537259 -0.498570;
-    -0.969257  1.875995  0.041555;
-    0.055636 -0.203996  1.057069 ];
-
-RGB = reshape( (M * reshape( XYZ, [size(XYZ,1)*size(XYZ,2) 3] )')', ...
-    [size(XYZ,1) size(XYZ,2) 3] );
-end
-
 
 function R = civdm( B_T, B_R, CSF, metric_par )
 % This is the adaptation of the dynamic range independent quality metric to
