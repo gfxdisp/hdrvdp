@@ -44,7 +44,7 @@ end
 % =================================
 % Precompute
 %
-% precompute common variables and structures or take them from cache
+% precompute common variables and structures or take them from the cache
 % =================================
 
 width = size(img,2);

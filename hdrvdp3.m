@@ -6,20 +6,16 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % Parameters:
 %   task - the task for which the metric should predict. The options are:
 %     'side-by-side' - side-by-side comparison of two images
-%     'flicker' - the comparison of two images shown interchangibly for 0.5
-%                 second
-%     'detection' - detection of a single difference in
-%                 multiple-alternative-forced-choice task
+%     'flicker' - the comparison of two images shown in the same place and 
+%                 swapped every 0.5 second.                 
+%     'detection' - detection of a single difference in 
+%                 multiple-alternative-forced-choice task.
 %     'quality' - prediction of image quality
-%     'civdm' - contrast invariant visual difference metric,  (compares LDR
-%               and HDR for instance). This is a modern implementation of
-%               the dynamic range independent metric from: 
-%          T. O. Aydin, R. Mantiuk, K. Myszkowski, and H.-P. Seidel, 
-%          “Dynamic range independent image quality assessment,” 
-%          ACM Trans. Graph. (Proc. SIGGRAPH), vol. 27, no. 3, p. 69, 2008.%                 
+%     'civdm' - contrast invariant visual difference metric that can compare LDR
+%               and HDR images. See CIVDM section below. 
 %            
-%   test - image to be tested (e.g. with distortions)
-%   reference - reference image (e.g. without distortions)
+%   test - image to be tested (e.g. with distortions) 
+%   reference - reference image (e.g. without distortions) 
 %   color_encoding - color representation for both input images. See below.
 %   pixels_per_degree - visual resolution of the image. See below.
 %   options - cell array with { 'option', value } pairs. See the list of options
@@ -98,6 +94,7 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % degree parameter.
 %
 % OPTIONS:
+%
 % The options must be given as name-value pairs in a cell array.
 % Default values are given in square brackets.
 %
@@ -129,15 +126,55 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %   'mask_p' - excitation of the visual contrast masking model
 %   'mask_q' - inhibition of the visual contrast masking model
 %
+% CIVDM
+%
+% When the "target" parametyer is set to 'civdm', the metric runs a modern
+% implementation of the dynamic range independent metric from: 
+%
+% T. O. Aydin, R. Mantiuk, K. Myszkowski, and H.-P. Seidel, 
+% "Dynamic range independent image quality assessment" 
+% ACM Trans. Graph. (Proc. SIGGRAPH), vol. 27, no. 3, p. 69, 2008.                 
+%
+% The dynamic range independent metric can compare HDR and SDR images and
+% can be used to evaluate tone-mapping or inverse-tone-mapping. Note that
+% this implementation is different from the one presented in the original
+% paper in a few aspects:
+% - "contrast reversal" map is disabled (always returns 0s) because it
+%   prooved to be unreliable predictor of artifacts. 
+% - the detection model is build on a newer HDR-VDP architecture. The
+%   original metric was based on HDR-VDP 1.0
+% - the results are processed by morfological openning operator to
+%   eliminate spurious predictions (artifact of multi-scale decomposition).
+%
 % EXAMPLE:
+%
 % The following example creates a luminance ramp (gradient), distorts it
 % with a random noise and computes detection probabilities using HDR-VDP.
+% More examples can be found in the "examples" foder. 
 %
+% %The reference image is a luminance gradient from 0.1 to 1000 cd/m^2
 % reference = logspace( log10(0.1), log10(1000), 512 )' * ones( 1, 512 );
-% test = reference .* (1 + (rand( 512, 512 )-0.5)*0.1);
-% res = hdrvdp( test, reference, 'luminance', 30, { 'surround_l', 13 } );
+%
+% % The test image is the reference image with added relative (multiplicative)
+% % noise. 
+% noise_contrast = 0.05;
+% test = reference .* (1 + (rand( 512, 512 )-0.5)*2*noise_contrast);
+%
+% % Find the angular resolution in pixels per visual degree:
+% % 24" HD monitor seen from 0.5 meters
+% ppd = hdrvdp_pix_per_deg( 30, [1920 1200], 0.5 );
+%
+% % Find the detection threshold for two images shown side by size. The
+% % images are shown on the background of 13 cd/m^2. Note that "test" and 
+% % "reference" images contain absolute luminance in cd/m^2 (nit). 
+% res = hdrvdp3( 'side-by-side', test, reference, 'luminance', ppd, { 'surround', 13 } );
+%
 % clf;
-% imshow( hdrvdp_visualize( res.P_map, test ) );
+%
+% % Show the visualization of the differences. Note that the noise is more
+% % visible in the brighter part (bottom of the image). 
+% imshow( hdrvdp_visualize( 'pmap', res.P_map ) );
+
 %
 % BUGS and LIMITATIONS:
 %
@@ -293,7 +330,7 @@ elseif( isfield( metric_par, 'rgb_display' ) )
 elseif( img_channels == 1 )
     [tmp, IMG_E] = load_spectral_resp( 'd65.csv' );
 else
-    error( '"spectral_emissiom" option needs to be specified' );
+    error( '"spectral_emission" option needs to be specified' );
 end
 
 if( img_channels == 1 && size(IMG_E,2)>1 )
@@ -646,8 +683,15 @@ for b = 1:B_T.band_count()
         %        DD{b} = (P_r_v + P_t_iv);
         P_loss = P_loss.set_band( b, o, log(1 - P_r_v .* P_t_iv + epsilon) );
         P_ampl = P_ampl.set_band( b, o, log(1 - P_r_iv .* P_t_v + epsilon) );
-        rev_map = B_T.get_band( b, o ).*B_R.get_band( b, o );
-        P_rev = P_rev.set_band( b, o, log(1 - P_t_v .* P_r_v .* (rev_map<0) + epsilon) );
+%        rev_map = B_T.get_band( b, o ).*B_R.get_band( b, o );
+%        P_rev = P_rev.set_band( b, o, log(1 - P_t_v .* P_r_v .* (rev_map<0) + epsilon) );
+%        pp_rev = max( 0, 1-(local_correlation( test, ref, metric_par.pix_per_deg )/2+0.5) );
+%        pp_rev = (local_correlation( test, ref, metric_par.pix_per_deg ) < 0.05) .* P_t_v .* P_r_v;
+
+        % Contrast reversal is disabled in this version - this measures is
+        % unreliable because of local interference within the band
+        pp_rev = zeros(size(test));
+        P_rev = P_rev.set_band( b, o, log(1 - pp_rev ) );        
     end
 end
 
@@ -655,9 +699,46 @@ R.loss = 1-exp(-abs(P_loss.reconstruct()));
 R.ampl = 1-exp(-abs(P_ampl.reconstruct()));
 R.rev = 1-exp(-abs(P_rev.reconstruct()));
 
-    function y = norm_pow( x, e )
-        y = (abs(x)/band_norm).^e * band_norm;
-    end
+
+R.loss = imopen( R.loss, strel('disk', 3) );
+R.ampl = imopen( R.ampl, strel('disk', 3) );
+
+%     function P = local_correlation( x, y, pix_per_deg )
+%         
+%         sigma = 4; %0.25*pix_per_deg;
+%         
+%         mx = fast_gauss( x, sigma );
+%         my = fast_gauss( y, sigma );
+%         
+%         sx = sqrt( fast_gauss( x.^2, sigma ) - mx.^2 );
+%         sy = sqrt( fast_gauss( y.^2, sigma ) - my.^2 );
+%         
+%         P = fast_gauss( (x-mx).*(y-my), sigma ) ./ (sx.*sy);
+%         
+%     end
+
+%     function y = norm_pow( x, e )
+%         y = (abs(x)/band_norm).^e * band_norm;
+%     end
+% 
+%     function P_map_corr = spatial_pooling( P_map, pix_per_deg )
+%         A = estimate_area( P_map, pix_per_deg );
+%         
+%         a0 = 114;
+%         f0 = 0.65;
+%         f = 4;
+%         a_b = pi*(1/f)^2;        
+%         
+%         C = sqrt((A*f^2) ./ (a0 + A*f0 + A*f^2)) / sqrt((a_b*f^2) ./ (a0 + a_b*f0 + a_b*f^2));
+%         
+%         P_map_corr = clamp( P_map.*C, 0, 1 );
+%         
+%     end
+% 
+%     function A = estimate_area( P_map, pix_per_deg )
+%         sigma = 1*pix_per_deg;
+%         A = fast_gauss( P_map, sigma, false, 0 ) / pix_per_deg.^2;        
+%     end
 
     function P = psych_func( contrast )
         P = 1.0 - exp( -(abs(a*contrast)).^pf);
