@@ -195,6 +195,8 @@ switch( task )
         metric_par.do_spatial_total_pooling = false;
         
     case 'flicker'
+        % Fitted to compression_flicker dataset 
+        % stdout_marking_flicker_peak_mask
         metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.32048532335;
         metric_par.mask_self=0.608246738634;
         metric_par.mask_xn=-2.7514665898;

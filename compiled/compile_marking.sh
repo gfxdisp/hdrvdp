@@ -37,14 +37,18 @@ $MCC ${dest}.m \
     -I ${pfstools_dir} \
     -I ${toolbox_dir}/metric_batch_utils \
     -I ${hdrvdp_dir} \
+    -I ${hdrvdp_dir}/utils \
+    -I ${hdrvdp_dir}/data \
     -I ${hdrvdp_dir}/matlabPyrTools_1.4_fixed  \
     -a for_each_test.m \
-    -a ${hdrvdp_dir}/emission_spectra_ccfl-lcd.csv \
-    -a ${hdrvdp_dir}/emission_spectra_crt.csv \
-    -a ${hdrvdp_dir}/emission_spectra_led-lcd.csv \
-    -a ${hdrvdp_dir}/d65.csv \
-    -a ${hdrvdp_dir}/log_cone_smith_pokorny_1975.csv \
-    -a ${hdrvdp_dir}/cie_scotopic_lum.txt \
+    -a ${hdrvdp_dir}/data/emission_spectra_ccfl-lcd.csv \
+    -a ${hdrvdp_dir}/data/emission_spectra_crt.csv \
+    -a ${hdrvdp_dir}/data/emission_spectra_led-lcd.csv \
+    -a ${hdrvdp_dir}/data/emission_spectra_oled.csv \
+    -a ${hdrvdp_dir}/data/d65.csv \
+    -a ${hdrvdp_dir}/data/ciexyz31.csv \
+    -a ${hdrvdp_dir}/data/log_cone_smith_pokorny_1975.csv \
+    -a ${hdrvdp_dir}/data/cie_scotopic_lum.txt \
     -a sp0Filters \
     -a sp3Filters #> /dev/null
 
