@@ -165,17 +165,18 @@ metric_par.steerpyr_filter='sp0Filters';
 
 switch( task )
     case { 'side-by-side', 'sbs' }
-        % Fitted to all datasets using the updated likelihood functions (20/01/2018)
-        % stdout_marking_2018_hdrvdp_all.11292728.out
-        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.11025374333;
-        metric_par.mask_self=1.24206881253;
-        metric_par.mask_xn=-3.90220565414;
+        % Fitted to all datasets using the updated likelihood functions (06/01/2020)
+        % This is a refit after changing spectrap processing pipeline
+        % test_results/marking_2018_hdrvdp_all-4-stdout                
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.06985664248;
+        metric_par.mask_self=1.26828328294;
+        metric_par.mask_xn=-0.840107426263;
         metric_par.mask_xo=-5;
-        metric_par.mask_p=0.50109838973;
+        metric_par.mask_p=0.527916941787;
         metric_par.do_sprob_sum=true;
-        metric_par.mask_q=0.232268777883;
-        metric_par.psych_func_slope=0.337677803715;
-        metric_par.si_sigma=-0.495237472204;
+        metric_par.mask_q=0.16864338698;
+        metric_par.psych_func_slope=0.346080732562;
+        metric_par.si_sigma=-0.465945860567;
         metric_par.do_robust_pdet = true;
         metric_par.do_spatial_total_pooling = false;
 
@@ -195,17 +196,18 @@ switch( task )
         metric_par.do_spatial_total_pooling = false;
         
     case 'flicker'
-        % Fitted to compression_flicker dataset 
-        % stdout_marking_flicker_peak_mask
-        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.32048532335;
-        metric_par.mask_self=0.608246738634;
-        metric_par.mask_xn=-2.7514665898;
+        % Fitted to compression_flicker dataset  (06/01/2020)
+        % This is a refit after changing spectrap processing pipeline
+        % test_results/marking_flicker_peak_mask-1-stdout
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.21285841778;
+        metric_par.mask_self=1.09069351109;
+        metric_par.mask_xn=-1.85831702383;
         metric_par.mask_xo=-5;
-        metric_par.mask_p=0.543582421728;
+        metric_par.mask_p=0.487386230293;
         metric_par.do_sprob_sum=true;
-        metric_par.mask_q=0.393489109511;
+        metric_par.mask_q=0.361826267199;
         metric_par.psych_func_slope=0.337677803715;
-        metric_par.si_sigma=-0.495237472204;        
+        metric_par.si_sigma=-0.495237472204;
         metric_par.do_robust_pdet = true;
         metric_par.do_spatial_total_pooling = false;
 
@@ -224,7 +226,9 @@ switch( task )
         metric_par.steerpyr_filter='sp3Filters';
         
     case 'civdm'
-        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.02526881866;
+        % This is based on the side-by-side fit to the lpyr version of the
+        % HDR-VDP        
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.02526881866;        
         metric_par.mask_self=-2.85377854165;
         metric_par.mask_xn=-5;
         metric_par.mask_xo=-5;

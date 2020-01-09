@@ -1,8 +1,13 @@
-HDR-VDP 3.0
+HDR-VDP 3.0.1
+   * The color spectra handling has been updated to map images to the desired color space, such as rec.709 or rec.2020
+   * Added color spectra of modern displays
+
+HDR-VDP 3.0.0
    * HDR-VDP is now configured differently for different tasks, such as 'side-by-side' or 'flicker' comparison
    * Calibrated on the dataset from: http://dx.doi.org/10.1145/3196493, http://visibility-metrics.mpi-inf.mpg.de/
+   * The metric includes age-dependent components from the paper: http://dx.doi.org/10.1002/jsid.623     
    * Added Contrast Invariant Visible Difference Metric (a.k.a.) Dynamic Range Independent Metrics
-      - This metric is not identical to the one in the original paper. 
+      - This metric is not identical to the one in the original paper. See the documentation of hdrvdp3() for details/ 
 
 ? HDR-VDP 2.2.2
    * Added an experimental "cmp_mask" option

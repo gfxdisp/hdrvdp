@@ -31,7 +31,8 @@ prims_xyz = cm_colorspace_transform( prims, M_rgb2020_xyz );
 prims_Yxy = XYZ2Yxy( prims_xyz );
 plot( prims_Yxy(:,2), prims_Yxy(:,3), ':k' );
 
-monitors = { 'ccfl-lcd', 'crt', 'led-lcd', 'oled' };
+%monitors = { 'ccfl-lcd', 'crt', 'led-lcd', 'oled', 'ccfl-lcd-2', 'led-lcd-wcg', 'led-lcd-srgb' };
+monitors = { 'ccfl-lcd-2', 'led-lcd-wcg', 'led-lcd-srgb' };
 
 leg_str = { 'rec709', 'rec2020' };
 
@@ -39,7 +40,7 @@ COLORs = lines( length(monitors) );
 
 for mm=1:length(monitors)
     
-    [lambda, IMG_E] = load_spectra( sprintf( 'emission_spectra_%s.csv', monitors{mm} ) );
+    [lambda, IMG_E] = load_spectral_resp( sprintf( 'emission_spectra_%s.csv', monitors{mm} ) );
     IMG_E = IMG_E * 683.002;
     
     M = hdrvdp_iturgb2native( 'rec2020', IMG_E );

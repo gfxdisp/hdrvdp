@@ -76,32 +76,35 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % transform, which assumes the peak luminance of 80 cd/m^2 and 1 cd/m^2
 % black level. The maximum pixel value must be 1 (not 256).
 % For more flexible display model, use hdrvdp_gog_display_model().
-% If not specified, 'rgb_display' is set to 'led-lcd' when using this
+% If not specified, 'rgb_display' is set to 'led-lcd-srgb' when using this
 % color space.
+%
+% 'rgb-native' - (if unsure, use this encoding for HDR images) native linear 
+% RGB color space of the specified display. 
+% If not specified, 'rgb_display' is set to 'led-lcd-srgb' when using this
+% color encoding. Use this color encoding for typical HDR images, scaled in
+% absolute units (see the note below). The colors will be close to BT.709
+% and, since no color mapping will be done, no colors will be clipped. 
 %
 % 'rgb-bt.709' - linear RGB colour space with BT.709 primaries. This is a
 % standard colour spaces used for HD content and most monitors. sRGB colour
 % space is using the same primaries.
-% If not specified, 'rgb_display' is set to 'led-lcd' when using this
-% color space.
+% If not specified, 'rgb_display' is set to 'led-lcd-srgb' when using this
+% color encoding.
 %
 % 'rgb-bt.2020' - linear RGB colour space with BT.2020 primaries. This is a
 % standard colour spaces used for HDR content.
 % If not specified, 'rgb_display' is set to 'oled' when using this
-% color space.
-%
-% 'rgb-native' - native linear RGB color space of the specified display. 
-% If this color encoding is used, you must specify 'rgb_display' option
-% (see below).
+% color encoding.
 %
 % 'XYZ' - input image is provided as ABSOLUTE trichromatic color values in
 % CIE XYZ (1931) color space. The Y channel must be equal luminance in
 % cd/m^2.
 % If not specified, 'rgb_display' is set to 'oled' when using this
-% color space.
+% color encoding.
 %
-% Important note on using linear color spaces: 'rgb-bt.709', 'rgb-bt.2020',
-% 'XYZ' and 'luminance'.
+% Important note on using linear color spaces: 'rgb-native', 'rgb-bt.709', 
+% 'rgb-bt.2020', 'XYZ' and 'luminance'.
 %
 % The values must be in absolute (not relative) units. This means that if a
 % monitor has a peak brightness of 400 cd/m^2 (nits), the white color of
@@ -144,11 +147,12 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %   'rgb_display' - use this option to specify one of the
 %      predefined emission spectra for typical displays. Available options
 %      are:
-%        led-lcd - an LCD display with an LED backlight (rec.709 gamut)
+%        led-lcd-srgb - an LCD display with an LED backlight (rec.709 gamut)
+%        led-lcd-wcg - an LCD display with an LED backlight (wide color gamut)
 %        oled - an AMOLED display (wide colour gamut)
 %        crt - [depreciated] a typical CRT display
-%        ccfl-lcd - [depreciated] an LCD display with CCFL backlight
-%     If the option is left unspecified, either led-lcd or oled will be used,
+%        ccfl-lcd - an LCD display with CCFL backlight (wide color gamut)
+%     If the option is left unspecified, either led-lcd-srgb or oled will be used,
 %     depending on the selected color encoding (see above). Note that if 
 %     the image contains colors that are out of color gamut of the
 %     specified display, those colors will be clamped and a warning message
@@ -322,7 +326,7 @@ switch lower( metric_par.color_encoding )
             error( 'Exactly 3 color channels must be provided for "rgb-bt.709" color encoding' );
         end
         if ~isfield( metric_par, 'rgb_display' )
-            metric_par.rgb_display = 'led-lcd';
+            metric_par.rgb_display = 'led-lcd-srgb';
         end
         check_if_values_plausible( test(:,:,2), metric_par );
     case 'rgb-bt.2020'
@@ -338,7 +342,7 @@ switch lower( metric_par.color_encoding )
             error( 'Exactly 3 color channels must be provided for "rgb-native" color encoding' );
         end
         if ~isfield( metric_par, 'rgb_display' )
-            error( '"rgb_display" option must be specified when using "rgb-native" color encoding' );
+            metric_par.rgb_display = 'led-lcd-srgb';
         end
         check_if_values_plausible( test(:,:,2), metric_par );
     case 'xyz'

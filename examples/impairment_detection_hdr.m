@@ -27,24 +27,26 @@ ppd = hdrvdp_pix_per_deg( 30, [3840 2160], 0.5 );
 noise = randn(size(I_ref,1),size(I_ref,2)) .* get_luminance( I_ref ) * 0.2;
 I_test_noise = max( I_ref + repmat( noise, [1 1 3] ), 0.0001 );
 
-res_noise_sbs = hdrvdp3( 'side-by-side', I_test_noise, I_ref, 'rgb-bt.709', ppd );
-res_noise_flicker = hdrvdp3( 'flicker', I_test_noise, I_ref, 'rgb-bt.709', ppd );
+res_noise_sbs = hdrvdp3( 'side-by-side', I_test_noise, I_ref, 'rgb-native', ppd );
+res_noise_flicker = hdrvdp3( 'flicker', I_test_noise, I_ref, 'rgb-native', ppd );
 
 % Blur
 
 % Create test image that is blurry
 I_test_blur = imgaussfilt( I_ref, 2 );
 
-res_blur_sbs = hdrvdp3( 'side-by-side', I_test_blur, I_ref, 'rgb-bt.709', ppd, {} );
-res_blur_flicker = hdrvdp3( 'flicker', I_test_blur, I_ref, 'rgb-bt.709', ppd, {} );
+res_blur_sbs = hdrvdp3( 'side-by-side', I_test_blur, I_ref, 'rgb-native', ppd, {} );
+res_blur_flicker = hdrvdp3( 'flicker', I_test_blur, I_ref, 'rgb-native', ppd, {} );
 
 %
 
 % context image to show in the visualization
 I_context = get_luminance( I_ref );
 
+% Visualize images assuming 200 cd/m^2 display
+% This size is not going to be correct because we are using subplot
 gamma = 2.2;
-L_peak = 50;
+L_peak = 200; 
 
 clf
 subplot( 2, 3, 1 );

@@ -8,11 +8,16 @@ The first column contains wavelength in nm. The corresponding three columns cont
 emission_spectra_oled.csv - measured for an OLED display in Oppo 9R smartphone
   - this is a wide color gamut display. It could be used to reproduce images rec.2020 color space.
 
-emission_spectra_led-lcd.csv - measured for IPS LCD display with an LED backlight in LG Nexus 5x smarphone
+emission_spectra_led-lcd-srgb.csv - measured for Acer BM320 IPS LCD display set to the sRGB color gamut
   - the primaries are very close to the rec.709 primaries
 
+emission_spectra_led-lcd-wcg.csv - measured for Acer BM320 IPS LCD display set to the native color gamut
+  - this is a wide color gamut display. It could be used to reproduce images rec.2020 color space.
 
-The other emission spectra are historical. Their gamuts do not cover rec.709 so please use with care. 
+emission_spectra_ccfl-lcd.csv - measured for Hazro HZ27WB 27" LCD with CCFL backlight
+  - this is a wide color gamut display. It could be used to reproduce images rec.2020 color space.
+
+The other emission spectra are historical. Their gamuts do not cover rec.709 so please use them with care. 
 
 
 Cone fundamentals and CMF
