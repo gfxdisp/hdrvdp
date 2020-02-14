@@ -5,7 +5,6 @@ if ~exist( 'hdrvdp3', 'file' )
 end
 
 
-
 ppd = 40;
 
 %% Test 1: two same images
@@ -26,7 +25,7 @@ res = hdrvdp3( 'civdm', getCornsweet(sz,1,0.5), getCornsweet(sz,100,0.5), 'lumin
 
 civdm_map = hdrvdp_visualize( 'civdm', res.civdm );
 
-pfsview( 'Test image at 0.1 cd/m^2, reference at 100 cd/m^2', civdm_map );
+pfsview( 'Made darker', civdm_map );
 
 %% Test 3: Test image at 100 cd/m^2, reference at 0.1 cd/m^2
 
@@ -36,7 +35,7 @@ res = hdrvdp3( 'civdm', getCornsweet(sz,100,0.5), getCornsweet(sz,0.1,0.5), 'lum
 
 civdm_map = hdrvdp_visualize( 'civdm', res.civdm );
 
-pfsview( 'Test image at 100 cd/m^2, reference at 0.1 cd/m^2', civdm_map );
+pfsview( 'Made brighter', civdm_map );
 
 
 %% Test 4: Contrast reduced

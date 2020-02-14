@@ -262,7 +262,6 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 % SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-
 if( any( size(test) ~= size(reference) ) )
     error( 'reference and test images must be the same size' );
 end
@@ -445,6 +444,8 @@ switch( metric_par.ms_decomp )
         metric_par.mult_scale = hdrvdp_spyr( metric_par.steerpyr_filter );
     case 'lpyr'
         metric_par.mult_scale = hdrvdp_lpyr( );
+    case 'lpyr_dec'
+        metric_par.mult_scale = hdrvdp_lpyr_dec( );
     otherwise
         error( 'Unknown multiscale decomposition "%s"', metric_par.ms_decomp );
 end
@@ -700,7 +701,8 @@ function R = civdm( B_T, B_R, CSF, metric_par )
 pf = 10.^metric_par.psych_func_slope;
 a = (-log(0.5)).^(1/pf);
 
-c_sep = 0.6; % separation between visible and invisible in log10 units
+%c_sep = 0.6; % separation between visible and invisible in log10 units
+c_sep = 0; %0.3; % separation between visible and invisible in log10 units
 
 c_vis = 10^(c_sep/2);  % contrast considered as visible
 c_invis = 10^(-c_sep/2); % contrast considered as invisible
@@ -720,32 +722,38 @@ for b = 1:B_T.band_count()
     
     for o=1:B_T.orient_count(b)
         
-        % Skip base-band
-        if( b == B_T.band_count() )
+        % Skip base-band and frequencies <= 2cpd 
+        if( b == B_T.band_count() || B_T.band_freqs(b)<=2 )
             test = B_T.get_band(b,o);
             P_loss = P_loss.set_band( b, o, zeros(size(test)) );
             P_ampl = P_ampl.set_band( b, o, zeros(size(test)) );
             P_rev = P_rev.set_band( b, o, zeros(size(test)) );
             continue;
         end
-        
-        if( b == B_T.orient_count(b) )
-            % base band
-            N_nCSF = 1;
-        else
-            N_nCSF = (1./CSF_b);
-        end
+
+        N_nCSF = (1./CSF_b);
         
         test = B_T.get_band(b,o);
         ref = B_R.get_band(b,o);
         
+        % Dilation helps to reduce false predictions due to the size of the
+        % band-bass filter. 
+        test_dil = imdilate( abs(test), strel('disk', 3*2^(b-1)) );
+        ref_dil = imdilate( abs(ref), strel('disk', 3*2^(b-1)) );
+        
         epsilon = 1e-8;
+        P_thr = 0.5;
         % P of test visible = (1-exp(-c))
         P_t_v = psych_func(test./N_nCSF/c_vis);
-        P_t_iv = 1-psych_func(test./N_nCSF/c_invis);
+        P_t_v(P_t_v<P_thr) = 0;
+        P_t_iv = 1-psych_func(test_dil./N_nCSF/c_invis);
+        P_t_iv(P_t_iv<P_thr) = 0;
+                        
         
         P_r_v = psych_func(ref./N_nCSF/c_vis);
-        P_r_iv = 1-psych_func(ref./N_nCSF/c_invis);
+        P_r_v(P_r_v<P_thr) = 0;
+        P_r_iv = 1-psych_func(ref_dil./N_nCSF/c_invis);
+        P_r_iv(P_r_iv<P_thr) = 0;
         
         % To get actual probability (for debugging)
         % pfsview( 1-exp(P_t_v) )
@@ -770,8 +778,8 @@ R.ampl = 1-exp(-abs(P_ampl.reconstruct()));
 R.rev = 1-exp(-abs(P_rev.reconstruct()));
 
 
-R.loss = imopen( R.loss, strel('disk', 3) );
-R.ampl = imopen( R.ampl, strel('disk', 3) );
+%R.loss = imopen( R.loss, strel('disk', 3) );
+%R.ampl = imopen( R.ampl, strel('disk', 3) );
 
 %     function P = local_correlation( x, y, pix_per_deg )
 %

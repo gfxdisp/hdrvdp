@@ -344,31 +344,10 @@ csf_bb = hdrvdp_ncsf( rho_bb, L_mean, metric_par );
 if( bb_padvalue == -1 )
     bb_padvalue = mean(BB(:));
 end
-    
-%bands.pyr(pyrBandIndices(bands.pind,sum(bands.sz))) = fast_conv_fft( BB, csf_bb, bb_padvalue );
+
+% Modulate the base band by the CSF in the Fourier domain
+% Note that the base-band is not weighted by the CSF later in the code.
 bands = bands.set_band( bands.band_count(), 1, fast_conv_fft( BB, csf_bb, bb_padvalue ) );
-
-if( 0 )
-for b=1:length(bands.sz)
-    for o=1:bands.sz(b)
-   
-        b_ind = sum(bands.sz(1:(b-1)))+o;
-        BB = pyrBand( bands.pyr, bands.pind, b_ind );
-        rho_bb = create_cycdeg_image( size(BB)*2, band_freq(b)*4 );
-        csf_bb = hdrvdp_csf( rho_bb, L_mean, metric_par );
-    
-        if ischar( metric_par.pad_value )
-            pad_value = metric_par.pad_value;
-        else
-            pad_value = metric_par.pad_value(1);
-        end
-                
-        bands.pyr(pyrBandIndices(bands.pind,b_ind)) = fast_conv_fft( BB, csf_bb, pad_value );
-
-    end
-    
-end
-end
 
 
     function item = cache_get( item_name, item_signature, compute_func )

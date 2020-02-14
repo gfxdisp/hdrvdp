@@ -37,7 +37,9 @@ for kk=1:length(I_tmo)
     % luminance of 200 cd/m^2
     Y_tone_mapped = hdrvdp_gog_display_model( I_tmo{kk}, 200 );
     
+    tic;
     res{kk} = hdrvdp3( 'civdm', Y_tone_mapped, I_hdr, 'rgb-native', ppd );
+    toc
    
     vis{kk} = hdrvdp_visualize( 'civdm', res{kk}.civdm, I_hdr );
 end
