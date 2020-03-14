@@ -457,7 +457,6 @@ end
 
 band_freq = B_T.get_freqs();
 
-L_adapt = (L_adapt_test + L_adapt_reference)./2;
 
 % precompute CSF
 CSF.csf_la = logspace( -5, 5, 256 );
@@ -467,7 +466,8 @@ CSF.S = zeros( length(CSF.csf_la), B_T.band_count() );
 for b=1:B_T.band_count()
     CSF.S(:,b) = hdrvdp_ncsf( band_freq(b), CSF.csf_la', metric_par );
 end
-CSF.log_La = log10(clamp( L_adapt, CSF.csf_la(1), CSF.csf_la(end) ));
+L_mean_adapt = (L_adapt_test + L_adapt_reference)./2;
+log_La = log10(clamp( L_mean_adapt, CSF.csf_la(1), CSF.csf_la(end) ));
 
 %log_La = log10(clamp( L_adapt, csf_la(1), csf_la(end) ));
 
@@ -500,7 +500,7 @@ for b = 1:B_T.band_count()
         mask_xo = mask_xo + mutual_masking( b, o );
     end
     
-    log_La_rs = clamp( imresize(CSF.log_La,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
+    log_La_rs = clamp( imresize(log_La,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
     
     % per-pixel contrast sensitivity
     CSF_b = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_rs );
@@ -637,7 +637,7 @@ res.Q = 100-Q;
 %res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
 
 if( metric_par.do_civdm )
-    res.civdm = civdm( B_T, B_R, CSF, metric_par );
+    res.civdm = civdm( B_T, L_adapt_test, B_R, L_adapt_reference, CSF, metric_par );
 end
 
 if( metric_par.do_quality_raw_data )
@@ -693,32 +693,34 @@ RGB = 99*RGB + 1;
 
 end
 
-function R = civdm( B_T, B_R, CSF, metric_par )
+function R = civdm( B_T, L_adapt_test, B_R, L_adapt_reference, CSF, metric_par )
 % This is the adaptation of the dynamic range independent quality metric to
 % HDR-VDP-2. It is rebranded as a Contrast Invariant Visibility
 % Difference Metric to avoid confusion with the original paper.
 
-pf = 10.^metric_par.psych_func_slope;
-a = (-log(0.5)).^(1/pf);
+%pf = 10.^metric_par.psych_func_slope;
+%a = (-log(0.5)).^(1/pf);
 
 %c_sep = 0.6; % separation between visible and invisible in log10 units
-c_sep = 0; %0.3; % separation between visible and invisible in log10 units
+%c_sep = 0; %0.3; % separation between visible and invisible in log10 units
 
-c_vis = 10^(c_sep/2);  % contrast considered as visible
-c_invis = 10^(-c_sep/2); % contrast considered as invisible
+%c_vis = 10^(c_sep/2);  % contrast considered as visible
+%c_invis = 10^(-c_sep/2); % contrast considered as invisible
 
 
 P_loss = B_T;
 P_ampl = B_T;
 P_rev = B_T;
 
-for b = 1:B_T.band_count()
-    
-    %band_norm = 2^(b-1); % = 1/n_f from the paper
-    
-    log_La_rs = clamp( imresize(CSF.log_La,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
-    % per-pixel contrast sensitivity
-    CSF_b = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_rs );
+for b = 1:B_T.band_count()        
+
+    % per-pixel contrast sensitivity, separate for test and reference
+    % images as they can differ in the absolute luminance
+    log_La_test_rs = clamp( imresize(L_adapt_test,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );    
+    CSF_b_test = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_test_rs );
+
+    log_La_ref_rs = clamp( imresize(L_adapt_reference,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );    
+    CSF_b_ref = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_ref_rs );
     
     for o=1:B_T.orient_count(b)
         
@@ -730,8 +732,6 @@ for b = 1:B_T.band_count()
             P_rev = P_rev.set_band( b, o, zeros(size(test)) );
             continue;
         end
-
-        N_nCSF = (1./CSF_b);
         
         test = B_T.get_band(b,o);
         ref = B_R.get_band(b,o);
@@ -744,15 +744,16 @@ for b = 1:B_T.band_count()
         epsilon = 1e-8;
         P_thr = 0.5;
         % P of test visible = (1-exp(-c))
-        P_t_v = psych_func(test./N_nCSF/c_vis);
+        
+        P_t_v = psych_func(test.*CSF_b_test);
         P_t_v(P_t_v<P_thr) = 0;
-        P_t_iv = 1-psych_func(test_dil./N_nCSF/c_invis);
+        P_t_iv = 1-psych_func(test_dil.*CSF_b_test);
         P_t_iv(P_t_iv<P_thr) = 0;
                         
         
-        P_r_v = psych_func(ref./N_nCSF/c_vis);
+        P_r_v = psych_func(ref.*CSF_b_ref);
         P_r_v(P_r_v<P_thr) = 0;
-        P_r_iv = 1-psych_func(ref_dil./N_nCSF/c_invis);
+        P_r_iv = 1-psych_func(ref_dil.*CSF_b_ref);
         P_r_iv(P_r_iv<P_thr) = 0;
         
         % To get actual probability (for debugging)
