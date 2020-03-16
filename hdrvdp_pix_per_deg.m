@@ -44,7 +44,7 @@ function ppd = hdrvdp_pix_per_deg( display_diagonal_in, resolution, viewing_dist
 % (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 % SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-ar = resolution(1)/resolution(2);
+ar = resolution(1)/resolution(2); % width/height
 
 height_mm = sqrt( (display_diagonal_in*25.4)^2 / (1+ar^2) );
 
