@@ -217,10 +217,10 @@ switch( task )
         metric_par.mask_self=1.6967;
         metric_par.mask_xn=1.3272;
         metric_par.mask_xo=-5;
-        metric_par.mask_p=0.30214;
+        metric_par.mask_p=0.332384;
         metric_par.do_sprob_sum=false;
         metric_par.mask_q=0.053827;
-        metric_par.psych_func_slope=0.31336;
+        metric_par.psych_func_slope=0.388977;
         metric_par.do_robust_pdet = false;
         metric_par.do_spatial_total_pooling = true;
         metric_par.steerpyr_filter='sp3Filters';
