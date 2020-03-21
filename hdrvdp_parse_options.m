@@ -331,8 +331,8 @@ metric_par.csf_params = [ ...
    0.383873   0.800889   3.54104   0.682505   4.94958
    0.929301   0.476505   4.37453   0.750315   5.28678
    metric_par.csf_l02_p1  metric_par.csf_l02_p2  metric_par.csf_l02_p3   metric_par.csf_l02_p4 metric_par.csf_l02_p5
-   metric_par.csf_l20_p1  metric_par.csf_l20_p2  metric_par.csf_l20_p3   metric_par.csf_l02_p4 metric_par.csf_l20_p5
-   metric_par.csf_l150_p1  metric_par.csf_l150_p2  metric_par.csf_l150_p3   metric_par.csf_l02_p4 metric_par.csf_l150_p5 ];
+   metric_par.csf_l20_p1  metric_par.csf_l20_p2  metric_par.csf_l20_p3   metric_par.csf_l20_p4 metric_par.csf_l20_p5
+   metric_par.csf_l150_p1  metric_par.csf_l150_p2  metric_par.csf_l150_p3   metric_par.csf_l150_p4 metric_par.csf_l150_p5 ];
 
 
 metric_par.csf_sa = [metric_par.csf_sa1 metric_par.csf_sa2 metric_par.csf_sa3 metric_par.csf_sa4];

@@ -1,3 +1,6 @@
+(internal) HDR-VDP 3.0.4
+   * Fixed typo in the CSF params
+
 (internal) HDR-VDP 3.0.3
    * Fixed luminance adaptation in civdm to be independent for the test and reference images
 
