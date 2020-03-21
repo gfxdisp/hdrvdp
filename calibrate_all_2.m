@@ -311,4 +311,25 @@ fitseq{t}.extra_options = { 'mask_p', log10(2), 'psych_func_slope', log10(2) };
 t = t+1;
 end
 
-calibrate_metric( @hdrvdp, fitseq, fit_global );
+if 0 
+fitseq{t}.name = 'csf test lpyr';
+fitseq{t}.test_set = { 'modelfest' };
+fitseq{t}.subset = { }; % 'young'
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 3.3208  }; %
+fitseq{t}.extra_options = { 'mask_self', 0.174985050237 ,  'si_sigma', -1.00669599058 ,  'mask_p', -0.397158595141 ,  'mask_q', -0.480439791725 ,  'psych_func_slope', 0.463204328192, ...
+    'mask_xn', -5, 'mask_xo', -5, 'do_masking', true, 'do_mtf', true, 'ms_decomp', 'lpyr', 'si_mode', 'none', 'do_sprob_sum', true  }; % 'aesl_slope_age', -1.0862,
+t = t+1;
+end
+
+
+fitseq{t}.name = 'csf fit';
+fitseq{t}.test_set = { 'modelfest' };
+fitseq{t}.subset = { }; 
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 3.3208, 'psych_func_slope', 0.31336, 'mask_p', 0.30214 }; %
+fitseq{t}.extra_options = {  }; 
+t = t+1;
+
+
+calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );

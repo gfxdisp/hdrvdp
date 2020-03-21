@@ -2271,14 +2271,14 @@ fitseq{t}.extra_options = { 'peak_sensitivity', [ 2.81811 ], ...
 t = t+1;
 end
 
-if( 0 )
+if( 1 )
 fitseq{t}.name = 'mask fit';
 fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
 fitseq{t}.subset = {  };
 fitseq{t}.test_subset = {  };
 fitseq{t}.fit_params = { '*peak_sensitivity', [ 2.91136 3.25655 2.49236 ], ...
-    'mask_self', -1.22389, 'mask_xo', -1.24343, 'mask_xn', -0.802383 };
-fitseq{t}.extra_options = { 'mask_p', 0.296185, 'mask_q', 0.377833 };
+    'mask_self', 0.3, 'mask_xo', 0.1, 'mask_xn', 0 };
+fitseq{t}.extra_options = { };
 t = t+1;
 end
 
@@ -2795,6 +2795,7 @@ t = t+1;
 end
 
 
+if 0
 fitseq{t}.name = 'spatial pooling';
 fitseq{t}.test_set = { 'csfla', 'complexfest', 'rovamo' };
 fitseq{t}.subset = { }; % 'young'
@@ -2802,8 +2803,7 @@ fitseq{t}.test_subset = {  };
 fitseq{t}.fit_params = { '*peak_sensitivity', [3.3208 3.3208 3.3208]  }; %
 fitseq{t}.extra_options = { 'do_mtf', true, 'ms_decomp', 'lpyr', 'si_mode', 'none', 'do_sprob_sum', true  }; % 'aesl_slope_age', -1.0862,
 t = t+1;
+end
 
-
-t = t+1;
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );
