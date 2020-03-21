@@ -212,11 +212,12 @@ switch( task )
         metric_par.do_spatial_total_pooling = false;
 
     case 'detection'
-        % detection_2018_all_orient (2018/06/27)
-        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.59822921759;
-        metric_par.mask_self=1.6967;
-        metric_par.mask_xn=1.3272;
-        metric_par.mask_xo=-5;
+        % Calibration from 2020/03/21
+        % "modelfest" ->  "complexfest", "csfflat", "foley"
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.91558;
+        metric_par.mask_self=2.07313;
+        metric_par.mask_xn=-0.0252088;
+        metric_par.mask_xo=0.198383;
         metric_par.mask_p=0.332384;
         metric_par.do_sprob_sum=false;
         metric_par.mask_q=0.053827;

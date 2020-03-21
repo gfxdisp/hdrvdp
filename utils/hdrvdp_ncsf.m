@@ -42,15 +42,13 @@ S =  par(:,4) .* 1./((1+(par(:,1).*rho).^par(:,2)) .* 1./(1-exp(-(rho/7).^2)).^p
 % Inf if rho == 0
 S(rho<=1e-4) = 0;
 
-
 if( metric_par.do_aesl )
 
     gamma = 10^metric_par.aesl_base;
     sens_loss = 10.^( (10^metric_par.aesl_slope_freq*log2(rho+gamma))*max(0, metric_par.age-24) );
 
-%sens_loss = 10.^( (10^metric_par.aesl_slope_age + 10^metric_par.aesl_slope_freq*log2(max(rho,1)) )*max(0, metric_par.age-24) );    
-S = S./sens_loss;
-
+    %sens_loss = 10.^( (10^metric_par.aesl_slope_age + 10^metric_par.aesl_slope_freq*log2(max(rho,1)) )*max(0, metric_par.age-24) );
+    S = S./sens_loss;
 end
 
 end

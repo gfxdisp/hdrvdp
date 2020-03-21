@@ -26,8 +26,7 @@ classdef hdrvdp_spyr < hdrvdp_multscale
             % We want the minimum frequency the band of 2cpd or higher
             % that is base-band can be 1cpd
             [~,~,lofilt] = eval(ms.steerpyr_filter);
-            pyr_height = maxPyrHt(ms.img_sz,size(lofilt));
-%            pyr_height = min( ceil(log2(ppd))-2, maxPyrHt(ms.img_sz,size(lofilt)) );
+            pyr_height = min( ceil(log2(ppd))-2, maxPyrHt(ms.img_sz,size(lofilt)) );
             ms.band_freqs = 2.^-(0:(pyr_height+1)) * ms.ppd / 2;
                         
             [ms.pyr,ms.pind] = buildSpyr( I, pyr_height, ms.steerpyr_filter );
