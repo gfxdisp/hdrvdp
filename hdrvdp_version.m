@@ -1,6 +1,6 @@
 function ver = hdrvdp_version()
 % Use to query the version of the HDR-VDP
 
-ver = 3.02;
+ver = 3.03;
 
 end

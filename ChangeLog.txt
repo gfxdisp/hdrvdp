@@ -1,4 +1,7 @@
-(internal) HDR-VDP 3.0.2
+(internal) HDR-VDP 3.0.3
+   * Fixed luminance adaptation in civdm to be independent for the test and reference images
+
+(internal) HDR-VDP 3.0.3
    * Redesigned the logic behind civdm so that it should be more robust
    * Fixed a bug in the Contrast Invariant Visible Difference Metric (civdm) preventing a proper use of the CSF
 
