@@ -698,8 +698,8 @@ function R = civdm( B_T, L_adapt_test, B_R, L_adapt_reference, CSF, metric_par )
 % HDR-VDP-2. It is rebranded as a Contrast Invariant Visibility
 % Difference Metric to avoid confusion with the original paper.
 
-%pf = 10.^metric_par.psych_func_slope;
-%a = (-log(0.5)).^(1/pf);
+pf = 10.^metric_par.psych_func_slope;
+a = (-log(0.5)).^(1/pf);
 
 %c_sep = 0.6; % separation between visible and invisible in log10 units
 %c_sep = 0; %0.3; % separation between visible and invisible in log10 units
