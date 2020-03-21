@@ -52,7 +52,15 @@ else
 base_size = 0.5;
 area = (base_size).^2*pi;
 
-S = csf_camliv( rho(:), lum(:), area, 1 );
+%S = csf_camliv( rho(:), lum(:), area, 1 );
+
+sccsf = SCCSF_PostReceptContrast();
+
+D65_LMS = [0.7347    0.3163    0.0208];
+LMS_mean = D65_LMS.* repmat( lum(:), [1 3] );
+
+S = sccsf.sensitivity_coldir( rho(:), LMS_mean, 1, area(:) );
+
 S_peak = hdrvdp_peak_sensitivity( lum(:) );
 S = S./S_peak(:);
 
