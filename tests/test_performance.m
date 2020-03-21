@@ -6,8 +6,8 @@
 %test = pfs_read_luminance( 'threshold_stimuli/rovamo/stimuli/t_34.exr' );
 %reference = pfs_read_luminance( 'threshold_stimuli/rovamo/stimuli/r_34.exr' );
 
-test = pfs_read_luminance( 'threshold_stimuli/nachmias/stimuli/t_08.exr' );
-reference = pfs_read_luminance( 'threshold_stimuli/nachmias/stimuli/ref.exr' );
+test = pfs_read_luminance( '../threshold_stimuli/nachmias/stimuli/t_08.exr' );
+reference = pfs_read_luminance( '../threshold_stimuli/nachmias/stimuli/ref.exr' );
 
 tic
 
