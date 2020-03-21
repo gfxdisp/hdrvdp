@@ -18,6 +18,8 @@ cvi_trans_slope = metric_par.csf_sa(3); % in the paper - p7
 cvi_low_slope = metric_par.csf_sa(4); % in the paper - p8
 
 
-S = metric_par.csf_sa(1) * ( (cvi_sens_drop./la).^cvi_trans_slope+1).^-cvi_low_slope;
+%S = metric_par.csf_sa(1) * ( (cvi_sens_drop./la).^cvi_trans_slope+1).^-cvi_low_slope;
+
+S = hdrvdp_peak_sensitivity( la );
 
 end
