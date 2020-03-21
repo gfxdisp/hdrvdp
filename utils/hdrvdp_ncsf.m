@@ -28,7 +28,7 @@ function S = hdrvdp_ncsf( rho, lum, metric_par )
 % ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 % OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-if 1 
+if 0
 
     csf_pars = metric_par.csf_params;
 lum_lut = log10(metric_par.csf_lums);
@@ -46,8 +46,11 @@ S(rho<=1e-4) = 0;
 
 else
 
-base_size = 0.25;
-area = (base_size*1./rho(:)).^2*pi;
+%base_size = 0.25;
+%area = (base_size*1./rho(:)).^2*pi;
+
+base_size = 0.5;
+area = (base_size).^2*pi;
 
 S = csf_camliv( rho(:), lum(:), area, 1 );
 S_peak = hdrvdp_peak_sensitivity( lum(:) );
