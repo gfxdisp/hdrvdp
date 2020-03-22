@@ -214,7 +214,7 @@ switch( task )
     case 'detection'
         % Calibration from 2020/03/21
         % "modelfest" ->  "complexfest", "csfflat", "foley"
-        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.91558;
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.1;
         metric_par.mask_self=2.07313;
         metric_par.mask_xn=-0.0252088;
         metric_par.mask_xo=0.198383;
