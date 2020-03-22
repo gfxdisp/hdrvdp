@@ -338,7 +338,7 @@ band_freq = bands.get_freqs();
 
 % I wish to know why sqrt(2) works better, as it should be 2
 %rho_bb = create_cycdeg_image( size(BB)*2, band_freq(end)*2*sqrt(2) ); 
-rho_bb = create_cycdeg_image( size(BB)*2, band_freq(end)*2 ); 
+rho_bb = create_cycdeg_image( size(BB)*2, band_freq(end)*2*2 ); 
 csf_bb = hdrvdp_ncsf( rho_bb, L_mean, metric_par );
     
 % pad value must be the same for test and reference images. 
