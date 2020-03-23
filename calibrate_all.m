@@ -2807,7 +2807,7 @@ t = t+1;
 end
 
 
-if( 1 )
+if( 0 )
 fitseq{t}.name = 'modelfest fit csf_camliv';
 fitseq{t}.test_set = { 'modelfest' };
 fitseq{t}.subset = { }; % 'young'
@@ -2825,6 +2825,16 @@ fitseq{t}.test_subset = {  };
 fitseq{t}.fit_params = { '*peak_sensitivity', [ 2.91136 3.25655 2.49236 ], ...
     'mask_self', 1, 'mask_xo', 1, 'mask_xn', 0.5, 'mask_q', 0.377833 };
 fitseq{t}.extra_options = {  };
+t = t+1;
+end
+
+if( 1 )
+fitseq{t}.name = 'modelfest fit no_pu';
+fitseq{t}.test_set = { 'modelfest' };
+fitseq{t}.subset = { }; % 'young'
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'sensitivity_correction', -2, 'mask_p', 0.332384,  'psych_func_slope', 0.388977  }; %
+fitseq{t}.extra_options = {  }; % 'aesl_slope_age', -1.0862,
 t = t+1;
 end
 

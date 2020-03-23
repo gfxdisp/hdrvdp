@@ -59,10 +59,10 @@ sccsf = SCCSF_PostReceptContrast();
 D65_LMS = [0.7347    0.3163    0.0208];
 LMS_mean = D65_LMS.* repmat( lum(:), [1 3] );
 
-S = sccsf.sensitivity_coldir( rho(:), LMS_mean, 1, area(:) );
+S = sccsf.sensitivity_coldir( rho(:), LMS_mean, 1, area(:) ) * 10.^metric_par.sensitivity_correction;
 
-S_peak = hdrvdp_peak_sensitivity( lum(:) );
-S = S./S_peak(:);
+%S_peak = hdrvdp_peak_sensitivity( lum(:) );
+%S = S./S_peak(:);
 
 S = S ./ hdrvdp_mtf( rho(:), metric_par );
 

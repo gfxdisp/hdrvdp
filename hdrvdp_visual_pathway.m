@@ -259,6 +259,7 @@ end
 
 %La = mean( L_adapt(:) );
 
+if 0
 P_LMR = zeros(height, width, 4);
 %surround_P_LMR = zeros(1,4);
 for k=[1:2 4] % ignore S - does not influence luminance   
@@ -276,6 +277,14 @@ for k=[1:2 4] % ignore S - does not influence luminance
 %    surround_P_LMR(ii) = interp1( pn_Y{ph_type}, pn_jnd{ph_type}, ...
 %        log10( clamp(surround_LMSR(k), 10^pn_Y{ph_type}(1), 10^pn_Y{ph_type}(end)) ) );
 end
+
+else
+   
+    % No non-linearity
+    P_LMR = R_LMSR( :, :, [1 2 4] );
+    
+end
+
 
 if( ~metric_par.debug )
     % memory savings for huge images
