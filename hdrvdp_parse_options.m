@@ -215,12 +215,12 @@ switch( task )
         % Calibration from 2020/03/21
         % "modelfest" ->  "complexfest", "csfflat", "foley"
         metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.1;
-        metric_par.mask_self=2.07313;
-        metric_par.mask_xn=-0.0252088;
-        metric_par.mask_xo=0.198383;
+        metric_par.mask_self=3.17585;
+        metric_par.mask_xn=1.25756;
+        metric_par.mask_xo=2.38472;
         metric_par.mask_p=0.467681;
         metric_par.do_sprob_sum=false;
-        metric_par.mask_q=0.053827;
+        metric_par.mask_q=0.340692;
         metric_par.psych_func_slope=0.328659;
         metric_par.do_robust_pdet = false;
         metric_par.do_spatial_total_pooling = true;
