@@ -7,7 +7,7 @@ la_all = repmat( reshape(lum,[1 N]), [length(freq) 1] );
 %base_size = 0.25;
 %area_all = repmat( (base_size./freq).^2*pi, [1 N] );
 
-base_size = 1.5;
+base_size = 0.5;
 area_all = base_size;
 
 %S = csf_camliv( freq_all(:), la_all(:), area_all(:), 1 );
