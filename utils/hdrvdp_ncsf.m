@@ -49,7 +49,7 @@ else
 %base_size = 0.25;
 %area = (base_size*1./rho(:)).^2*pi;
 
-base_size = 0.5;
+base_size = 1.5;
 area = (base_size).^2*pi;
 
 %S = csf_camliv( rho(:), lum(:), area, 1 );

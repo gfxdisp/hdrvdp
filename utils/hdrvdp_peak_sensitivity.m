@@ -1,13 +1,13 @@
 function S = hdrvdp_peak_sensitivity( lum )
 
-freq = logspace( log10(0.5), log10(4), 20 )';
+freq = logspace( log10(0.5), log10(6), 20 )';
 N = length(lum);
 freq_all = repmat( freq, [1 N] );
 la_all = repmat( reshape(lum,[1 N]), [length(freq) 1] );
 %base_size = 0.25;
 %area_all = repmat( (base_size./freq).^2*pi, [1 N] );
 
-base_size = 0.5;
+base_size = 1.5;
 area_all = base_size;
 
 %S = csf_camliv( freq_all(:), la_all(:), area_all(:), 1 );
