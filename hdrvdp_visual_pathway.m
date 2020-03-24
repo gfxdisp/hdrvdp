@@ -347,7 +347,7 @@ band_freq = bands.get_freqs();
 
 % Freq. of the base band (band_freq(end)) *2 to get ppd and again *2 to get
 % the frequency of the next band
-rho_bb = create_cycdeg_image( size(BB)*2, band_freq(end)*2 ); 
+rho_bb = create_cycdeg_image( size(BB)*2, band_freq(end)*2*2 ); 
 csf_bb = hdrvdp_ncsf( rho_bb, L_mean, metric_par );
 csf_bb(1,1) = 0;    
 

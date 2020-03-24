@@ -495,7 +495,8 @@ for b = 1:B_T.band_count()
     
     if( b == B_T.band_count() )
         % base band
-        log_La_rs = 1; %clamp( mean(log_La(:)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
+        
+        log_La_rs = clamp( mean(log_La(:)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
         La_rs = 10.^log_La_rs; % Adaptation luminace
     else    
         log_La_rs = clamp( imresize(log_La,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
