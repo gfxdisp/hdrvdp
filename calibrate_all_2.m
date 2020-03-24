@@ -312,11 +312,11 @@ t = t+1;
 end
 
 
-fitseq{t}.name = 'modelfest fit csf_camliv';
-fitseq{t}.test_set = { 'modelfest' };
-fitseq{t}.subset = { }; % 'young'
+fitseq{t}.name = 'test';
+fitseq{t}.test_set = { 'csfla' };
+fitseq{t}.subset = { 'lowfreq' }; % 'young'
 fitseq{t}.test_subset = {  };
-fitseq{t}.fit_params = { 'peak_sensitivity', 2.3208, 'mask_p', 0.332384,  'psych_func_slope', 0.388977  }; %
+fitseq{t}.fit_params = { 'peak_sensitivity', -1.4 }; %
 fitseq{t}.extra_options = {  }; % 'aesl_slope_age', -1.0862,
 t = t+1;
 
