@@ -1,3 +1,9 @@
+7 August 2015 (released 29 Marched 2020)
+    * This is just an updated release that improves compatibility with newer versions of Matlab. 
+      It is based on the 2015 version of the metric and is relesed as they are delays with v3.0.
+      The predictions of this version should be the same as 2.2.1.
+    * Added 'example' folder with a few example how to run the metric
+
 21 January 2014 HDR-VDP 2.2.1
    * Fixed issue when "Q" varied with image size. Q is now scaled 
      differently: 100 for the best quality and gets lower.
