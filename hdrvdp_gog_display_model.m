@@ -23,6 +23,9 @@ function Y = hdrvdp_gog_display_model( V, Y_peak, contrast, gamma, E_ambient, k_
 % For more details on the GOG display model, see:
 % https://www.cl.cam.ac.uk/~rkm38/pdfs/mantiuk2016perceptual_display.pdf
 %
+% Check examples/impairment_detection_sdr.m for an example how this
+% function can be used to simulate an SDR display. 
+%
 % Copyright (c) 2010-2019, Rafal Mantiuk
 
 % All rights reserved.

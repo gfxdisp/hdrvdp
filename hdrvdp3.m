@@ -316,7 +316,7 @@ switch lower( metric_par.color_encoding )
             error( 'Exactly 3 color channels must be provided for "sRGB-display" color encoding' );
         end
         if ~isfield( metric_par, 'rgb_display' )
-            metric_par.rgb_display = 'led-lcd';
+            metric_par.rgb_display = 'led-lcd-srgb';
         end
         test = display_model_srgb( test );
         reference = display_model_srgb( reference );
