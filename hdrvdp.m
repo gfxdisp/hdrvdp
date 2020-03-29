@@ -120,6 +120,8 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 % clf;
 % imshow( hdrvdp_visualize( res.P_map, test ) );
 %
+% See also 'examples' folder. 
+% 
 % BUGS and LIMITATIONS:
 %
 % If you suspect the predictions are wrong, check first the Frequently
@@ -132,9 +134,9 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 % 
 % The metric is described in the paper: 
 % Mantiuk, Rafat, Kil Joong Kim, Allan G. Rempel, and Wolfgang Heidrich.
-% ?HDR-VDP-2: A Calibrated Visual Metric for Visibility and 
-%  Quality Predictions in All Luminance Conditions.? 
-% ACM Trans. Graph (Proc. SIGGRAPH) 30, no. 4 (July 01, 2011): 1. 
+% "HDR-VDP-2: A Calibrated Visual Metric for Visibility and 
+%  Quality Predictions in All Luminance Conditions."
+% ACM Trans. Graph (Proc. SIGGRAPH) 30, no. 4 (July 01, 2011)
 % doi:10.1145/2010324.1964935.
 % 
 % When refering to the metric, please cite the paper above and include the
@@ -142,7 +144,7 @@ function res = hdrvdp( test, reference, color_encoding, pixels_per_degree, optio
 % see the ChangeLog.txt. To check the version in the code, call
 % hdrvdp_version.txt.
 %
-% Copyright (c) 2011, Rafal Mantiuk <mantiuk@gmail.com>
+% Copyright (c) 2011-2015, Rafal Mantiuk <mantiuk@gmail.com>
 
 % Permission to use, copy, modify, and/or distribute this software for any
 % purpose with or without fee is hereby granted, provided that the above
