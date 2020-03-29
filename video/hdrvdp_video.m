@@ -1,7 +1,7 @@
 function hdrvdp_video( test_frames, reference_frames, varargin )
 % This is a helper function for running HDR-VDP on a sequence of video
 % frames. It is intended to be compiled with a matlab compiler and used as 
-% a stand-alone application. See README-HDR-VDP-video for more information. 
+% a stand-alone application. See README-HDR-VDP-video.txt for more information. 
 
 
 if( isempty( regexp( test_frames, '%\d*d', 'ONCE' ) ) || isempty( regexp( reference_frames, '%\d*d', 'ONCE') ) )
@@ -85,7 +85,7 @@ for kk=1:length(range)
         color_space = 'luminance';
     end        
     
-    res = hdrvdp( T, R, color_space, pix_per_deg );    
+    res = hdrvdp3( 'side-by-side', T, R, color_space, pix_per_deg );    
     Q(kk) = res.Q;
     fprintf( 2, '  frame quality = %g\n', res.Q );
        

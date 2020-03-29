@@ -1,0 +1,2666 @@
+============
+5FDoes add_norm and pu_dilate improve masking on complexfest, csfflat and foley?
+
+11h of calibration:
+
+Final settings { 'peak_sensitivity@complexfest,csfflat', 2.50885679278 ,  'peak_sensitivity@foley', 2.95772538075 ,  'mask_p', 0.236242645948 ,  'mask_self', 1.51680142506 ,  'mask_xo', -1.97615402699 ,  'mask_xn', 0.507780005374 ,  'mask_q', 0.493556796165 ,  'masking_model', add_norm ,  'do_pu_dilate', True }
+
+Testing for "test 1", testset(s) "foley", 
+Fitting error MSRE = 2.60141 dB
+
+Testing for "test 2", testset(s) "complexfest", 
+Fitting error MSRE = 7.68114 dB
+
+Testing for "test 3", testset(s) "csfflat", 
+Fitting error MSRE = 8.49409 dB
+
+Very poor fit in overall.
+
+============
+Do “aging” components worsen masking fits?
+
+[  3605s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1070, best #1064, cost time=76.8815, found by UniformGreedyMutation
+
+Final settings { 'peak_sensitivity@complexfest,csfflat', 2.36281056319 ,  'peak_sensitivity@foley', 2.82949251546 ,  'mask_p', 0.240595795419 ,  'mask_self', 0.912805802006 ,  'mask_xo', 1.34963365303 ,  'mask_xn', -1.36715702611 ,  'mask_q', 0.192343992866 ,  'masking_model', add_norm ,  'do_pu_dilate', True }
+
+Testing for "test 1", testset(s) "foley", 
+Fitting error MSRE = 3.94341 dB
+
+Testing for "test 2", testset(s) "complexfest", 
+Fitting error MSRE = 7.99565 dB
+
+Testing for "test 3", testset(s) "csfflat", 
+Fitting error MSRE = 8.18357 dB
+
+============
+Perhaps older version will work better?
+
+[  3609s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1760, best #1630, cost time=64.8566, found by NormalGreedyMutation
+Final settings { 'peak_sensitivity@complexfest,csfflat', 1.80009589437 ,  'peak_sensitivity@foley', 2.08251774211 ,  'mask_p', 0.45019733823 ,  'mask_self', -1.92867713007 ,  'mask_xo', 0.954292899442 ,  'mask_xn', 0.500277530532 ,  'mask_q', 0.348632972999 }
+
+SVN revision: Unversioned directory
+Testing for "test 1", testset(s) "foley", 
+Fitting error MSRE = 3.64902 dB
+
+Testing for "test 2", testset(s) "complexfest", 
+Fitting error MSRE = 6.44967 dB
+
+Testing for "test 3", testset(s) "csfflat", 
+Fitting error MSRE = 7.70093 dB
+
+
+==================
+The issue could be the the objective function was not what it should be. The fit for release:
+
+[  7227s]    INFO opentuner.search.plugin.DisplayPlugin: tests=2024, best #1998, cost time=47.2428, found by NormalGreedyMutation
+Final settings { 'peak_sensitivity@complexfest', 2.33406349256 ,  'peak_sensitivity@csfflat', 2.70511128726 ,  'peak_sensitivity@foley', 2.14040039591 ,  'mask_p', 0.61291050538 ,  'mask_self', 0.544955020515 ,  'mask_xo', 0.707587731728 ,  'mask_xn', 1.80188670006 ,  'mask_q', 0.535155969454 }
+
+
+Still, slightly worse than for default params - wonder why?
+
+SVN revision: Unversioned directory
+Testing for "test 1", testset(s) "foley", 
+Fitting result file: "calibres_foley_test_1_4.txt"
+Fitting error MSRE = 2.17344 dB
+Comment: <empty>
+
+Testing for "test 2", testset(s) "complexfest", 
+Fitting result file: "calibres_complexfest_test_2_4.txt"
+Fitting error MSRE = 4.87454 dB
+Comment: <empty>
+
+Testing for "test 3", testset(s) "csfflat", 
+Fitting result file: "calibres_csfflat_test_3_4.txt"
+Fitting error MSRE = 2.41133 dB
+Comment: <empty>
+
+============
+Now, let us try the new version.
+
+Standard masking set:
+
+
+[  7222s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1220, best #1082, cost time=114.3692, found by UniformGreedyMutation
+Final settings { 'peak_sensitivity@complexfest,csfflat', 2.99999999886 ,  'peak_sensitivity@foley', 2.99999917657 ,  'mask_p', 0.69999961
+8047 ,  'mask_self', 1.99999954217 ,  'mask_xo', -1.99999998891 ,  'mask_xn', -1.99999934066 ,  'mask_q', 0.154378101997 ,  'masking_mode
+l', add_norm ,  'do_pu_dilate', True }
+
+
+With CT images:
+
+[  7260s]    INFO opentuner.search.plugin.DisplayPlugin: tests=378, best #378, cost time=159.0348, found by NormalGreedyMutation
+Final settings { 'peak_sensitivity@complexfest,csfflat', 2.99846757791 ,  'peak_sensitivity@foley', 2.99321030117 ,  'peak_sensitivity@ct
+images', 2.12328025534 ,  'mask_p', 0.69408516659 ,  'mask_self', -0.672402191957 ,  'mask_xo', -0.653643172747 ,  'mask_xn', 0.895879027
+263 ,  'mask_q', 0.616509667494 ,  'masking_model', add_norm ,  'do_pu_dilate', False }
+
+
+Seperate peak for each dataset:
+
+[  7225s]    INFO opentuner.search.plugin.DisplayPlugin: tests=2024, best #2017, cost time=278.3817, found by RandomNelderMead
+Final settings { 'peak_sensitivity@complexfest', 3.0 ,  'peak_sensitivity@csfflat', 3.0 ,  'peak_sensitivity@foley', 3.0 ,  'mask_p', 0.1
+20228728086 ,  'mask_self', -0.176300733571 ,  'mask_xo', -2.0 ,  'mask_xn', 2.0 ,  'mask_q', 0.7 }
+
+
+Testing for "test 1", testset(s) "foley", 
+Fitting result file: "calibres_foley_test_1_5.txt"
+Fitting error MSRE = 2.70684 dB
+Comment: <empty>
+
+Testing for "test 2", testset(s) "complexfest", 
+Fitting error MSRE = 5.25209 dB
+Comment: <empty>
+
+Testing for "test 3", testset(s) "csfflat", 
+Fitting error MSRE = 5.88001 dB
+
+This is definitely worse than the "release". Could be because the optimization was running too short.
+
+Longer run of the optimization and larger range of peak_sensitivity values:
+
+[ 14433s]    INFO opentuner.search.plugin.DisplayPlugin: tests=4024, best #599, cost time=174.0847, fo
+und by UniformGreedyMutation
+Final settings { 'peak_sensitivity@complexfest', 3.09488237187 ,  'peak_sensitivity@csfflat', 3.5 ,  '
+peak_sensitivity@foley', 3.5 ,  'mask_p', 0.466302480714 ,  'mask_self', -1.26241230041 ,  'mask_xo', 
+-2.0 ,  'mask_xn', 1.77038553958 ,  'mask_q', 0.254592869848 }
+
+SVN revision: Unversioned directory
+Testing for "test 1", testset(s) "foley", 
+Fitting error MSRE = 5.61574 dB
+Comment: <empty>
+
+Testing for "test 2", testset(s) "complexfest", 
+Fitting error MSRE = 7.41304 dB
+Comment: <empty>
+
+Testing for "test 3", testset(s) "csfflat", 
+Fitting error MSRE = 5.76951 dB
+Comment: <empty>
+
+Horrible results. The issue could be lack of spatial pooling.
+
+Let us try the same with spatial_pooling=true, no aging, mul_norm, no_pu: ...
+
+[  7214s]    INFO opentuner.search.plugin.DisplayPlugin: tests=2032, best #2026, cost time=47.7415, found by UniformGreedyMutation
+Final settings { 'peak_sensitivity@complexfest', 2.35386118965 ,  'peak_sensitivity@csfflat', 2.72300977693 ,  'peak_sensitivity@foley', 2.13613855341 ,  'mask_p', 0.361070670891 ,  'mask_self', -0.521450777623 ,  'mask_xo', -0.281539756988 ,  'mask_xn', 1.06477696641 ,  'mask_q', 0.443095631837 }
+
+
+Testing for "test 1", testset(s) "foley", 
+Fitting error MSRE = 2.21973 dB
+
+Testing for "test 2", testset(s) "complexfest", 
+Fitting error MSRE = 4.8266 dB
+
+Testing for "test 3", testset(s) "csfflat", 
+Fitting error MSRE = 2.36336 dB
+
+This is quite good. So spatial_pooling was an issue.
+
+============
+
+When we switch on aging?
+
+[  7257s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1081, best #1075, cost time=59.6763, found by NormalGreedyMutation
+Final settings { 'peak_sensitivity@complexfest', 2.6527621914 ,  'peak_sensitivity@csfflat', 2.99511141116 ,  'peak_sensitivity@foley', 2.31289440433 ,  'mask_p', 0.388303192883 ,  'mask_self', -1.10949493373 ,  'mask_xo', -0.268109444798 ,  'mask_xn', -1.52636734496 ,  'mask_q', 0.26855198873 ,  'masking_model', mul_norm ,  'do_pu_dilate', False }
+
+That is worse than no aging.
+
+============
+
+When no aging but allow mul_norm and pu_dilate ?
+
+[  7212s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1283, best #1283, cost time=98.0401, fo
+und by NormalGreedyMutation
+Final settings { 'peak_sensitivity@complexfest', 2.52644138755 ,  'peak_sensitivity@csfflat', 2.942286
+08465 ,  'peak_sensitivity@foley', 2.22433331901 ,  'mask_p', 0.462420677324 ,  'mask_self', -0.850286
+308702 ,  'mask_xo', 0.904099338409 ,  'mask_xn', -0.987499432116 ,  'mask_q', 0.383351567627 ,  'mask
+ing_model', mul_norm ,  'do_pu_dilate', True }
+
+This show an issue with calibration - it should not be worse than the case where pu_dilate is kept off.
+
+============
+
+When mul_norm and pu_dilate = false:
+
+[  3251s]    INFO opentuner.search.plugin.DisplayPlugin: tests=904, best #662, cost time=47.7480, found by NormalGreedyMutation
+
+So the solution mush have got stuck in local minimum.
+
+
+============
+When add_norm is on, no aging - rest default
+
+[  7212s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1968, best #1891, cost time=196.5389, f
+ound by UniformGreedyMutation
+Final settings { 'peak_sensitivity@complexfest', 1.99477850119 ,  'peak_sensitivity@csfflat', 2.504456
+12119 ,  'peak_sensitivity@foley', 2.00598709808 ,  'mask_p', 0.172099356175 ,  'mask_self', -1.188808
+94709 ,  'mask_xo', -0.846863445732 ,  'mask_xn', 0.0762370670448 ,  'mask_q', 0.421736501072 }
+
+This is very bad
+
+============
+
+When pu_dilate is ON:
+
+[  7226s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1192, best #1113, cost time=98.0456, found by UniformGreedyMutation
+Final settings { 'peak_sensitivity@complexfest', 2.53185027668 ,  'peak_sensitivity@csfflat', 2.94479512073 ,  'peak_sensitivity@foley', 2.23044492582 ,  'mask_p', 0.301370065673 ,  'mask_self', 1.52568223738 ,  'mask_xo', -0.720314148081 ,  'mask_xn', 1.9437703034 ,  'mask_q', 0.308160766442 }
+
+That is bad.
+
+============
+
+When peak_sens shared between complexfest and csfflat
+
+[  7231s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1936, best #1933, cost time=57.9037, fo
+und by NormalGreedyMutation
+Final settings { 'peak_sensitivity@complexfest,csfflat', 2.47618444702 ,  'peak_sensitivity@foley', 2.
+13599808583 ,  'mask_p', 0.498828270822 ,  'mask_self', 0.454545451851 ,  'mask_xo', 0.631987789494 , 
+ 'mask_xn', 0.235068933599 ,  'mask_q', 0.270649678982 }
+
+That is more reasonable. 
+
+
+============ ct_images test
+
+ct_images + mul_norm masking
+
+[ 14468s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1176, best #737, cost time=951.7045, fo
+und by NormalGreedyMutation
+Final settings { 'peak_sensitivity@complexfest,csfflat', 2.48300958181 ,  'peak_sensitivity@foley', 2.
+13882959272 ,  'peak_sensitivity@ctimages', 1.8 ,  'mask_p', 0.466466819622 ,  'mask_self', 1.11266890
+344 ,  'mask_xo', 1.30311143473 ,  'mask_xn', 0.358586763263 ,  'mask_q', 0.271838136565 }
+
+Testing for "test 1", testset(s) "foley", 
+Fitting error MSRE = 2.22365 dB
+
+Testing for "test 2", testset(s) "complexfest", 
+Fitting error MSRE = 4.85056 dB
+
+Testing for "test 3", testset(s) "csfflat", 
+Fitting error MSRE = 6.35176 dB
+
+Testing for "test 4", testset(s) "ctimages", 
+Fitting error MSRE = 11.8995 dB
+
+ct_images + add_norm masking
+
+[ 14457s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1182, best #1179, cost time=1278.1864, found by NormalGreedyMutation
+Final settings { 'peak_sensitivity@complexfest,csfflat', 2.14999965916 ,  'peak_sensitivity@foley', 2.00104559541 ,  'peak_sensitivity@ctimages', 1.8 ,  'mask_p', 0.0527270817335 ,  'mask_self', -1.27513176239 ,  'mask_xo', 1.16161529216 ,  'mask_xn', 2.0 ,  'mask_q', 0.0130517607436 }
+
+add_norm masking, in its current format, it is not good enough
+
+MSRE of 11.8 is too big. There is a big issue with spatial integration here. 
+
+============
+
+So let us look if we can do spatial integration if a different way:
+
+ctimages + do_spatial_pooling=false,do_si_gauss=true
+
+[ 14458s]    INFO opentuner.search.plugin.DisplayPlugin: tests=984, best #942, cost time=38.8334, found by NormalGreedyMutation
+Final settings { 'peak_sensitivity@ctimages', 1.98414172786 ,  'mask_p', 0.626364965266 ,  'mask_self', -0.639433427726 ,  'mask_xo', -0.0296070857664 ,  'mask_xn', 0.600231642778 ,  'mask_q', 0.560391743769 ,  'si_size', 0.412181318409 }
+
+Fitting error MSRE = 2.22642 dB
+
+This is a very good fit for that dataset, but even lower error can be achieved in calibrated to this dataset only. 
+
+ctimages + no pooling
+
+[  3608s]    INFO opentuner.search.plugin.DisplayPlugin: tests=336, best #333, cost time=39.4163, found by NormalGreedyMutation
+Final settings { 'peak_sensitivity@ctimages', 2.10472237925 ,  'mask_p', 0.343842207961 ,  'mask_self', 0.95988922716 ,  'mask_xo', -0.722647377213 ,  'mask_xn', 1.95998833326 ,  'mask_q', 0.66569069559 }
+
+This dataset may work well without any pooling
+
+ciimages + si_pooling
+
+[  3617s]    INFO opentuner.search.plugin.DisplayPlugin: tests=336, best #336, cost time=1055.7814, found by NormalGreedyMutation
+Final settings { 'peak_sensitivity@ctimages', 1.8 ,  'mask_p', 0.436073820728 ,  'mask_self', 0.15740963018 ,  'mask_xo', -2.0 ,  'mask_xn', 1.34888062573 ,  'mask_q', 0.57993977597 }
+
+Did not really converge to anything useful.
+
+
+masking datasets + do_spatial_pooling=false,do_si_gauss=true
+
+[  7223s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1824, best #1572, cost time=82.6988, found by NormalGreedyMutation
+Final settings { 'peak_sensitivity@complexfest,csfflat', 3.05036341504 ,  'peak_sensitivity@foley', 2.61323252084 ,  'mask_p', 0.411512682062 ,  'mask_self', 1.16560903893 ,  'mask_xo', -0.161876169232 ,  'mask_xn', 0.170646032211 ,  'mask_q', 0.359520245817 ,  'si_size', -0.427647719505 }
+ 
+====================================
+
+Fitting to LMiNI dataset, all 1080 stimuli:
+
+Standard params: "do_aesl=false,do_aod=false,do_cie_glare=false,do_slum=false,masking_model=mul_norm"
+
+[ 18004s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1763, best #711, cost time=1342.2004, f
+ound by RandomNelderMead
+
+{ 'peak_sensitivity', 2.18094854983 ,  'mask_p', 0.260910913591 ,  'mask_self', 0.85739
+7261354 ,  'mask_xo', -1.05572018569 ,  'mask_xn', -1.223128589 ,  'mask_q', 0.219862148475 }
+
+Cross-validation:
+
+[ 14410s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1862, best #644, cost time=1066.6664, found by RandomNelderMead
+Final settings { 'peak_sensitivity', 2.18741384505 ,  'mask_p', 0.451992343612 ,  'mask_self', 0.00891407213631 ,  'mask_xo', 1.14972356437 ,  'mask_xn', -0.40944385542 ,  'mask_q', 0.437769178699 }
+
+Fitting error = 0.278646203704
+
+[ 14408s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1730, best #1730, cost time=1050.4927, found by NormalGreedyMutation
+Final settings { 'peak_sensitivity', 2.19742511776 ,  'mask_p', 0.460749241374 ,  'mask_self', 0.417712145473 ,  'mask_xo', 0.392060858273 ,  'mask_xn', -0.23062981043 ,  'mask_q', 0.300090300962 }
+
+Fitting error = 0.462189907407
+
+Final settings { 'peak_sensitivity', 2.17009576842 ,  'mask_p', 0.306644177235 ,  'mask_self', -1.05668301848 ,  'mask_xo', 0.326724019094 ,  'mask_xn', 0.397437273344 ,  'mask_q', 0.477033931039 }
+
+Fitting error = 0.524230740741
+
+
+[ 14409s]    INFO opentuner.search.plugin.DisplayPlugin: tests=1711, best #792, cost time=1072.1760, found by RandomNelderMead
+Final settings { 'peak_sensitivity', 2.17920407721 ,  'mask_p', 0.218623168194 ,  'mask_self', -0.730989979473 ,  'mask_xo', -1.08225294881 ,  'mask_xn', 0.345043028904 ,  'mask_q', 0.39206754303 }
+
+Fitting error = 0.00493305555556
+
+
+====== Comparison of different masking models
+
+cat results/masking_complete.?-fit-error.txt (mul model)
+5.98482307301
+5.64504873992
+5.98002826061
+5.6071989623
+6.0375451477
+5.73236955503
+
+cat results/masking_complete_no_band_norm.?-fit-error.txt
+6.43652953371
+6.32761395921
+6.60066133256
+6.20800681655
+6.73639074134
+6.29035742997
+
+cat masking_complete_no_csf_norm.?-fit-error.txt
+5.36815346242
+5.21291855988
+5.25799784812
+5.05434705303
+5.46011307493
+5.10828459269
+
+That looks very promising - CSF normalization makes more harm than good.
+
+========= Checking stability of the fits:
+
+[rafal.mantiuk@cf-log-001 results]$ cat masking_complete_xs.?-stdout.txt | grep "Final setting"
+Final settings { 'peak_sensitivity@LMiNI', 2.32521754609 ,  'peak_sensitivity@complexfest', 2.1948557432 ,  'peak_sensitivity@csfflat', 2.83301288196 ,  'peak_sensitivity@foley', 2.15682941512 ,  'mask_self', 0.668918719393 }
+Final settings { 'peak_sensitivity@LMiNI', 2.34081786895 ,  'peak_sensitivity@complexfest', 2.30842815558 ,  'peak_sensitivity@csfflat', 2.77274753401 ,  'peak_sensitivity@foley', 2.06148446372 ,  'mask_self', 1.41679825537 }
+Final settings { 'peak_sensitivity@LMiNI', 2.34734943328 ,  'peak_sensitivity@complexfest', 2.30204390486 ,  'peak_sensitivity@csfflat', 2.82787958897 ,  'peak_sensitivity@foley', 2.14352875626 ,  'mask_self', -0.814067943237 }
+Final settings { 'peak_sensitivity@LMiNI', 2.33035866015 ,  'peak_sensitivity@complexfest', 2.25176752382 ,  'peak_sensitivity@csfflat', 2.73620267829 ,  'peak_sensitivity@foley', 2.1629010619 ,  'mask_self', -0.827334966989 }
+Final settings { 'peak_sensitivity@LMiNI', 2.3294931849 ,  'peak_sensitivity@complexfest', 2.24345581975 ,  'peak_sensitivity@csfflat', 2.72351439919 ,  'peak_sensitivity@foley', 2.12350077367 ,  'mask_self', 1.4407251256 }
+Final settings { 'peak_sensitivity@LMiNI', 2.31252072058 ,  'peak_sensitivity@complexfest', 2.43642464683 ,  'peak_sensitivity@csfflat', 2.59441662355 ,  'peak_sensitivity@foley', 2.1469477736 ,  'mask_self', -1.96844317765 }
+
+cat masking_complete_xs.?-fit-error.txt
+5.97158425435
+5.66812262341
+5.98911392534
+5.62324831798
+6.03634895867
+5.60331841275
+
+
+[rafal.mantiuk@cf-log-001 results]$ cat masking_complete_xo.?-stdout.txt | grep "Final setting"
+Final settings { 'peak_sensitivity@LMiNI', 2.33813886154 ,  'peak_sensitivity@complexfest', 2.18382614068 ,  'peak_sensitivity@csfflat', 2.85110651633 ,  'peak_sensitivity@foley', 2.1673203081 ,  'mask_xo', 0.493899180813 }
+Final settings { 'peak_sensitivity@LMiNI', 2.3448581973 ,  'peak_sensitivity@complexfest', 2.3015773647 ,  'peak_sensitivity@csfflat', 2.75336866461 ,  'peak_sensitivity@foley', 2.09283611343 ,  'mask_xo', -1.88069933016 }
+Final settings { 'peak_sensitivity@LMiNI', 2.31774347907 ,  'peak_sensitivity@complexfest', 2.30349413867 ,  'peak_sensitivity@csfflat', 2.67681339511 ,  'peak_sensitivity@foley', 2.15091295148 ,  'mask_xo', 0.331052319302 }
+Final settings { 'peak_sensitivity@LMiNI', 2.32716422124 ,  'peak_sensitivity@complexfest', 2.27036477904 ,  'peak_sensitivity@csfflat', 2.70602228832 ,  'peak_sensitivity@foley', 2.14069339507 ,  'mask_xo', 0.329638112273 }
+Final settings { 'peak_sensitivity@LMiNI', 2.32029885096 ,  'peak_sensitivity@complexfest', 2.2733290412 ,  'peak_sensitivity@csfflat', 2.79195464399 ,  'peak_sensitivity@foley', 2.13275997983 ,  'mask_xo', 1.60078245452 }
+Final settings { 'peak_sensitivity@LMiNI', 2.3321143792 ,  'peak_sensitivity@complexfest', 2.42375683339 ,  'peak_sensitivity@csfflat', 2.6103166909 ,  'peak_sensitivity@foley', 2.15996355899 ,  'mask_xo', 0.841892687842 }
+
+ cat masking_complete_xo.?-fit-error.txt
+ 5.98644390092
+ 5.67388770575
+ 5.94281252837
+ 5.61954125169
+ 6.01272590569
+ 5.62075544826
+
+
+[rafal.mantiuk@cf-log-001 results]$ cat masking_complete_xn.?-stdout.txt | grep "Final setting"
+Final settings { 'peak_sensitivity@LMiNI', 2.33700664996 ,  'peak_sensitivity@complexfest', 2.20660467208 ,  'peak_sensitivity@csfflat', 2.8471636428 ,  'peak_sensitivity@foley', 2.13848257433 ,  'mask_xn', 0.461085899648 }
+Final settings { 'peak_sensitivity@LMiNI', 2.33801232446 ,  'peak_sensitivity@complexfest', 2.31944025949 ,  'peak_sensitivity@csfflat', 2.78080116186 ,  'peak_sensitivity@foley', 2.10383828399 ,  'mask_xn', -0.491674312099 }
+Final settings { 'peak_sensitivity@LMiNI', 2.337275784 ,  'peak_sensitivity@complexfest', 2.29336117186 ,  'peak_sensitivity@csfflat', 2.73759699445 ,  'peak_sensitivity@foley', 2.15938143844 ,  'mask_xn', 0.374605007886 }
+Final settings { 'peak_sensitivity@LMiNI', 2.32797393603 ,  'peak_sensitivity@complexfest', 2.29721741472 ,  'peak_sensitivity@csfflat', 2.68442815826 ,  'peak_sensitivity@foley', 2.10962664966 ,  'mask_xn', 1.70066827658 }
+Final settings { 'peak_sensitivity@LMiNI', 2.32621847445 ,  'peak_sensitivity@complexfest', 2.26330959958 ,  'peak_sensitivity@csfflat', 2.73396947407 ,  'peak_sensitivity@foley', 2.10662306273 ,  'mask_xn', -1.67392377281 }
+Final settings { 'peak_sensitivity@LMiNI', 2.36966164878 ,  'peak_sensitivity@complexfest', 2.44932115187 ,  'peak_sensitivity@csfflat', 2.73046664657 ,  'peak_sensitivity@foley', 2.21053770593 ,  'mask_xn', -2.0 }
+
+ cat masking_complete_xn.?-fit-error.txt
+ 5.97732371809
+ 5.6641405101
+ 5.97674547567
+ 5.61480657434
+ 6.03278636646
+ 5.65618279153
+
+There is a serious issue with the masking model as it is. Masking model parameters have no impact.
+ 
+Even a single masking parameter is very unstable - it shows the issues with the masking model
+
+----
+> cat results/masking_complete_xs_nopooling.?-stdout.txt | grep "Final setting"
+
+Final settings { 'peak_sensitivity@LMiNI', 2.99018325659 ,  'peak_sensitivity@complexfest', 3.12700793178 ,  'peak_sensitivity@csfflat', 3.46013420173 ,  'peak_sensitivity@foley', 3.44834748547 ,  'mask_self', -0.549875076636 }
+Final settings { 'peak_sensitivity@LMiNI', 2.98806219861 ,  'peak_sensitivity@complexfest', 3.01101799832 ,  'peak_sensitivity@csfflat', 3.49697834605 ,  'peak_sensitivity@foley', 3.49686802719 ,  'mask_self', 0.183924234703 }
+Final settings { 'peak_sensitivity@LMiNI', 2.99998431657 ,  'peak_sensitivity@complexfest', 3.13809838889 ,  'peak_sensitivity@csfflat', 3.5 ,  'peak_sensitivity@foley', 3.49994002409 ,  'mask_self', -1.98957235018 }
+Final settings { 'peak_sensitivity@LMiNI', 2.99342979932 ,  'peak_sensitivity@complexfest', 3.08945688903 ,  'peak_sensitivity@csfflat', 3.46479845531 ,  'peak_sensitivity@foley', 3.49503904834 ,  'mask_self', 0.365176195538 }
+Final settings { 'peak_sensitivity@LMiNI', 3.0 ,  'peak_sensitivity@complexfest', 3.09196413911 ,  'peak_sensitivity@csfflat', 3.5 ,  'peak_sensitivity@foley', 3.5 ,  'mask_self', -0.687112433 }
+Final settings { 'peak_sensitivity@LMiNI', 2.99892253929 ,  'peak_sensitivity@complexfest', 3.14595943134 ,  'peak_sensitivity@csfflat', 3.47901397786 ,  'peak_sensitivity@foley', 3.40475508275 ,  'mask_self', -0.242861720113 }
+
+[rafal.mantiuk@cf-log-001 results]$ cat masking_complete_xs_nopooling.* | grep "Fitting error"
+Fitting error = 6.92365663974
+Fitting error = 7.03661273447
+Fitting error = 6.99189891188
+Fitting error = 6.97765469977
+Fitting error = 7.32892377916
+Fitting error = 7.19056414331
+
+Results are worse with no pooling, still very unstable parameters
+
+---
+
+cat masking_complete_xs_nocsf.* | grep "Final settings"
+Final settings { 'peak_sensitivity@LMiNI', 2.36692050928 ,  'peak_sensitivity@complexfest', 2.2264214191 ,  'peak_sensitivity@csfflat', 2.87218296859 ,  'peak_sensitivity@foley', 2.06658560468 ,  'mask_self', 0.0319229803596 }
+Final settings { 'peak_sensitivity@LMiNI', 2.40331624363 ,  'peak_sensitivity@complexfest', 2.3582983309 ,  'peak_sensitivity@csfflat', 2.87806672244 ,  'peak_sensitivity@foley', 2.06348714089 ,  'mask_self', 1.40427405943 }
+Final settings { 'peak_sensitivity@LMiNI', 2.40283185179 ,  'peak_sensitivity@complexfest', 2.34965664307 ,  'peak_sensitivity@csfflat', 2.85659632659 ,  'peak_sensitivity@foley', 2.11068509284 ,  'mask_self', 0.480572173139 }
+Final settings { 'peak_sensitivity@LMiNI', 2.3898856487 ,  'peak_sensitivity@complexfest', 2.33958516122 ,  'peak_sensitivity@csfflat', 2.7606841592 ,  'peak_sensitivity@foley', 2.08582748649 ,  'mask_self', -1.71368471037 }
+Final settings { 'peak_sensitivity@LMiNI', 2.38846179176 ,  'peak_sensitivity@complexfest', 2.3134158034 ,  'peak_sensitivity@csfflat', 2.78036346448 ,  'peak_sensitivity@foley', 2.08695522429 ,  'mask_self', 0.0347033178723 }
+Final settings { 'peak_sensitivity@LMiNI', 2.39936570537 ,  'peak_sensitivity@complexfest', 2.45984565149 ,  'peak_sensitivity@csfflat', 2.69657629615 ,  'peak_sensitivity@foley', 2.10236321428 ,  'mask_self', 0.446804641452 }
+
+cat masking_complete_xs_nocsf.* | grep "Fitting error"
+Fitting error = 5.35538697591
+Fitting error = 5.19134317904
+Fitting error = 5.29109579992
+Fitting error = 5.0719462702
+Fitting error = 5.4752510054
+Fitting error = 5.11596905971
+
+no_csf seems to be the way to go. Still the lack of stable parameter selection is a big issue.
+
+
+---
+
+cat masking_complete_xs_nocsf_pudilate.?-stdout.txt | grep "Final settings"
+Final settings { 'peak_sensitivity@LMiNI', 2.99852927734 ,  'peak_sensitivity@complexfest', 2.53436119427 ,  'peak_sensitivity@csfflat', 2.96522524909 ,  'peak_sensitivity@foley', 2.15136417128 ,  'mask_self', 1.8822994333 }
+Final settings { 'peak_sensitivity@LMiNI', 2.98982954046 ,  'peak_sensitivity@complexfest', 2.63748953786 ,  'peak_sensitivity@csfflat', 3.29574532091 ,  'peak_sensitivity@foley', 2.18472429394 ,  'mask_self', 1.1941617119 }
+Final settings { 'peak_sensitivity@LMiNI', 3.0 ,  'peak_sensitivity@complexfest', 2.55309737146 ,  'peak_sensitivity@csfflat', 3.11337923512 ,  'peak_sensitivity@foley', 2.11203258667 ,  'mask_self', -0.949171045594 }
+Final settings { 'peak_sensitivity@LMiNI', 2.99169112672 ,  'peak_sensitivity@complexfest', 2.57651708474 ,  'peak_sensitivity@csfflat', 2.81727914831 ,  'peak_sensitivity@foley', 2.15619064813 ,  'mask_self', -0.771293800585 }
+Final settings { 'peak_sensitivity@LMiNI', 2.99502788179 ,  'peak_sensitivity@complexfest', 2.71483068595 ,  'peak_sensitivity@csfflat', 2.95863888423 ,  'peak_sensitivity@foley', 2.19064569434 ,  'mask_self', 2.0 }
+Final settings { 'peak_sensitivity@LMiNI', 2.98602289743 ,  'peak_sensitivity@complexfest', 2.57324010587 ,  'peak_sensitivity@csfflat', 3.27291809506 ,  'peak_sensitivity@foley', 2.1327982294 ,  'mask_self', 1.67776072365 }
+
+cat masking_complete_xs_nocsf_pudilate.?-stdout.txt | grep "Fitting error"
+Fitting error = 6.87115639877
+Fitting error = 7.04047464015
+Fitting error = 6.81685717487
+Fitting error = 6.6823069594
+Fitting error = 6.70020524524
+Fitting error = 6.87153534236
+
+PU-dilate does not seem to help.
+
+---
+
+cat masking_complete_xs_nocsf_sigauss.?-stdout.txt | grep "Final settings"
+Final settings { 'peak_sensitivity@LMiNI', 2.99574807369 ,  'peak_sensitivity@complexfest', 2.90466436206 ,  'peak_sensitivity@csfflat', 3.32154716322 ,  'peak_sensitivity@foley', 2.4945863536 ,  'mask_self', 1.36045450516 ,  'si_size', -0.296063778542 }
+Final settings { 'peak_sensitivity@LMiNI', 2.99743280809 ,  'peak_sensitivity@complexfest', 2.96416549956 ,  'peak_sensitivity@csfflat', 3.49209033745 ,  'peak_sensitivity@foley', 2.54159027547 ,  'mask_self', 1.72901164741 ,  'si_size', -0.29346934273 }
+Final settings { 'peak_sensitivity@LMiNI', 2.96818635833 ,  'peak_sensitivity@complexfest', 2.95677629448 ,  'peak_sensitivity@csfflat', 3.47154343853 ,  'peak_sensitivity@foley', 2.49715136188 ,  'mask_self', -1.85244461272 ,  'si_size', -0.299940199536 }
+Final settings { 'peak_sensitivity@LMiNI', 2.99994091558 ,  'peak_sensitivity@complexfest', 2.91080442639 ,  'peak_sensitivity@csfflat', 3.30699812287 ,  'peak_sensitivity@foley', 2.52909023408 ,  'mask_self', -1.83130173574 ,  'si_size', -0.298289288226 }
+Final settings { 'peak_sensitivity@LMiNI', 2.93794643887 ,  'peak_sensitivity@complexfest', 2.93909394012 ,  'peak_sensitivity@csfflat', 3.21200712324 ,  'peak_sensitivity@foley', 2.54290187653 ,  'mask_self', -0.132775854799 ,  'si_size', -0.298117377777 }
+Final settings { 'peak_sensitivity@LMiNI', 2.99220243379 ,  'peak_sensitivity@complexfest', 2.96218997013 ,  'peak_sensitivity@csfflat', 3.26467534321 ,  'peak_sensitivity@foley', 2.5440357542 ,  'mask_self', 0.44720489529 ,  'si_size', -0.295109484299 }
+
+at masking_complete_xs_nocsf_sigauss.?-stdout.txt | grep "Fitting error"
+Fitting error = 6.34161808288
+Fitting error = 6.53299383884
+Fitting error = 6.36230068477
+Fitting error = 6.18936920417
+Fitting error = 6.32627353779
+Fitting error = 6.06834175028
+
+SI gauss is worse than the standard integration. Still, it would be nice to be able to restric the range of standard integration.
+si_size is very consistent - this has a major effect on prediction results. 
+
+---
+
+cat masking_complete_xs_nocsf_q.?-stdout.txt | grep "Final settings"
+Final settings { 'peak_sensitivity@LMiNI', 2.39455317365 ,  'peak_sensitivity@complexfest', 2.36567391045 ,  'peak_sensitivity@csfflat', 2.82847250301 ,  'peak_sensitivity@foley', 2.05443180929 ,  'mask_q', 0.485917184905 }
+Final settings { 'peak_sensitivity@LMiNI', 2.38021988314 ,  'peak_sensitivity@complexfest', 2.34272206217 ,  'peak_sensitivity@csfflat', 2.79361988846 ,  'peak_sensitivity@foley', 2.11500968054 ,  'mask_q', 0.370522377729 }
+Final settings { 'peak_sensitivity@LMiNI', 2.38546906406 ,  'peak_sensitivity@complexfest', 2.34389727574 ,  'peak_sensitivity@csfflat', 2.75232652621 ,  'peak_sensitivity@foley', 2.0886356078 ,  'mask_q', 0.305301748782 }
+Final settings { 'peak_sensitivity@LMiNI', 2.37549795776 ,  'peak_sensitivity@complexfest', 2.29925964587 ,  'peak_sensitivity@csfflat', 2.7792485859 ,  'peak_sensitivity@foley', 2.03530929453 ,  'mask_q', 0.140043669163 }
+Final settings { 'peak_sensitivity@LMiNI', 2.39745261903 ,  'peak_sensitivity@complexfest', 2.47187061622 ,  'peak_sensitivity@csfflat', 2.72907776275 ,  'peak_sensitivity@foley', 2.10727181956 ,  'mask_q', 0.531502110638 }
+
+cat masking_complete_xs_nocsf_q.?-stdout.txt | grep "Fitting error"
+Fitting error = 5.17663638636
+Fitting error = 5.26166373804
+Fitting error = 5.05884056618
+Fitting error = 5.46766039547
+Fitting error = 5.10954481666
+
+The range of "q" is more restricted and the fits are equally good, if not better, when an arbitrary mask_self parameter was selected. 
+
+============
+Check pooling on the CSF datasets
+
+Calibration on csfla + modelfest + rovamo
+for:
+== job_config_csf_si_gauss.txt
+
+Final settings { 'peak_sensitivity@modelfest', 2.91577303172 ,  'peak_sensitivity@csfla', 2.94638848082 ,  'peak_sensitivity@rovamo', 2.96353911223 ,  'si_size', 0.603616616253 }
+
+
+Final settings { 'peak_sensitivity@modelfest', 2.87941197449 ,  'peak_sensitivity@csfla', 2.91697266548 ,  'peak_sensitivity@rovamo', 2.96793907312 ,  'si_size', 1.24551433369 }
+
+Fitting error = 4.65564766125
+
+== job_config_csf_pooling.txt
+
+Final settings { 'peak_sensitivity@modelfest', 2.48059471633 ,  'peak_sensitivity@csfla', 2.42232096576 ,  'peak_sensitivity@rovamo', 2.95494322035 }
+
+Fitting error = 2.55123674268
+
+Pooling is still better than SI gauss. Not clear what could be the reason for that. Perhaps it is better without rovamo.
+
+== csf_si_gauss_no_rovamo:
+Final settings { 'peak_sensitivity@modelfest', 2.94442171259 ,  'peak_sensitivity@csfla', 2.94880638891 ,  'si_size', 0.547251850145 }
+Fitting error = 2.43478990295
+
+== csf_pooling_no_rovamo
+Final settings { 'peak_sensitivity@modelfest', 2.48994105906 ,  'peak_sensitivity@csfla', 2.44118935779 }
+Fitting error = 1.89343527358
+
+This is still a substantial difference. We need to test different SI strategies:
+
+== csf_si_mode_gauss_amp:
+Final settings { 'peak_sensitivity@modelfest', 2.55145604033 ,  'peak_sensitivity@csfla', 2.52964469265 ,  'peak_sensitivity@rovamo', 2.99563253954 ,  'si_sigma', 0.0110470247997 ,  'si_exp', -0.562417000066 }
+Fitting error = 3.719624488
+
+== csf_si_mode_gauss:
+Final settings { 'peak_sensitivity@modelfest', 2.58952103061 ,  'peak_sensitivity@csfla', 2.86886171463 ,  'peak_sensitivity@rovamo', 2.75294321122 ,  'si_sigma', 0.457460035649 ,  'si_exp', 0.934226852941 }
+Fitting error = 8.05103073851
+
+== csf_si_mode_gauss_morph: - there was a bug in the code - the result may be irrelevant
+Final settings { 'peak_sensitivity@modelfest', 2.28880315853 ,  'peak_sensitivity@csfla', 2.68669552169 ,  'peak_sensitivity@rovamo', 2.89682074591 ,  'si_sigma', 0.746227358112 ,  'si_exp', -0.346214815011 }
+Fitting error = 4.94875955644
+
+
+gauss_amp looks promising. How about cross-validation:
+
+Final settings { 'peak_sensitivity@modelfest', 2.12396577723 ,  'peak_sensitivity@csfla', 2.21604304654 ,  'peak_sensitivity@rovamo', 2.72137045591 ,  'si_sigma', 0.512206630912 ,  'si_exp', -0.662324335624 }
+Final settings { 'peak_sensitivity@modelfest', 2.54258537989 ,  'peak_sensitivity@csfla', 2.72121796395 ,  'peak_sensitivity@rovamo', 2.98578132132 ,  'si_sigma', 0.592880813978 ,  'si_exp', -0.554694086045 }
+Final settings { 'peak_sensitivity@modelfest', 2.74177519071 ,  'peak_sensitivity@csfla', 2.92275900559 ,  'peak_sensitivity@rovamo', 2.90626176783 ,  'si_sigma', 1.30089360166 ,  'si_exp', -0.330396125742 }
+Final settings { 'peak_sensitivity@modelfest', 2.12713051024 ,  'peak_sensitivity@csfla', 2.44174839555 ,  'peak_sensitivity@rovamo', 2.99070186526 ,  'si_sigma', 1.05777137175 ,  'si_exp', -0.578275778049 }
+Fitting error = 4.3465614741
+Fitting error = 4.97371692696
+Fitting error = 3.98329863887
+Fitting error = 4.61012224144
+
+This is quite far from 2.5 achieved with pooling.
+
+Let us add one more degree of freedom and let the optimization run longer.
+
+./report_results.sh results/stdout_csf_pooling_3089081-?.out 
+Final settings { 'peak_sensitivity@modelfest', 2.47387215682 ,  'peak_sensitivity@csfla', 2.43804463103 ,  'peak_sensitivity@rovamo', 2.96226866097 }
+Final settings { 'peak_sensitivity@modelfest', 2.47158841759 ,  'peak_sensitivity@csfla', 2.42846912047 ,  'peak_sensitivity@rovamo', 2.94425826774 }
+Final settings { 'peak_sensitivity@modelfest', 2.46715178701 ,  'peak_sensitivity@csfla', 2.44655367792 ,  'peak_sensitivity@rovamo', 2.96360664525 }
+Fitting error = 2.33480951967
+Fitting error = 2.57472926129
+Fitting error = 3.00943971477
+
+Final settings { 'peak_sensitivity@modelfest', 3.46553363468 ,  'peak_sensitivity@csfla', 3.47541150651 ,  'peak_sensitivity@rovamo', 3.67868472393 ,  'si_sigma', -0.177549930604 ,  'si_exp', 0.248527595598 ,  'si_amp_exp', -0.995305899291 }
+Final settings { 'peak_sensitivity@modelfest', 3.02539077782 ,  'peak_sensitivity@csfla', 3.13609167104 ,  'peak_sensitivity@rovamo', 3.44508438263 ,  'si_sigma', 1.29396773535 ,  'si_exp', -0.57540972718 ,  'si_amp_exp', -0.743775395287 }
+Final settings { 'peak_sensitivity@modelfest', 3.44626323642 ,  'peak_sensitivity@csfla', 3.45267427177 ,  'peak_sensitivity@rovamo', 3.64279164709 ,  'si_sigma', 0.611992829079 ,  'si_exp', 0.119883837544 ,  'si_amp_exp', -0.986551344788 }
+Final settings { 'peak_sensitivity@modelfest', 3.30701748265 ,  'peak_sensitivity@csfla', 3.3604519387 ,  'peak_sensitivity@rovamo', 3.62659802363 ,  'si_sigma', 0.501432998207 ,  'si_exp', -0.340431381082 ,  'si_amp_exp', -0.865739894292 }
+Final settings { 'peak_sensitivity@modelfest', 3.27201386227 ,  'peak_sensitivity@csfla', 3.42852904536 ,  'peak_sensitivity@rovamo', 3.62952129917 ,  'si_sigma', 0.869171356749 ,  'si_exp', -0.355330866427 ,  'si_amp_exp', -0.982476462722 }
+Fitting error = 3.70264538662
+Fitting error = 3.95969420697
+Fitting error = 5.10234199446
+Fitting error = 3.53450709582
+Fitting error = 4.57799457967
+
+Pooling so far is the winner - much better than anything else.
+
+
+ ./report_results.sh results/stdout_csf_si_mode_gauss_morph_3090484-*.out
+Final settings { 'peak_sensitivity@modelfest', 1.80682025201 ,  'peak_sensitivity@csfla', 2.13344061389 ,  'peak_sensitivity@rovamo', 2.67069314369 ,  'si_sigma', 1.82674845782 ,  'si_exp', -0.324819618264 }
+Final settings { 'peak_sensitivity@modelfest', 2.3288927314 ,  'peak_sensitivity@csfla', 2.61368055859 ,  'peak_sensitivity@rovamo', 2.96771918031 ,  'si_sigma', 1.17687432669 ,  'si_exp', -0.292151590263 }
+Final settings { 'peak_sensitivity@modelfest', 2.50993783291 ,  'peak_sensitivity@csfla', 2.81926647892 ,  'peak_sensitivity@rovamo', 2.99125244656 ,  'si_sigma', 1.0255819601 ,  'si_exp', -0.266134458053 }
+Final settings { 'peak_sensitivity@modelfest', 1.89481757477 ,  'peak_sensitivity@csfla', 2.36414654366 ,  'peak_sensitivity@rovamo', 2.96044043809 ,  'si_sigma', 1.05670413797 ,  'si_exp', -0.401449037706 }
+Fitting error = 4.15758793455
+Fitting error = 5.15908769175
+Fitting error = 3.85445329746
+Fitting error = 5.48496236755
+
+The results above should be much closer to pooling.
+
+./report_results.sh results/stdout_csf_si_mode_gauss_morph_exp_3090485-*.out
+Final settings { 'peak_sensitivity@modelfest', 1.85939947154 ,  'peak_sensitivity@csfla', 2.80559650901 ,  'peak_sensitivity@rovamo', 3.896331798 ,  'si_sigma', 0.0697525366307 ,  'si_exp', -0.606296589175 ,  'si_amp_exp', -1.45470842817 }
+Final settings { 'peak_sensitivity@modelfest', 1.81279438023 ,  'peak_sensitivity@csfla', 2.84302708616 ,  'peak_sensitivity@rovamo', 3.33509198603 ,  'si_sigma', 1.91433146796 ,  'si_exp', -0.399305782347 ,  'si_amp_exp', -1.37176266004 }
+Final settings { 'peak_sensitivity@modelfest', 2.69316224603 ,  'peak_sensitivity@csfla', 3.20274778648 ,  'peak_sensitivity@rovamo', 3.8681628697 ,  'si_sigma', 0.0261753967412 ,  'si_exp', -0.327839927124 ,  'si_amp_exp', -1.14945933431 }
+Final settings { 'peak_sensitivity@modelfest', 3.14450368855 ,  'peak_sensitivity@csfla', 3.4904365994 ,  'peak_sensitivity@rovamo', 3.97532098311 ,  'si_sigma', 0.162091421451 ,  'si_exp', -0.168555491025 ,  'si_amp_exp', -1.10150124458 }
+Fitting error = 6.88242112397
+Fitting error = 8.8789722477
+Fitting error = 3.43288323387
+Fitting error = 4.14909859401
+
+There seems to be evidence of overtraining. 
+
+Final settings { 'peak_sensitivity@modelfest', 3.0 ,  'peak_sensitivity@csfla', 2.73683336784 ,  'peak_sensitivity@rovamo', 3.0 ,  'si_sigma', 0.000885679955198 ,  'si_exp', -0.230461462927 }
+Final settings { 'peak_sensitivity@modelfest', 2.60020053353 ,  'peak_sensitivity@csfla', 2.82115715998 ,  'peak_sensitivity@rovamo', 2.96933567323 ,  'si_sigma', 1.99761307581 ,  'si_exp', -0.0795404572597 }
+Final settings { 'peak_sensitivity@modelfest', 2.34325212885 ,  'peak_sensitivity@csfla', 2.10008065273 ,  'peak_sensitivity@rovamo', 2.93283536797 ,  'si_sigma', 0.0161064644372 ,  'si_exp', -0.44508093262 }
+Final settings { 'peak_sensitivity@modelfest', 2.2567515103 ,  'peak_sensitivity@csfla', 2.52136115748 ,  'peak_sensitivity@rovamo', 2.96779626937 ,  'si_sigma', 1.95116608298 ,  'si_exp', -0.203836946274 }
+Fitting error = 4.36637025627
+Fitting error = 4.2968086
+Fitting error = 3.60964689744
+Fitting error = 4.15667248643
+
+The simplest model is interestingly the most robust. Still, si_sigma seems to have 2 nodes. 
+
+
+./report_results.sh results/stdout_csf_si_mode_gauss_morph_pool_3090803*
+Final settings { 'peak_sensitivity@modelfest', 2.76178453705 ,  'peak_sensitivity@csfla', 2.93992986328 ,  'peak_sensitivity@rovamo', 2.98988869266 }
+Final settings { 'peak_sensitivity@modelfest', 2.74906782538 ,  'peak_sensitivity@csfla', 2.95613861195 ,  'peak_sensitivity@rovamo', 2.997662376 }
+Final settings { 'peak_sensitivity@modelfest', 2.75279669759 ,  'peak_sensitivity@csfla', 2.95798990359 ,  'peak_sensitivity@rovamo', 2.99886313773 }
+Fitting error = 3.95099835529
+Fitting error = 4.21751796184
+Fitting error = 3.88548322776
+
+There seems to be something wrong with gauss_morph as it should perform equally well as pooling. Needs to be further investigated. 
+
+All SI measurements need to be repeated because of the bug in Gaussian convolution.
+
+After fixing the bug, the results look much better:
+
+[rkm38@login-sand8 jobs]$ ./report_results.sh results/stdout_csf_si_mode_gauss_morph_pool_3103784-*
+Final settings { 'peak_sensitivity@modelfest', 2.48588837402 ,  'peak_sensitivity@csfla', 2.44083124108 ,  'peak_sensitivity@rovamo', 2.95620843202 }
+Final settings { 'peak_sensitivity@modelfest', 2.48097893686 ,  'peak_sensitivity@csfla', 2.4412992456 ,  'peak_sensitivity@rovamo', 2.93658352227 }
+Final settings { 'peak_sensitivity@modelfest', 2.48791727284 ,  'peak_sensitivity@csfla', 2.43281317009 ,  'peak_sensitivity@rovamo', 2.94418384355 }
+Fitting error = 2.32203229068
+Fitting error = 2.58359744194
+Fitting error = 3.01445797457
+
+This replicates pooling results.
+
+== csf_si_gauss
+[rkm38@login-sand8 jobs]$ ./report_results.sh results/*3104295* 
+Final settings { 'peak_sensitivity@modelfest', 2.64345405668 ,  'peak_sensitivity@csfla', 2.34220414998 ,  'peak_sensitivity@rovamo', 2.79485871939 ,  'si_size', 1.39474852858 }
+Final settings { 'peak_sensitivity@modelfest', 2.62152189867 ,  'peak_sensitivity@csfla', 2.52716824436 ,  'peak_sensitivity@rovamo', 2.90709709612 ,  'si_size', 0.826449562876 }
+Final settings { 'peak_sensitivity@modelfest', 2.52340765035 ,  'peak_sensitivity@csfla', 2.47114364588 ,  'peak_sensitivity@rovamo', 2.89378619209 ,  'si_size', 1.05245608538 }
+Final settings { 'peak_sensitivity@modelfest', 2.44154615386 ,  'peak_sensitivity@csfla', 2.48420630698 ,  'peak_sensitivity@rovamo', 2.9113593108 ,  'si_size', 0.935225623329 }
+Fitting error = 3.20362704708
+Fitting error = 3.18447825664
+Fitting error = 3.28070039238
+Fitting error = 2.70243632559
+
+These looks worse than pooling, but much better than 4.6 before fixing the bug.
+
+
+== csf_si_mode_gauss
+Final settings { 'peak_sensitivity@modelfest', 2.99711264234 ,  'peak_sensitivity@csfla', 2.97531931439 ,  'peak_sensitivity@rovamo', 2.98591729773 ,  'si_sigma', -0.0893770543656 ,  'si_exp', 0.987818319848 }
+Final settings { 'peak_sensitivity@modelfest', 2.9883464027 ,  'peak_sensitivity@csfla', 2.97311735451 ,  'peak_sensitivity@rovamo', 2.97408782805 ,  'si_sigma', 0.907030712422 ,  'si_exp', 0.97288945647 }
+Final settings { 'peak_sensitivity@modelfest', 2.69856540276 ,  'peak_sensitivity@csfla', 2.98745584835 ,  'peak_sensitivity@rovamo', 2.86900325118 ,  'si_sigma', 0.402139727935 ,  'si_exp', 0.970949729046 }
+Final settings { 'peak_sensitivity@modelfest', 2.90861470923 ,  'peak_sensitivity@csfla', 2.99542448027 ,  'peak_sensitivity@rovamo', 2.6786121341 ,  'si_sigma', -0.0687617869327 ,  'si_exp', 0.988372434375 }
+Fitting error = 7.87047085129
+Fitting error = 7.76369819608
+Fitting error = 7.87945757894
+Fitting error = 8.00180737555
+
+== csf_si_mode_gauss_amp
+Final settings { 'peak_sensitivity@modelfest', 2.10329047521 ,  'peak_sensitivity@csfla', 2.05590068048 ,  'peak_sensitivity@rovamo', 2.66774835276 ,  'si_sigma', 1.35131490607 ,  'si_exp', -0.376778088444 }
+Final settings { 'peak_sensitivity@modelfest', 2.73577893012 ,  'peak_sensitivity@csfla', 2.69118812713 ,  'peak_sensitivity@rovamo', 2.96775931367 ,  'si_sigma', 1.4102178441 ,  'si_exp', -0.141544564522 }
+Final settings { 'peak_sensitivity@modelfest', 2.74123985414 ,  'peak_sensitivity@csfla', 2.70130538995 ,  'peak_sensitivity@rovamo', 2.97590837608 ,  'si_sigma', 1.45184713056 ,  'si_exp', -0.140873848836 }
+Final settings { 'peak_sensitivity@modelfest', 2.27677388727 ,  'peak_sensitivity@csfla', 2.29678535506 ,  'peak_sensitivity@rovamo', 2.89216630639 ,  'si_sigma', 1.16449096569 ,  'si_exp', -0.304097553663 }
+Fitting error = 2.6244200007
+Fitting error = 3.19750554755
+Fitting error = 3.79811020849
+Fitting error = 2.71696171359
+
+== csf_si_mode_gauss_amp_exp_3104298
+Final settings { 'peak_sensitivity@modelfest', 3.25726261928 ,  'peak_sensitivity@csfla', 3.32542116582 ,  'peak_sensitivity@rovamo', 3.56855061975 ,  'si_sigma', 0.707249013511 ,  'si_exp', -0.0189572151365 ,  'si_amp_exp', -0.838937936635 }
+Final settings { 'peak_sensitivity@modelfest', 3.26722745052 ,  'peak_sensitivity@csfla', 3.39545925145 ,  'peak_sensitivity@rovamo', 3.57213207571 ,  'si_sigma', 1.05194712357 ,  'si_exp', 0.161305340973 ,  'si_amp_exp', -0.943352571828 }
+Final settings { 'peak_sensitivity@modelfest', 3.3592738926 ,  'peak_sensitivity@csfla', 3.28721829921 ,  'peak_sensitivity@rovamo', 3.57392241319 ,  'si_sigma', 1.48214826828 ,  'si_exp', -0.0551919257179 ,  'si_amp_exp', -0.893891409788 }
+Final settings { 'peak_sensitivity@modelfest', 3.13725782553 ,  'peak_sensitivity@csfla', 3.15154883365 ,  'peak_sensitivity@rovamo', 3.37910482697 ,  'si_sigma', 1.13731801125 ,  'si_exp', -0.419064140501 ,  'si_amp_exp', -0.967632871983 }
+Fitting error = 3.53725259277
+Fitting error = 4.76262339567
+Fitting error = 5.1510198533
+Fitting error = 3.50891889148
+
+The errors for this one should be smaller than for csf_si_mode_gauss_amp, but it is the opposite. Perhaps it needs more time to converge.
+
+== csf_si_mode_gauss_morph_3104299
+Final settings { 'peak_sensitivity@modelfest', 2.56306475201 ,  'peak_sensitivity@csfla', 2.5039595011 ,  'peak_sensitivity@rovamo', 2.99230696577 ,  'si_sigma', 1.49125564213 ,  'si_exp', 0.032974808606 }
+Final settings { 'peak_sensitivity@modelfest', 2.26087819023 ,  'peak_sensitivity@csfla', 2.13822717568 ,  'peak_sensitivity@rovamo', 2.74972038579 ,  'si_sigma', 1.06614724573 ,  'si_exp', -0.0719714248518 }
+Final settings { 'peak_sensitivity@modelfest', 2.60229918514 ,  'peak_sensitivity@csfla', 2.59363766493 ,  'peak_sensitivity@rovamo', 2.99692395916 ,  'si_sigma', 1.74895584661 ,  'si_exp', 0.0534146776057 }
+Final settings { 'peak_sensitivity@modelfest', 2.34133288151 ,  'peak_sensitivity@csfla', 2.20837497692 ,  'peak_sensitivity@rovamo', 2.80737240366 ,  'si_sigma', 1.81567057169 ,  'si_exp', -0.0735114138935 }
+Fitting error = 2.31552070616
+Fitting error = 2.80690669874
+Fitting error = 3.28334989427
+Fitting error = 2.39985526538
+
+The errors are very small, but sigma is large
+
+== csf_si_mode_gauss_morph_exp_3104300
+Final settings { 'peak_sensitivity@modelfest', 3.16943739956 ,  'peak_sensitivity@csfla', 3.8090681213 ,  'peak_sensitivity@rovamo', 3.92399387143 ,  'si_sigma', 1.35312493407 ,  'si_exp', 0.588716864698 ,  'si_amp_exp', -1.04258616159 }
+Final settings { 'peak_sensitivity@modelfest', 2.78438468855 ,  'peak_sensitivity@csfla', 3.53925479757 ,  'peak_sensitivity@rovamo', 3.96346892877 ,  'si_sigma', 0.953746446965 ,  'si_exp', 0.172212383079 ,  'si_amp_exp', -1.16465938424 }
+Final settings { 'peak_sensitivity@modelfest', 2.77119688259 ,  'peak_sensitivity@csfla', 3.25438699451 ,  'peak_sensitivity@rovamo', 3.50170423861 ,  'si_sigma', 1.24949396445 ,  'si_exp', 0.0994960981019 ,  'si_amp_exp', -0.930187300988 }
+Final settings { 'peak_sensitivity@modelfest', 3.12020612895 ,  'peak_sensitivity@csfla', 3.91176315487 ,  'peak_sensitivity@rovamo', 3.98747919046 ,  'si_sigma', 0.729943905671 ,  'si_exp', 0.43246968708 ,  'si_amp_exp', -1.1714133059 }
+Fitting error = 3.45745403924
+Fitting error = 3.13436299096
+Fitting error = 4.16083803021
+Fitting error = 4.08430557691
+
+This one definitely gets overtrained.
+
+== csf_si_mode_gauss_morph_no_rovamo_3107559
+Final settings { 'peak_sensitivity@modelfest', 2.46684164951 ,  'peak_sensitivity@csfla', 2.64764372331 ,  'si_sigma', -0.812427468088 ,  'si_exp', -0.0796303534896 }
+Final settings { 'peak_sensitivity@modelfest', 1.80967843919 ,  'peak_sensitivity@csfla', 1.93169660859 ,  'si_sigma', -0.51464729662 ,  'si_exp', -0.244078306185 }
+Final settings { 'peak_sensitivity@modelfest', 2.717327117 ,  'peak_sensitivity@csfla', 2.72502297689 ,  'si_sigma', 0.799753450511 ,  'si_exp', 0.113268103016 }
+Fitting error = 3.58689667137
+Fitting error = 2.65478454147
+Fitting error = 1.8242575226
+
+Large sigma still has advantage, even withot Rovamo dataset.
+
+== masking_no_si_3107966-*
+Final settings { 'peak_sensitivity@LMiNI', 2.9735517614 ,  'peak_sensitivity@complexfest', 2.81733519302 ,  'peak_sensitivity@csfflat', 3.49027734184 ,  'peak_sensitivity@foley', 3.13647242984 ,  'mask_self', -1.433286007 }
+Final settings { 'peak_sensitivity@LMiNI', 2.94939968934 ,  'peak_sensitivity@complexfest', 3.02366021279 ,  'peak_sensitivity@csfflat', 3.03302669771 ,  'peak_sensitivity@foley', 3.19376343245 ,  'mask_self', 0.0820676964217 }
+Final settings { 'peak_sensitivity@LMiNI', 2.82603362932 ,  'peak_sensitivity@complexfest', 2.99461271298 ,  'peak_sensitivity@csfflat', 3.38125907639 ,  'peak_sensitivity@foley', 3.32485723006 ,  'mask_self', -1.23272074157 }
+Final settings { 'peak_sensitivity@LMiNI', 2.99671240356 ,  'peak_sensitivity@complexfest', 3.02257823351 ,  'peak_sensitivity@csfflat', 3.33847825624 ,  'peak_sensitivity@foley', 3.41571530373 ,  'mask_self', -1.33580108782 }
+Fitting error = 7.00103703608
+Fitting error = 7.12395144487
+Fitting error = 7.11611403079
+Fitting error = 6.9952991424
+
+== masking_with_si_3107*
+Final settings { 'peak_sensitivity@LMiNI', 2.03175540208 ,  'peak_sensitivity@complexfest', 2.00513097202 ,  'peak_sensitivity@csfflat', 2.43002432643 ,  'peak_sensitivity@foley', 1.88067925462 ,  'mask_self', 0.233968816695 }
+Final settings { 'peak_sensitivity@LMiNI', 2.05931713849 ,  'peak_sensitivity@complexfest', 1.96967535108 ,  'peak_sensitivity@csfflat', 2.506899591 ,  'peak_sensitivity@foley', 1.99339953254 ,  'mask_self', -0.658342808872 }
+Final settings { 'peak_sensitivity@LMiNI', 2.12832332506 ,  'peak_sensitivity@complexfest', 1.92081047266 ,  'peak_sensitivity@csfflat', 2.63511858971 ,  'peak_sensitivity@foley', 2.42915821897 ,  'mask_self', 0.449854382079 }
+Final settings { 'peak_sensitivity@LMiNI', 2.05996797321 ,  'peak_sensitivity@complexfest', 2.0542989518 ,  'peak_sensitivity@csfflat', 2.53006612248 ,  'peak_sensitivity@foley', 3.12328877416 ,  'mask_self', -1.55210189481 }
+Final settings { 'peak_sensitivity@LMiNI', 2.0353001042 ,  'peak_sensitivity@complexfest', 1.98653631442 ,  'peak_sensitivity@csfflat', 2.3543521051 ,  'peak_sensitivity@foley', 2.11378899665 ,  'mask_self', 1.42775867371 }
+Final settings { 'peak_sensitivity@LMiNI', 2.06619835673 ,  'peak_sensitivity@complexfest', 2.17277355681 ,  'peak_sensitivity@csfflat', 2.61206862588 ,  'peak_sensitivity@foley', 1.94665205304 ,  'mask_self', 1.67434158623 }
+Final settings { 'peak_sensitivity@LMiNI', 2.13679090738 ,  'peak_sensitivity@complexfest', 1.98648103174 ,  'peak_sensitivity@csfflat', 2.49419564152 ,  'peak_sensitivity@foley', 2.52571786593 ,  'mask_self', -0.869824492674 }
+Final settings { 'peak_sensitivity@LMiNI', 2.04462745866 ,  'peak_sensitivity@complexfest', 2.11459843483 ,  'peak_sensitivity@csfflat', 2.62819633216 ,  'peak_sensitivity@foley', 1.89632504743 ,  'mask_self', 0.154305041362 }
+Fitting error = 5.98802737376
+Fitting error = 5.56625560009
+Fitting error = 6.24644313787
+Fitting error = 5.56341601601
+
+This is positive - SI also helps with masking datasets.
+
+The current SI model does not differ much from the previous one with the gigantic integration area. It is still implausible. We need to have another dataset, which would reveal issues with such integration model.
+
+== Check if we can get better with per-band SI Gauss
+
+ results/stdout_csf_sich_fixed_cycles_3111302-*
+Final settings { 'peak_sensitivity@modelfest', 2.46512322789 ,  'peak_sensitivity@csfla', 2.44351103521 ,  'peak_sensitivity@rovamo', 2.89559774338 ,  'si_size', 1.05572152858 }
+Final settings { 'peak_sensitivity@modelfest', 2.49144848553 ,  'peak_sensitivity@csfla', 2.39889805745 ,  'peak_sensitivity@rovamo', 2.87011015544 ,  'si_size', 1.22397163903 }
+Final settings { 'peak_sensitivity@modelfest', 2.51764248761 ,  'peak_sensitivity@csfla', 2.48932980577 ,  'peak_sensitivity@rovamo', 2.95822988063 ,  'si_size', 0.688246559061 }
+Final settings { 'peak_sensitivity@modelfest', 2.50764035755 ,  'peak_sensitivity@csfla', 2.44945361532 ,  'peak_sensitivity@rovamo', 2.7657975575 ,  'si_size', 1.27497289182 }
+Fitting error = 2.59936647729
+Fitting error = 3.07069517809
+Fitting error = 3.35719124744
+Fitting error = 2.57853083234
+
+Final settings { 'peak_sensitivity@modelfest', 2.49290131568 ,  'peak_sensitivity@csfla', 2.43321327285 ,  'peak_sensitivity@rovamo', 2.83993866584 ,  'si_size', 1.29791438758 }
+Final settings { 'peak_sensitivity@modelfest', 2.48596587476 ,  'peak_sensitivity@csfla', 2.42930834286 ,  'peak_sensitivity@rovamo', 2.80530881938 ,  'si_size', 1.84643572786 }
+Final settings { 'peak_sensitivity@modelfest', 2.48728019049 ,  'peak_sensitivity@csfla', 2.41703232541 ,  'peak_sensitivity@rovamo', 2.87148437879 ,  'si_size', 0.909938829158 }
+Final settings { 'peak_sensitivity@modelfest', 2.45084639904 ,  'peak_sensitivity@csfla', 2.4497645777 ,  'peak_sensitivity@rovamo', 2.88056789522 ,  'si_size', 1.35960413212 }
+Fitting error = 2.67267903301
+Fitting error = 3.09771578541
+Fitting error = 3.52126592234
+Fitting error = 2.55408331319
+
+There is hadly any difference because si_size is gigantic. 
+
+=== stdout_csf_si_mode_gauss_morph_fixed_size
+Final settings { 'peak_sensitivity@modelfest', 2.79260831365 ,  'peak_sensitivity@csfla', 2.7980262124 ,  'peak_sensitivity@rovamo', 2.93081499629 ,  'si_exp', 0.135395509993 }
+Final settings { 'peak_sensitivity@modelfest', 2.45457813827 ,  'peak_sensitivity@csfla', 2.37663381099 ,  'peak_sensitivity@rovamo', 2.94631429274 ,  'si_exp', -0.0347254575749 }
+Final settings { 'peak_sensitivity@modelfest', 2.75092463431 ,  'peak_sensitivity@csfla', 2.71178433503 ,  'peak_sensitivity@rovamo', 2.98229364468 ,  'si_exp', 0.0863249567048 }
+Fitting error = 3.93652888266
+Fitting error = 2.80372326148
+Fitting error = 4.06412997845
+
+The results are not so bad if size is fixed at 1 vis deg. We need a dataset, which would restrict SI from growing too large.
+
+ ./report_results.sh results/stdout_ct_complex_fixed_sens_3135299-*
+Final settings { 'peak_sensitivity', 2.33799703078 ,  'si_sigma', -0.847397764586 ,  'si_exp', 0.0258874683819 }
+Final settings { 'peak_sensitivity', 2.08476369352 ,  'si_sigma', -0.855028394149 ,  'si_exp', -0.0754446886446 }
+Final settings { 'peak_sensitivity', 2.22515661574 ,  'si_sigma', -0.641238800274 ,  'si_exp', -0.0275113380253 }
+Final settings { 'peak_sensitivity', 2.18953442572 ,  'si_sigma', -0.811178485269 ,  'si_exp', -0.0149280085513 }
+Fitting error = 4.89322564254
+Fitting error = 3.32895177285
+Fitting error = 5.15927373643
+Fitting error = 4.0957429294
+
+CT dataset contains distortions over the entire image, complexfest contains localized distortions. As long as peak sensitivity is kept the same for both, they should restrict the growth of the si_sigma.
+
+./report_results.sh results/stdout_jpeg_complex_fixed_sens_3135407-*
+Final settings { 'peak_sensitivity', 2.09044111695 ,  'si_sigma', -0.819424427167 ,  'si_exp', -0.124696811686 }
+Final settings { 'peak_sensitivity', 1.97439725396 ,  'si_sigma', -0.845077589914 ,  'si_exp', -0.16646391305 }
+Final settings { 'peak_sensitivity', 2.22164782784 ,  'si_sigma', -0.794482266584 ,  'si_exp', -0.0557680244425 }
+
+The extend of spatial integration is quite consistent for the datasets with the distortion across the entire image.
+
+=============
+Training for flicker:
+
+Final settings { 'peak_sensitivity', 1.9390534639 ,  'mask_self', -0.536293194382 ,  'mask_xo', -0.310009607574 }
+Final settings { 'peak_sensitivity', 1.92282284851 ,  'mask_self', 1.36244674848 ,  'mask_xo', -1.47337561397 }
+Final settings { 'peak_sensitivity', 1.93164925879 ,  'mask_self', 1.15662421929 ,  'mask_xo', -0.0391791419633 }
+Final settings { 'peak_sensitivity', 1.96947062147 ,  'mask_self', 0.437337002626 ,  'mask_xo', -1.164841448 }
+Fitting error = 2.63101677769
+Fitting error = 2.85274546683
+Fitting error = 2.9788207461
+Fitting error = 3.03829091607
+
+
+./report_results.sh results/stdout_jpeg_ct_images_si_3142090-*
+Final settings { 'peak_sensitivity', 2.10518075229 ,  'si_sigma', -0.161477317076 ,  'si_exp', 0.179371531704 }
+Final settings { 'peak_sensitivity', 2.04386379528 ,  'si_sigma', -0.233613475318 ,  'si_exp', 0.119231726945 }
+Final settings { 'peak_sensitivity', 2.06595245073 ,  'si_sigma', 0.0152487631285 ,  'si_exp', 0.223276920124 }
+Final settings { 'peak_sensitivity', 1.53416422793 ,  'si_sigma', -0.767699970601 ,  'si_exp', -0.26423085933 }
+Fitting error = 2.87582804603
+Fitting error = 2.91454720613
+Fitting error = 2.71285392984
+Fitting error = 2.73402676006
+
+Error are small, but this is most probably because the ctimages dataset is too easy.
+
+When back from holidays, check:
+
+jpeg_ct_images_all
+jpeg_masking
+
+
+/report_results.sh results/stdout_jpeg_ct_images_all_3142091-*
+Final settings { 'peak_sensitivity', 1.75552379528 ,  'si_sigma', -0.0885674264142 ,  'si_exp', -0.0152113100528 ,  'mask_self', -1.79050961574 ,  'mask_xo', -1.77942128145 }
+Final settings { 'peak_sensitivity', 2.32045191061 ,  'si_sigma', 0.021594603092 ,  'si_exp', 0.511480969 ,  'mask_self', -1.90905975901 ,  'mask_xo', -0.572299674398 }
+Final settings { 'peak_sensitivity', 1.51774344333 ,  'si_sigma', -0.47555554591 ,  'si_exp', -0.18861015728 ,  'mask_self', 0.504724005629 ,  'mask_xo', 1.67917340096 }
+Final settings { 'peak_sensitivity', 1.80055854378 ,  'si_sigma', -0.589237884765 ,  'si_exp', -0.0834857998805 ,  'mask_self', -1.66880465446 ,  'mask_xo', 0.59774881994 }
+Fitting error = 2.98175665586
+Fitting error = 3.50076973938
+Fitting error = 2.86046639733
+Fitting error = 2.60587076799
+
+./report_results.sh results/stdout_jpeg_masking_3146914-*
+Final settings { 'peak_sensitivity', 2.0815618065 ,  'mask_self', 1.89460039794 ,  'mask_xo', -0.380690574819 }
+Final settings { 'peak_sensitivity', 2.10039017881 ,  'mask_self', -0.63098700998 ,  'mask_xo', 1.29407646505 }
+Final settings { 'peak_sensitivity', 2.07526339765 ,  'mask_self', 0.579626523122 ,  'mask_xo', -0.981955029246 }
+Final settings { 'peak_sensitivity', 2.04467194437 ,  'mask_self', -0.391167071285 ,  'mask_xo', 0.479656134694 }
+Fitting error = 1.27279627286
+Fitting error = 5.28644435367
+Fitting error = 2.58151918808
+Fitting error = 2.64865609463
+
+
+=== Training for compression distortion flicker on LOCOVIS compression ===
+
+./report_results.sh results/stdout_locovis_si_mask_3286077-*
+Final settings { 'peak_sensitivity', 2.47886695994 ,  'si_sigma', -0.704856514764 ,  'si_exp', 0.147349173162 ,  'mask_self', 1.44479231668 ,  'mask_xo', 0.949688852175 }
+Final settings { 'peak_sensitivity', 2.43750281033 ,  'si_sigma', -0.397062523532 ,  'si_exp', 0.225453808829 ,  'mask_self', -1.69706934372 ,  'mask_xo', -0.356137261619 }
+Final settings { 'peak_sensitivity', 2.45058911256 ,  'si_sigma', -0.281292430187 ,  'si_exp', 0.256043935592 ,  'mask_self', 1.25918581322 ,  'mask_xo', 0.488675690948 }
+Final settings { 'peak_sensitivity', 2.39716049814 ,  'si_sigma', -0.631599663179 ,  'si_exp', 0.089893875636 ,  'mask_self', 1.83817943435 ,  'mask_xo', -0.211101414023 }
+Final settings { 'peak_sensitivity', 2.52566895633 ,  'si_sigma', -0.932067629479 ,  'si_exp', 0.10105778432 ,  'mask_self', -1.19421763984 ,  'mask_xo', -0.0501373386964 }
+Fitting error = 1.87783751898
+Fitting error = 3.85726838745
+Fitting error = 4.02588386296
+Fitting error = 3.19983090207
+Fitting error = 2.44987347882
+
+-- Larger dataset, more degrees of freedom, no_csf_norm masking:
+
+ ./report_results.sh results/stdout_locovis_si_mask_2_3489635-*
+Final settings { 'peak_sensitivity', 2.37921477191 ,  'si_sigma', -0.480971154462 ,  'si_exp', 0.167683600072 ,  'mask_self', -1.5350797896 ,  'mask_xo', -1.68491781311 ,  'mask_p', 0.120523616702 ,  'mask_q', 0.00215844116281 }
+Final settings { 'peak_sensitivity', 2.10442933303 ,  'si_sigma', -0.586380615641 ,  'si_exp', -0.131204031675 ,  'mask_self', 0.264378493237 ,  'mask_xo', 0.449294825753 ,  'mask_p', 0.143498246228 ,  'mask_q', 0.326960815481 }
+Final settings { 'peak_sensitivity', 2.22637364808 ,  'si_sigma', -0.562784790825 ,  'si_exp', 0.00717829324212 ,  'mask_self', -0.256961429754 ,  'mask_xo', 0.527980129556 ,  'mask_p', 0.0293364275758 ,  'mask_q', 0.405690985772 }
+Final settings { 'peak_sensitivity', 2.4272906591 ,  'si_sigma', -0.508757131213 ,  'si_exp', 0.170909255399 ,  'mask_self', -1.42801425932 ,  'mask_xo', -0.406477509867 ,  'mask_p', 0.674297645147 ,  'mask_q', 0.459670770088 }
+Final settings { 'peak_sensitivity', 2.46808336369 ,  'si_sigma', -0.21679866276 ,  'si_exp', 0.3101962085 ,  'mask_self', 0.66759644665 ,  'mask_xo', 1.23153449813 ,  'mask_p', 0.118996727502 ,  'mask_q', 0.505740913641 }
+Fitting error = 3.44980061796
+Fitting error = 4.84051742981
+Fitting error = 2.01182325985
+Fitting error = 2.45457178745
+Fitting error = 3.50537089322
+
+-- Power 0.2 pooling of the masking signal:
+
+./report_results.sh results/stdout_locovis_si_masking_norm_fixed_3490655-*
+Final settings { 'peak_sensitivity', 2.07970134031 ,  'si_sigma', -0.307400375377 ,  'si_exp', -0.0083755172363 ,  'mask_self', -1.12487585065 ,  'mask_xo', -0.161586137049 }
+Final settings { 'peak_sensitivity', 2.2489578327 ,  'si_sigma', -0.464140059676 ,  'si_exp', 0.0389422393631 ,  'mask_self', -1.1543629295 ,  'mask_xo', -1.2012587023 }
+Final settings { 'peak_sensitivity', 2.17649420442 ,  'si_sigma', -0.389922728542 ,  'si_exp', 0.00586621233834 ,  'mask_self', -0.104630067613 ,  'mask_xo', 1.62064321949 }
+Final settings { 'peak_sensitivity', 2.43576770301 ,  'si_sigma', -0.646650178928 ,  'si_exp', 0.181257428229 ,  'mask_self', 1.60344352767 ,  'mask_xo', 0.499353517677 }
+Final settings { 'peak_sensitivity', 2.53578287318 ,  'si_sigma', 0.04661427447 ,  'si_exp', 0.49443505388 ,  'mask_self', 1.20978466402 ,  'mask_xo', 0.410627796919 }
+Fitting error = 3.43031477834
+Fitting error = 2.64538617826
+Fitting error = 2.20613897957
+Fitting error = 2.68045403578
+Fitting error = 3.62770153205
+
+
+-- Fitted power of the pooling of the masking signal:
+
+./report_results.sh results/stdout_locovis_si_masking_norm_flex_3490656-*
+Final settings { 'peak_sensitivity', 2.09728409795 ,  'si_sigma', -0.301975122965 ,  'si_exp', -0.0188146474308 ,  'mask_self', -1.10973399521 ,  'mask_xo', -0.101190387852 ,  'masking_norm', -0.973577907343 }
+Final settings { 'peak_sensitivity', 2.67037178662 ,  'si_sigma', -0.156526263777 ,  'si_exp', 0.43152146627 ,  'mask_self', -0.721472341588 ,  'mask_xo', 1.60339837156 ,  'masking_norm', 0.207082030364 }
+Final settings { 'peak_sensitivity', 2.669233377 ,  'si_sigma', 0.239254162816 ,  'si_exp', 0.538589314522 ,  'mask_self', 1.50021952758 ,  'mask_xo', 0.965858802918 ,  'masking_norm', 0.302624391019 }
+Final settings { 'peak_sensitivity', 2.33099881367 ,  'si_sigma', -0.50561306396 ,  'si_exp', 0.0542471742318 ,  'mask_self', -0.981252537935 ,  'mask_xo', -1.66156633171 ,  'masking_norm', 0.470988381433 }
+Final settings { 'peak_sensitivity', 2.53942356251 ,  'si_sigma', 0.636827316422 ,  'si_exp', 0.492238544696 ,  'mask_self', 0.651714827079 ,  'mask_xo', 0.5160367527 ,  'masking_norm', 0.345497494363 }
+Fitting error = 3.46597942478
+Fitting error = 3.40583693017
+Fitting error = 2.59323599201
+Fitting error = 2.37305165336
+Fitting error = 3.76902728351
+
+-- Pooling kernel 5x5, 0.2 power:
+
+ ./report_results.sh results/stdout_locovis_si_masking_norm_pool_5_3490770-*
+Final settings { 'peak_sensitivity', 2.52876131443 ,  'si_sigma', -0.63579542427 ,  'si_exp', 0.257024212011 ,  'mask_self', -0.692548687039 ,  'mask_xo', -0.911336297944 }
+Final settings { 'peak_sensitivity', 2.06377537698 ,  'si_sigma', -0.579956137722 ,  'si_exp', -0.0714349199824 ,  'mask_self', -0.80894928285 ,  'mask_xo', -1.55606595437 }
+Final settings { 'peak_sensitivity', 2.28559341695 ,  'si_sigma', -0.424066938294 ,  'si_exp', 0.0934749558878 ,  'mask_self', -0.124828566868 ,  'mask_xo', -0.459025327596 }
+Final settings { 'peak_sensitivity', 2.58092773125 ,  'si_sigma', -0.916664022152 ,  'si_exp', 0.245045401849 ,  'mask_self', 1.60028998161 ,  'mask_xo', -1.12583414322 }
+Final settings { 'peak_sensitivity', 2.47172329677 ,  'si_sigma', -0.376448461464 ,  'si_exp', 0.283009172505 ,  'mask_self', -0.958269048531 ,  'mask_xo', -1.68872906932 }
+Fitting error = 3.39636638639
+Fitting error = 2.53022473641
+Fitting error = 2.12990324459
+Fitting error = 2.9584880683
+Fitting error = 3.44255432306
+
+-- Pooling kernel 7x7, 0.2 power:
+
+./report_results.sh results/stdout_locovis_si_masking_norm_pool_7_3490771-*
+Final settings { 'peak_sensitivity', 2.08175674085 ,  'si_sigma', -0.368275215984 ,  'si_exp', -0.0083755172363 ,  'mask_self', -0.161586137049 ,  'mask_xo', -1.83825177477 }
+Final settings { 'peak_sensitivity', 2.55087957364 ,  'si_sigma', -0.412404321112 ,  'si_exp', 0.526797552933 ,  'mask_self', -1.67425117476 ,  'mask_xo', 1.35571027899 }
+Final settings { 'peak_sensitivity', 2.06858487823 ,  'si_sigma', -0.423780948815 ,  'si_exp', -0.0270202814747 ,  'mask_self', -0.87372209238 ,  'mask_xo', 0.920543123509 }
+Final settings { 'peak_sensitivity', 2.13342908437 ,  'si_sigma', -0.79975676354 ,  'si_exp', -0.0801636256389 ,  'mask_self', -0.291335662369 ,  'mask_xo', 1.43336408838 }
+Final settings { 'peak_sensitivity', 2.50123633469 ,  'si_sigma', -0.339762098227 ,  'si_exp', 0.495442004768 ,  'mask_self', -0.152924990541 ,  'mask_xo', 0.373136293216 }
+Fitting error = 3.29990411717
+Fitting error = 3.01100048968
+Fitting error = 2.15177426399
+Fitting error = 2.4736091179
+Fitting error = 3.78215776526
+
+-- Pooling kernel 9x9, 0.2 power:
+
+Final settings { 'peak_sensitivity', 2.09464451725 ,  'si_sigma', 0.683004819128 ,  'si_exp', 0.120243534444 ,  'mask_self', -1.49174691721 ,  'mask_xo', 0.941830933865 }
+Final settings { 'peak_sensitivity', 2.55028312665 ,  'si_sigma', 0.902587152868 ,  'si_exp', 0.591380650207 ,  'mask_self', -1.02893732986 ,  'mask_xo', -0.97949554881 }
+Final settings { 'peak_sensitivity', 2.45200404727 ,  'si_sigma', -0.00826029934143 ,  'si_exp', 0.355885510243 ,  'mask_self', 0.633494592732 ,  'mask_xo', -0.832273521284 }
+Final settings { 'peak_sensitivity', 2.51810922669 ,  'si_sigma', 0.109197038448 ,  'si_exp', 0.42665255357 ,  'mask_self', 1.25346222204 ,  'mask_xo', -1.33436478503 }
+Final settings { 'peak_sensitivity', 2.36766624789 ,  'si_sigma', -0.409510644714 ,  'si_exp', 0.235464441245 ,  'mask_self', 1.70993012057 ,  'mask_xo', -0.344194746739 }
+Fitting error = 4.5941976839
+Fitting error = 3.42636440975
+Fitting error = 2.35859515355
+Fitting error = 2.83416130062
+Fitting error = 3.69578704041
+
+
+It is difficult to find evidence what is better and what is worse. Perhaps more data is needed. Kernel 5x5 with 0.2 power looks promising. 
+
+=== Looking for evidence why a larger pooling for masking signal is better ===
+
+./report_results.sh results/stdout_locovis_large_mask_pool_5_3506056-*
+
+Final settings { 'peak_sensitivity', 2.49711473457 ,  'si_sigma', 0.446756423295 ,  'si_exp', 0.453049547035 ,  'mask_self', 1.69004560061 ,  'mask_xo', -1.24971834761 }
+Final settings { 'peak_sensitivity', 2.58649924397 ,  'si_sigma', -0.0138198320844 ,  'si_exp', 0.439772945779 ,  'mask_self', 0.221631476115 ,  'mask_xo', 1.60185738228 }
+Final settings { 'peak_sensitivity', 2.52145603703 ,  'si_sigma', -0.796656699594 ,  'si_exp', 0.353959191316 ,  'mask_self', 0.0960616567091 ,  'mask_xo', -1.49811604653 }
+Final settings { 'peak_sensitivity', 2.57599921358 ,  'si_sigma', 1.59831067904 ,  'si_exp', 0.642066940678 ,  'mask_self', -1.08035914187 ,  'mask_xo', 0.414987294578 }
+Final settings { 'peak_sensitivity', 2.14432118667 ,  'si_sigma', 0.167246764728 ,  'si_exp', 0.0798939875264 ,  'mask_self', 0.871290740432 ,  'mask_xo', -1.10208669377 }
+Final settings { 'peak_sensitivity', 2.4148151939 ,  'si_sigma', -0.689829342855 ,  'si_exp', 0.153981480536 ,  'mask_self', -1.1036186928 ,  'mask_xo', 1.52715678079 }
+Final settings { 'peak_sensitivity', 2.05186233074 ,  'si_sigma', -0.585683362245 ,  'si_exp', -0.0325114395806 ,  'mask_self', -1.21510346592 ,  'mask_xo', 1.46215679872 }
+Final settings { 'peak_sensitivity', 2.50916361553 ,  'si_sigma', 1.21036498563 ,  'si_exp', 0.496530740447 ,  'mask_self', -0.914287389806 ,  'mask_xo', -1.79065317474 }
+Final settings { 'peak_sensitivity', 2.51160725879 ,  'si_sigma', 1.36260587078 ,  'si_exp', 0.478920536944 ,  'mask_self', -1.7400878151 ,  'mask_xo', 0.0753230615407 }
+Final settings { 'peak_sensitivity', 2.46607286349 ,  'si_sigma', -0.552086567615 ,  'si_exp', 0.212761638343 ,  'mask_self', -0.926757790539 ,  'mask_xo', 1.97953562663 }
+Fitting error = 3.60858742036
+Fitting error = 3.9168283478
+Fitting error = 4.26183864302
+Fitting error = 3.49509951062
+Fitting error = 4.04117388545
+Fitting error = 4.02306407717
+Fitting error = 3.8194105022
+Fitting error = 4.41590863941
+Fitting error = 3.65267077825
+Fitting error = 3.54838465589
+
+Mean error = 3.8783
+Median error = 3.8681
+
+./report_results.sh results/stdout_locovis_large_mask_pool_3_nonorm_3506057-*
+Final settings { 'peak_sensitivity', 2.54721343895 ,  'si_sigma', 0.557743367805 ,  'si_exp', 0.367876719971 ,  'mask_self', 1.89731306201 ,  'mask_xo', 0.749654214133 }
+Final settings { 'peak_sensitivity', 2.62223426751 ,  'si_sigma', -0.00608997571416 ,  'si_exp', 0.533451805038 ,  'mask_self', 0.292103508432 ,  'mask_xo', -1.95416613249 }
+Final settings { 'peak_sensitivity', 2.58125584925 ,  'si_sigma', -0.967767482682 ,  'si_exp', 0.257432431043 ,  'mask_self', -1.09802668221 ,  'mask_xo', -1.83508473688 }
+Final settings { 'peak_sensitivity', 2.38163804496 ,  'si_sigma', 0.181725049101 ,  'si_exp', 0.255909236866 ,  'mask_self', 1.142439825 ,  'mask_xo', 0.0783142225905 }
+Final settings { 'peak_sensitivity', 1.9228128915 ,  'si_sigma', -0.821981428663 ,  'si_exp', -0.133463991524 ,  'mask_self', -1.16833263297 ,  'mask_xo', 1.9586786969 }
+Final settings { 'peak_sensitivity', 1.90833670771 ,  'si_sigma', -0.722138825947 ,  'si_exp', -0.170809515165 ,  'mask_self', 1.73700460149 ,  'mask_xo', -0.91948062767 }
+Final settings { 'peak_sensitivity', 2.57301934772 ,  'si_sigma', 0.754732648369 ,  'si_exp', 0.446607365684 ,  'mask_self', -0.175546661686 ,  'mask_xo', -0.495932064389 }
+Final settings { 'peak_sensitivity', 2.72659952995 ,  'si_sigma', -0.258823306024 ,  'si_exp', 0.465430505865 ,  'mask_self', 0.331732401492 ,  'mask_xo', -1.52461228449 }
+Final settings { 'peak_sensitivity', 2.55180780713 ,  'si_sigma', -0.217602414169 ,  'si_exp', 0.281690951676 ,  'mask_self', 1.98055771891 ,  'mask_xo', 0.716332303582 }
+Final settings { 'peak_sensitivity', 2.08238939789 ,  'si_sigma', -0.314126116072 ,  'si_exp', -0.0655804304982 ,  'mask_self', 0.995850381138 ,  'mask_xo', 1.83030579044 }
+Fitting error = 3.7321122325
+Fitting error = 3.73262953899
+Fitting error = 4.18219399338
+Fitting error = 3.81303648908
+Fitting error = 3.9608800967
+Fitting error = 4.0029813816
+Fitting error = 3.57067146501
+Fitting error = 5.04002812366
+Fitting error = 3.46598613694
+Fitting error = 4.53159426687
+
+mean error: 4.0032
+median error: 3.8870
+
+-- How much variance in params we have
+
+./report_results.sh results/stdout_locovis_large_focus_si_3507811-*
+Final settings { 'peak_sensitivity', 2.47622260678 ,  'si_sigma', -0.829806156276 ,  'si_exp', 0.111884541208 }
+Final settings { 'peak_sensitivity', 2.07795283338 ,  'si_sigma', -0.221783975916 ,  'si_exp', -0.0224210531033 }
+Final settings { 'peak_sensitivity', 1.98206542434 ,  'si_sigma', -0.373821176426 ,  'si_exp', -0.0541780163837 }
+Final settings { 'peak_sensitivity', 1.93067993982 ,  'si_sigma', -0.407101995007 ,  'si_exp', -0.0904989065034 }
+Final settings { 'peak_sensitivity', 2.56507126911 ,  'si_sigma', 0.273859052756 ,  'si_exp', 0.561133458517 }
+Fitting error = 3.77288531923
+Fitting error = 3.83463474258
+Fitting error = 3.50914685314
+Fitting error = 3.23057608922
+Fitting error = 4.06851868442
+
+ ./report_results.sh results/stdout_locovis_large_focus_masking_3507818-*
+Final settings { 'peak_sensitivity', 2.52096066684 ,  'mask_self', 0.0162433068273 ,  'mask_xo', 1.86248206043 }
+Final settings { 'peak_sensitivity', 2.54975147396 ,  'mask_self', 0.645634355081 ,  'mask_xo', 0.195370105484 }
+Final settings { 'peak_sensitivity', 2.54233638266 ,  'mask_self', -0.303251502351 ,  'mask_xo', 0.095496512774 }
+Final settings { 'peak_sensitivity', 2.53144185759 ,  'mask_self', -0.746909721372 ,  'mask_xo', 0.706933410553 }
+Final settings { 'peak_sensitivity', 2.5140656147 ,  'mask_self', 0.935368298067 ,  'mask_xo', 0.913749465306 }
+Fitting error = 3.8810219907
+Fitting error = 4.43592889678
+Fitting error = 3.52406754834
+Fitting error = 4.55041638888
+Fitting error = 4.2135619315
+
+SI seems reasonably consistent - will become more so if peak_sensitivity is somehow fixed.
+
+Masking varies like crazy, although peak_sensitivity is very consistent. It probably gets overtrained every time.
+
+-- Testing consistency on Foley and Complexfest:
+
+./report_results.sh results/stdout_masking_foley_3513008-*
+Final settings { 'peak_sensitivity', 2.79375616284 ,  'mask_self', 0.824662847516 ,  'mask_xo', 0.0807412553212 }
+Final settings { 'peak_sensitivity', 2.78017615926 ,  'mask_self', -0.901783437804 ,  'mask_xo', 0.480030134199 }
+Final settings { 'peak_sensitivity', 2.71728351397 ,  'mask_self', -1.8276975156 ,  'mask_xo', -1.47495323402 }
+Final settings { 'peak_sensitivity', 2.75501602264 ,  'mask_self', 0.298494204407 ,  'mask_xo', -0.0301981948631 }
+Final settings { 'peak_sensitivity', 2.74552645351 ,  'mask_self', -1.85577311206 ,  'mask_xo', -1.4165481439 }
+Final settings { 'peak_sensitivity', 2.75005442468 ,  'mask_self', -0.919255809699 ,  'mask_xo', -0.617953101156 }
+Final settings { 'peak_sensitivity', 2.71416527032 ,  'mask_self', 1.82708358524 ,  'mask_xo', -0.9785901587 }
+Final settings { 'peak_sensitivity', 2.69053488513 ,  'mask_self', 1.4009057535 ,  'mask_xo', 0.37095950187 }
+Fitting error = 3.51441333027
+Fitting error = 3.89966415122
+Fitting error = 3.31319173676
+Fitting error = 3.23352935089
+Fitting error = 4.30101902641
+Fitting error = 3.4260287502
+Fitting error = 4.48477808697
+Fitting error = 4.88180698349
+
+./report_results.sh results/stdout_masking_complexfest_3513010-*
+Final settings { 'peak_sensitivity', 3.0 ,  'mask_self', -1.37610152295 ,  'mask_xo', -2.0 }
+Final settings { 'peak_sensitivity', 3.0 ,  'mask_self', -1.56454505633 ,  'mask_xo', -0.593581240745 }
+Final settings { 'peak_sensitivity', 3.0 ,  'mask_self', -0.639995850809 ,  'mask_xo', 1.30136915179 }
+Final settings { 'peak_sensitivity', 3.0 ,  'mask_self', 1.17076375974 ,  'mask_xo', 1.70689802398 }
+Final settings { 'peak_sensitivity', 2.97115662352 ,  'mask_self', -0.241040369912 ,  'mask_xo', 1.92697711887 }
+Final settings { 'peak_sensitivity', 2.98884262338 ,  'mask_self', 1.08134982364 ,  'mask_xo', 0.703366722713 }
+Final settings { 'peak_sensitivity', 3.0 ,  'mask_self', -2.0 ,  'mask_xo', -2.0 }
+Final settings { 'peak_sensitivity', 2.994511666 ,  'mask_self', -1.57508961378 ,  'mask_xo', -1.0888226716 }
+Fitting error = 5.47234881768
+Fitting error = 6.59559841063
+Fitting error = 6.34356849583
+Fitting error = 4.13878405253
+Fitting error = 7.48276637316
+Fitting error = 7.04087806282
+Fitting error = 6.37506222212
+Fitting error = 5.48313679274
+
+It is very much either riddles with local minima, or there is a long valley in the parameter space. Visualizing objective function would be extremely useful.
+
+At this stage I found a bug which overriden all settings for mask_* parameters. All the results for masking above are essentially invalid and need to be repeated.
+
+./report_results.sh results/stdout_masking_foley_3519138-*
+Final settings { 'mask_self', -1.99962946295 ,  'mask_xo', -0.43091165898 }
+Final settings { 'mask_self', -1.99999916731 ,  'mask_xo', -0.296196828212 }
+Final settings { 'mask_self', -2.0 ,  'mask_xo', -0.427900013136 }
+Final settings { 'mask_self', -2.0 ,  'mask_xo', -0.348663445483 }
+Final settings { 'mask_self', -2.0 ,  'mask_xo', -0.271671477376 }
+Fitting error = 3.17290793744
+Fitting error = 2.04001887117
+Fitting error = 1.96842418345
+Fitting error = 2.10935410226
+Fitting error = 3.07996601244
+
+After fixing the issue the masking is perfectly stable, the fits are much better.
+
+Let us revisit the old results:
+
+./report_results.sh results/stdout_locovis_large_mask_pool_5_3519431-*
+Final settings { 'peak_sensitivity', 2.5037091845 ,  'si_sigma', -0.675034099046 ,  'si_exp', 0.256559616312 ,  'mask_self', -0.0388329555457 ,  'mask_xo', -1.20968733432 }
+Final settings { 'peak_sensitivity', 2.12407293829 ,  'si_sigma', 0.721375601042 ,  'si_exp', 0.0597327305867 ,  'mask_self', -1.88824337809 ,  'mask_xo', -1.68282575628 }
+Final settings { 'peak_sensitivity', 2.61513767765 ,  'si_sigma', 0.0691401944782 ,  'si_exp', 0.906265619508 ,  'mask_self', 0.317051121576 ,  'mask_xo', -1.75967795749 }
+Final settings { 'peak_sensitivity', 2.53316314047 ,  'si_sigma', -0.600235757975 ,  'si_exp', 0.18210369258 ,  'mask_self', 1.90269451467 ,  'mask_xo', -1.91462245051 }
+Final settings { 'peak_sensitivity', 2.39260745998 ,  'si_sigma', -0.293603657981 ,  'si_exp', 0.15974020998 ,  'mask_self', 1.82944272539 ,  'mask_xo', -1.5643816041 }
+Final settings { 'peak_sensitivity', 2.61112424427 ,  'si_sigma', -0.849961593361 ,  'si_exp', 0.500226510179 ,  'mask_self', 0.917760355035 ,  'mask_xo', 0.28868404271 }
+Final settings { 'peak_sensitivity', 2.65172540521 ,  'si_sigma', 0.0573625595941 ,  'si_exp', 0.679422535458 ,  'mask_self', 1.74561504359 ,  'mask_xo', -1.04850945754 }
+Final settings { 'peak_sensitivity', 2.52340927871 ,  'si_sigma', 1.7500295925 ,  'si_exp', 0.42146488736 ,  'mask_self', 0.92455225941 ,  'mask_xo', -0.775764093736 }
+Fitting error = 3.73795522177
+Fitting error = 5.0134309542
+Fitting error = 3.4206635419
+Fitting error = 4.01081750154
+Fitting error = 4.11537405084
+Fitting error = 3.51942928963
+Fitting error = 4.10151985243
+Fitting error = 3.58994257579
+
+./report_results.sh results/stdout_locovis_large_mask_pool_3_nonorm_3519430-*
+Final settings { 'peak_sensitivity', 2.83573938033 ,  'si_sigma', 0.564264107112 ,  'si_exp', 0.467284216932 ,  'mask_self', 1.97957702704 ,  'mask_xo', -0.862333338751 }
+Final settings { 'peak_sensitivity', 1.8882147047 ,  'si_sigma', -0.458553454758 ,  'si_exp', -0.107051689612 ,  'mask_self', 0.288528663992 ,  'mask_xo', -0.256803199928 }
+Final settings { 'peak_sensitivity', 2.37898041497 ,  'si_sigma', -0.801697961359 ,  'si_exp', -0.00988272866498 ,  'mask_self', 1.89421230683 ,  'mask_xo', -0.88019497158 }
+Final settings { 'peak_sensitivity', 2.46356538381 ,  'si_sigma', -0.0411371173414 ,  'si_exp', 0.199464098945 ,  'mask_self', 1.61080257997 ,  'mask_xo', -1.92358534472 }
+Final settings { 'peak_sensitivity', 2.48670664608 ,  'si_sigma', 0.773692436762 ,  'si_exp', 0.373729518926 ,  'mask_self', -0.620510698478 ,  'mask_xo', -1.86135975133 }
+Final settings { 'peak_sensitivity', 2.82727285238 ,  'si_sigma', -0.505392222984 ,  'si_exp', 0.31750352136 ,  'mask_self', 1.85242793399 ,  'mask_xo', -1.91802106715 }
+Final settings { 'peak_sensitivity', 2.86422696595 ,  'si_sigma', -0.353490805365 ,  'si_exp', 0.378093613968 ,  'mask_self', 1.96570436754 ,  'mask_xo', 0.746928198828 }
+Fitting error = 3.67389647439
+Fitting error = 3.50091780815
+Fitting error = 3.96832486053
+Fitting error = 4.24103279683
+Fitting error = 3.69982082057
+Fitting error = 4.09612219262
+Fitting error = 3.0061419803
+
+
+./report_results.sh results/stdout_masking_complexfest_3519432-*
+Final settings { 'peak_sensitivity', 2.99684765798 ,  'mask_self', -0.147323589666 ,  'mask_xo', -1.97929279103 }
+Final settings { 'peak_sensitivity', 3.0 ,  'mask_self', -0.066866503024 ,  'mask_xo', -2.0 }
+Final settings { 'peak_sensitivity', 2.99958126393 ,  'mask_self', -0.127049349782 ,  'mask_xo', -1.62808982202 }
+Final settings { 'peak_sensitivity', 2.99659634781 ,  'mask_self', -0.209324682103 ,  'mask_xo', -1.95963659858 }
+Final settings { 'peak_sensitivity', 2.97203236975 ,  'mask_self', 0.043333503519 ,  'mask_xo', -1.92370821146 }
+Fitting error = 5.27505757745
+Fitting error = 6.1873352788
+Fitting error = 6.37873440262
+Fitting error = 4.08318049419
+Fitting error = 7.21874717986
+
+./report_results.sh results/stdout_masking_foley_3519138-*
+Final settings { 'mask_self', -1.99962946295 ,  'mask_xo', -0.43091165898 }
+Final settings { 'mask_self', -1.99999916731 ,  'mask_xo', -0.296196828212 }
+Final settings { 'mask_self', -2.0 ,  'mask_xo', -0.427900013136 }
+Final settings { 'mask_self', -2.0 ,  'mask_xo', -0.348663445483 }
+Final settings { 'mask_self', -2.0 ,  'mask_xo', -0.271671477376 }
+Fitting error = 3.17290793744
+Fitting error = 2.04001887117
+Fitting error = 1.96842418345
+Fitting error = 2.10935410226
+Fitting error = 3.07996601244
+
+
+./report_results.sh results/stdout_locovis_large_focus_masking_3_*
+Final settings { 'mask_self', 2.46281835327 ,  'mask_xo', -4.0 ,  'mask_xn', -3.24976366925 }
+Final settings { 'mask_self', 2.38594799493 ,  'mask_xo', -3.96408047372 ,  'mask_xn', -3.13336688308 }
+Final settings { 'mask_self', 2.46036713948 ,  'mask_xo', -4.0 ,  'mask_xn', -3.2154017407 }
+Final settings { 'mask_self', 2.3872699498 ,  'mask_xo', -3.81568865985 ,  'mask_xn', -3.3269580482 }
+Fitting error = 3.72570726897
+Fitting error = 3.58209232277
+Fitting error = 3.18428058654
+Fitting error = 3.4465343806
+
+
+./report_results.sh results/stdout_locovis_large_long_3534720-*
+Final settings { 'peak_sensitivity', 1.97265188035 ,  'si_sigma', -0.399451812642 ,  'si_exp', -0.0395135469951 ,  'mask_self', -1.44662220388 ,  'mask_xo', -0.60028915195 }
+Final settings { 'peak_sensitivity', 2.38454426201 ,  'si_sigma', -0.829058821724 ,  'si_exp', 0.0367777128932 ,  'mask_self', 1.71384272396 ,  'mask_xo', -1.55676948502 }
+Final settings { 'peak_sensitivity', 2.70769748649 ,  'si_sigma', -0.210564695925 ,  'si_exp', 0.217555265379 ,  'mask_self', 2.6228141065 ,  'mask_xo', -2.54082763462 }
+Final settings { 'peak_sensitivity', 2.28450461737 ,  'si_sigma', -0.378916844331 ,  'si_exp', 0.15407617616 ,  'mask_self', -2.70138664784 ,  'mask_xo', -1.83121249873 }
+Fitting error = 3.43495199124
+Fitting error = 3.87987441358
+Fitting error = 3.25253419543
+Fitting error = 3.5404342674
+
+When the peak sensitivity is fixed, masking seems to be very stable.
+
+
+--- New dataset with a simple Foley-style masking and flicker:
+
+./report_results.sh results/stdout_simple_masking_4045399-*
+Final settings { 'peak_sensitivity', 3.00927587191 ,  'mask_self', -0.566020010308 }
+Final settings { 'peak_sensitivity', 2.86738063083 ,  'mask_self', -1.55956482069 }
+Final settings { 'peak_sensitivity', 2.96128113633 ,  'mask_self', -0.143059408473 }
+Final settings { 'peak_sensitivity', 2.99300418241 ,  'mask_self', -0.2846425631 }
+Final settings { 'peak_sensitivity', 3.02528754515 ,  'mask_self', -0.343898731354 }
+Fitting error = 5.78268650087
+Fitting error = 10.2542362202
+Fitting error = 5.3064587998
+Fitting error = 3.14578250977
+Fitting error = 3.34732874397
+
+./report_results.sh results/stdout_simple_masking_fixed_peak_4045400-*
+Final settings { 'mask_self', -0.568319393784 }
+Final settings { 'mask_self', -0.766325437695 }
+Final settings { 'mask_self', -0.0398472783683 }
+Final settings { 'mask_self', -0.344149123117 }
+Fitting error = 5.81319496802
+Fitting error = 7.041270502
+Fitting error = 5.46910902616
+Fitting error = 3.34370737296
+
+Let's try to fix peak_sentitivity and self-masking and fit the other masking params
+
+./report_results.sh  results/stdout_masking_large_fixed_peak_self_4049528-*
+Final settings { 'mask_xo', -4.86359985166 ,  'mask_xn', 2.84938481253 }
+Final settings { 'mask_xo', -5.0 ,  'mask_xn', 3.0 }
+Final settings { 'mask_xo', -5.0 ,  'mask_xn', 3.0 }
+Final settings { 'mask_xo', -3.83356141411 ,  'mask_xn', 2.96341195183 }
+Final settings { 'mask_xo', -2.66804334643 ,  'mask_xn', 2.77963702132 }
+Fitting error = 6.82608545088
+Fitting error = 6.58057538659
+Fitting error = 6.14630089138
+Fitting error = 6.58670516093
+Fitting error = 5.60329135701
+
+./report_results.sh results/stdout_masking_large_fixed_peak_self_4053906-*
+Final settings { 'mask_xo', 0.738297576872 ,  'mask_xn', 4.030446839 }
+Final settings { 'mask_xo', -5.16942554244 ,  'mask_xn', 3.92249173141 }
+Final settings { 'mask_xo', -6.43941981836 ,  'mask_xn', 3.84866598036 }
+Final settings { 'mask_xo', -6.36145714794 ,  'mask_xn', 2.7289688672 }
+Final settings { 'mask_xo', -6.78084979236 ,  'mask_xn', 3.85160601141 }
+Fitting error = 5.76053479168
+Fitting error = 5.27730926872
+Fitting error = 5.10642613715
+Fitting error = 6.83810154983
+Fitting error = 4.09260264085
+
+This is a significantly worse fit as compared to stdout_locovis_large_long_3534720, though there is a new dataset included.
+mask_xn seems to dominate in this case. It has not been seen before.
+
+./report_results.sh results/stdout_masking_large_long_4053907-*
+Final settings { 'peak_sensitivity', 2.16338416312 ,  'si_sigma', -0.712076823623 ,  'si_exp', -0.013900801149 ,  'mask_self', -0.0651142266192 ,  'mask_xo', -2.37460621485 ,  'mask_xn', -1.73354230599 }
+Final settings { 'peak_sensitivity', 2.716745966 ,  'si_sigma', -0.62778880435 ,  'si_exp', 0.167406911759 ,  'mask_self', 2.10082665045 ,  'mask_xo', -4.8001726874 ,  'mask_xn', -2.83926894403 }
+Final settings { 'peak_sensitivity', 2.34390279392 ,  'si_sigma', -0.589018274938 ,  'si_exp', 0.145042848696 ,  'mask_self', -4.11190612038 ,  'mask_xo', -2.15365371033 ,  'mask_xn', -1.9550791917 }
+Final settings { 'peak_sensitivity', 2.26791144878 ,  'si_sigma', -0.636739454432 ,  'si_exp', 0.0686294346818 ,  'mask_self', -4.56255407969 ,  'mask_xo', -1.86894310676 ,  'mask_xn', -1.81528123389 }
+Final settings { 'peak_sensitivity', 1.81062041003 ,  'si_sigma', -0.782772370203 ,  'si_exp', -0.19598152375 ,  'mask_self', -0.608031383304 ,  'mask_xo', -0.93019185568 ,  'mask_xn', 0.143163217819 }
+Final settings { 'peak_sensitivity', 1.99153708362 ,  'si_sigma', -0.709109079457 ,  'si_exp', -0.108188369883 ,  'mask_self', -4.43413751776 ,  'mask_xo', -0.422460732758 ,  'mask_xn', -0.889851322003 }
+Final settings { 'peak_sensitivity', 2.28572657722 ,  'si_sigma', -0.393025226907 ,  'si_exp', 0.104445767329 ,  'mask_self', -0.318404316632 ,  'mask_xo', -3.09736896101 ,  'mask_xn', -2.64641859325 }
+Fitting error = 4.16105935491
+Fitting error = 3.94757762867
+Fitting error = 4.55533590707
+Fitting error = 3.54242721615
+Fitting error = 4.1111467977
+Fitting error = 3.52561007111
+Fitting error = 3.74760461871
+
+Peak sensitivity is mostly varies widely. Some parameters must be fixed. 
+
+./report_results.sh results/stdout_masking_large_long_fixed_peak_4082799-*
+Final settings { 'si_sigma', -0.374845661823 ,  'si_exp', 0.204758594603 ,  'mask_self', 2.97209319574 ,  'mask_xo', -3.64412750466 ,  'mask_xn', -4.50544660814 }
+Final settings { 'si_sigma', -0.621118207884 ,  'si_exp', 0.22735631555 ,  'mask_self', 2.64760783336 ,  'mask_xo', -4.29816584866 ,  'mask_xn', -4.63007945908 }
+Final settings { 'si_sigma', -0.622866818397 ,  'si_exp', 0.174614680555 ,  'mask_self', 2.88578915479 ,  'mask_xo', -4.77280446082 ,  'mask_xn', -4.97293461565 }
+Final settings { 'si_sigma', -0.527955721327 ,  'si_exp', 0.0178395896033 ,  'mask_self', 4.03827396893 ,  'mask_xo', -4.71856196618 ,  'mask_xn', -4.9540971929 }
+Final settings { 'si_sigma', -0.522759983191 ,  'si_exp', 0.191317938871 ,  'mask_self', 2.77703569543 ,  'mask_xo', -3.58577290142 ,  'mask_xn', -4.91151970443 }
+Fitting error = 4.36382220114
+Fitting error = 4.21195751668
+Fitting error = 4.13017690204
+Fitting error = 3.90193449744
+Fitting error = 3.74210009853
+
+Self-masking now dominates. Fits are NOT much worse when peak_sensitivity was fitted.
+
+./report_results.sh results/stdout_masking_large_long_fixed_peak_self_4099353-*
+Final settings { 'si_sigma', -0.489948208181 ,  'si_exp', 0.0958954227029 ,  'mask_xo', -6.48286251876 ,  'mask_xn', 4.55482364466 }
+Final settings { 'si_sigma', -0.569564420662 ,  'si_exp', 0.129625302808 ,  'mask_xo', -6.14927209643 ,  'mask_xn', 4.15275868477 }
+Final settings { 'si_sigma', -0.514452433271 ,  'si_exp', 0.256426264567 ,  'mask_xo', -6.83735691454 ,  'mask_xn', 3.30180740579 }
+Final settings { 'si_sigma', -0.547123266905 ,  'si_exp', 0.122693720447 ,  'mask_xo', -6.70241286787 ,  'mask_xn', 4.15996765499 }
+Final settings { 'si_sigma', -0.69396244771 ,  'si_exp', 0.0467124026568 ,  'mask_xo', -5.23657433994 ,  'mask_xn', 4.43659878571 }
+Fitting error = 5.79572077137
+Fitting error = 5.26180681031
+Fitting error = 5.32536826905
+Fitting error = 5.20064099453
+Fitting error = 4.25293414792
+
+Now it is much worse. Simple contrast masking experiment cannot be used for masking in complex images.
+
+
+Final settings { 'si_sigma', -0.623269411261 ,  'si_exp', 0.313136446904 ,  'mask_xo', -6.75927559863 ,  'mask_xn', 4.97388920046 }
+Final settings { 'si_sigma', -0.695586097409 ,  'si_exp', 0.307151192373 ,  'mask_xo', -6.37769995978 ,  'mask_xn', 4.79751052581 }
+Final settings { 'si_sigma', -0.994745535054 ,  'si_exp', 0.612178388412 ,  'mask_xo', -0.432497780763 ,  'mask_xn', -6.85899397202 }
+Final settings { 'si_sigma', -0.565197985053 ,  'si_exp', 0.288660837991 ,  'mask_xo', -6.974825333 ,  'mask_xn', 4.97802759259 }
+Final settings { 'si_sigma', -0.985764606225 ,  'si_exp', 0.562282689978 ,  'mask_xo', -0.535951513384 ,  'mask_xn', -5.89128933903 }
+Fitting error = 7.23091525008
+Fitting error = 7.19235735735
+Fitting error = 7.23427076317
+
+This is a good indication that the no_csf
+
+
+The visual inspection of the distortion maps showed that the predictions are awful for the new dataset - lici_flicker. Let's try fitting to that dataset:
+
+./report_results.sh results/stdout_lici_flicker_masking_4244875-*
+Final settings { 'peak_sensitivity', 3.07756472172 ,  'mask_self', 3.7319922901 }
+Final settings { 'peak_sensitivity', 2.78416392669 ,  'mask_self', 1.99232122552 }
+Final settings { 'peak_sensitivity', 2.73592697429 ,  'mask_self', 1.78268845854 }
+Final settings { 'peak_sensitivity', 2.78511695663 ,  'mask_self', 2.11911973613 }
+Fitting error = 2.28166
+Fitting error = 1.71274
+Fitting error = 0.93138
+Fitting error = 1.8461
+
+./report_results.sh results/stdout_locovis_large_masking_4244876-*
+Final settings { 'peak_sensitivity', 3.00830775207 ,  'mask_self', 2.99468363583 }
+Final settings { 'peak_sensitivity', 3.02060549191 ,  'mask_self', 3.02863048493 }
+Final settings { 'peak_sensitivity', 2.95964791956 ,  'mask_self', 2.90694289315 }
+Final settings { 'peak_sensitivity', 2.99622821877 ,  'mask_self', 3.02195146929 }
+Fitting error = 2.30089575964
+Fitting error = 1.84324953644
+Fitting error = 2.80443334786
+Fitting error = 2.82310312317
+
+These results are not bad at all. Not clear what is going on.
+
+============ Predictions for marking maps =============
+
+
+ ./report_results.sh results/stdout_marking_peak_4502404-*
+ Final settings { 'peak_sensitivity', 2.57930294919 }
+ Final settings { 'peak_sensitivity', 2.53889886725 }
+ Final settings { 'peak_sensitivity', 2.60048190044 }
+ Fitting error = 16.0170437025
+ Fitting error = 15.1250756292
+ Fitting error = 17.1318381718
+
+./report_results.sh results/stdout_marking_peak_4503746-*
+Final settings { 'peak_sensitivity', 2.61150772603 }
+Final settings { 'peak_sensitivity', 2.53327379365 }
+Final settings { 'peak_sensitivity', 2.61984197131 }
+Final settings { 'peak_sensitivity', 2.55116930334 }
+Final settings { 'peak_sensitivity', 2.59565007916 }
+Fitting error = 15.8269697866
+Fitting error = 15.1138345545
+Fitting error = 17.0062685549
+Fitting error = 16.8889768292
+Fitting error = 16.358836348
+Linear fitting error = 0.626232431565
+Linear fitting error = 0.571069987351
+Linear fitting error = 0.723032925405
+Linear fitting error = 0.713093845844
+Linear fitting error = 0.669028816652
+ 
+ ./report_results.sh results/stdout_marking_peak_mask_4502430-*
+ Final settings { 'peak_sensitivity', 3.06462579491 ,  'mask_self', 1.25243590217 }
+ Final settings { 'peak_sensitivity', 3.07957647417 ,  'mask_self', 1.3250665365 }
+ Final settings { 'peak_sensitivity', 3.08827255536 ,  'mask_self', 1.05529465938 }
+ Final settings { 'peak_sensitivity', 3.28882578073 ,  'mask_self', 2.17129638964 }
+ Final settings { 'peak_sensitivity', 3.16698911368 ,  'mask_self', 1.45912463789 }
+ Fitting error = 16.5365050132
+ Fitting error = 15.9453141828
+ Fitting error = 16.8108180839
+ Fitting error = 16.1615772485
+ Fitting error = 17.1864504788
+ Linear fitting error = 0.683639995133
+ Linear fitting error = 0.635632610973
+ Linear fitting error = 0.706509011623
+ Linear fitting error = 0.652991447894
+ Linear fitting error = 0.738435200148
+
+This means that between 63 and 73% of pixels are predicted correctly.
+
+./report_results.sh results/stdout_marking_peak_mask_all_*
+Final settings { 'peak_sensitivity', 3.08912380321 ,  'mask_self', 1.27701655066 ,  'mask_xo', -4.98688352802 ,  'mask_xn', -2.46165908087 }
+Final settings { 'peak_sensitivity', 3.14288673472 ,  'mask_self', 1.37769113269 ,  'mask_xo', -4.83103929913 ,  'mask_xn', -2.08704122841 }
+Final settings { 'peak_sensitivity', 3.20989780431 ,  'mask_self', 1.33488465604 ,  'mask_xo', -4.63120860611 ,  'mask_xn', -1.98080690201 }
+Final settings { 'peak_sensitivity', 3.23400755131 ,  'mask_self', 1.65535277073 ,  'mask_xo', -4.58187004492 ,  'mask_xn', -2.2083186049 }
+Final settings { 'peak_sensitivity', 3.25103546356 ,  'mask_self', 1.53738647697 ,  'mask_xo', -4.99637456994 ,  'mask_xn', -2.1678440094 }
+Final settings { 'peak_sensitivity', 3.04019379943 ,  'mask_self', 0.917971547755 ,  'mask_xo', -4.99351121955 ,  'mask_xn', -1.97432181172 }
+Final settings { 'peak_sensitivity', 3.08647447737 ,  'mask_self', 1.22051366485 ,  'mask_xo', -4.96921619454 ,  'mask_xn', -2.32122306926 }
+Final settings { 'peak_sensitivity', 3.11358834947 ,  'mask_self', 1.22996856398 ,  'mask_xo', -4.99686346195 ,  'mask_xn', -2.80750879934 }
+Final settings { 'peak_sensitivity', 3.08080595785 ,  'mask_self', 1.22958441004 ,  'mask_xo', -4.90717563823 ,  'mask_xn', -2.15964081773 }
+Final settings { 'peak_sensitivity', 3.21442641187 ,  'mask_self', 1.41608047116 ,  'mask_xo', -4.96940377599 ,  'mask_xn', -1.97987692724 }
+Final settings { 'peak_sensitivity', 2.94485466865 ,  'mask_self', 0.681510223021 ,  'mask_xo', -4.86977652246 ,  'mask_xn', -2.74657001024 ,  'si_sigma', 0.0266620598107 ,  'si_exp', 0.244119544956 }
+Final settings { 'peak_sensitivity', 2.99666512879 ,  'mask_self', 2.21182506657 ,  'mask_xo', -4.97869354158 ,  'mask_xn', -0.709117553452 ,  'si_sigma', -0.871907991859 ,  'si_exp', -0.0508016120275 }
+Final settings { 'peak_sensitivity', 2.87260282626 ,  'mask_self', 2.63174773533 ,  'mask_xo', -4.22144654914 ,  'mask_xn', -1.44587406378 ,  'si_sigma', -0.869233834344 ,  'si_exp', -0.111440676643 }
+Final settings { 'peak_sensitivity', 2.83985598672 ,  'mask_self', 2.55136508113 ,  'mask_xo', -3.35748002432 ,  'mask_xn', -0.426382336776 ,  'si_sigma', -0.969437045644 ,  'si_exp', -0.140523139145 }
+Final settings { 'peak_sensitivity', 2.95740873451 ,  'mask_self', 2.26538043489 ,  'mask_xo', -4.59631314246 ,  'mask_xn', -1.16647455379 ,  'si_sigma', -0.732828959756 ,  'si_exp', -0.0367247146933 }
+Fitting error = 16.6373061219
+Fitting error = 15.9720812903
+Fitting error = 16.8866281145
+Fitting error = 16.1868884764
+Fitting error = 17.0286907725
+Fitting error = 16.5391574695
+Fitting error = 15.9557999749
+Fitting error = 16.9884194972
+Fitting error = 16.3853614408
+Fitting error = 17.1538770466
+Fitting error = 16.9662820019
+Fitting error = 16.1120345214
+Fitting error = 16.8928424461
+Fitting error = 15.8568921839
+Fitting error = 17.2646386495
+Linear fitting error = 0.691999887482
+Linear fitting error = 0.637768451862
+Linear fitting error = 0.712895522694
+Linear fitting error = 0.65503839637
+Linear fitting error = 0.724940773565
+Linear fitting error = 0.683859324503
+Linear fitting error = 0.636468882101
+Linear fitting error = 0.721515992532
+Linear fitting error = 0.671200173865
+Linear fitting error = 0.735638744327
+Linear fitting error = 0.719636812419
+Linear fitting error = 0.648994141049
+Linear fitting error = 0.713420314774
+Linear fitting error = 0.628602574326
+Linear fitting error = 0.745169369245
+
+Self-masking seems to be the king. But what is more important, the results are relatively stable across the folds. This is much better than for fitting to a single threshold values.
+
+
+/report_results.sh results/stdout_marking_peak_mask_p_q_4505189-*
+Final settings { 'peak_sensitivity', 3.01739482046 ,  'mask_self', 1.30204939378 ,  'mask_p', 0.631948763383 ,  'mask_q', 0.626157717251 }
+Final settings { 'peak_sensitivity', 2.84245036432 ,  'mask_self', -1.7527967947 ,  'mask_p', 0.655249250177 ,  'mask_q', 0.849796670622 }
+Final settings { 'peak_sensitivity', 2.86516044009 ,  'mask_self', -1.6223252143 ,  'mask_p', 0.671226853258 ,  'mask_q', 0.84085480914 }
+Final settings { 'peak_sensitivity', 2.9851336898 ,  'mask_self', 1.48993963903 ,  'mask_p', 0.720538086041 ,  'mask_q', 0.721303838765 }
+Final settings { 'peak_sensitivity', 2.88108621858 ,  'mask_self', -2.27462276179 ,  'mask_p', 0.620019750651 ,  'mask_q', 0.833467397702 }
+Fitting error = 16.4798141204
+Fitting error = 16.0512448594
+Fitting error = 17.3225020957
+Fitting error = 16.3317517486
+Fitting error = 17.0871452287
+Linear fitting error = 0.678960683607
+Linear fitting error = 0.644106153838
+Linear fitting error = 0.750172697141
+Linear fitting error = 0.666815287942
+Linear fitting error = 0.72992633017
+
+ ./report_results.sh results/stdout_marking_peak_mask_norm02_4542760-*
+ Final settings { 'peak_sensitivity', 3.00054958796 ,  'mask_self', 1.46823454212 ,  'mask_xn', -2.44059207426 }
+ Final settings { 'peak_sensitivity', 2.98918653272 ,  'mask_self', 1.54368705974 ,  'mask_xn', -2.4204358112 }
+ Final settings { 'peak_sensitivity', 3.12322844087 ,  'mask_self', 1.77393549468 ,  'mask_xn', -2.51553867007 }
+ Final settings { 'peak_sensitivity', 3.15187592591 ,  'mask_self', 2.03565375404 ,  'mask_xn', -2.39261933775 }
+ Final settings { 'peak_sensitivity', 2.80285263542 ,  'mask_self', -0.291969273454 ,  'mask_xn', -2.14268032703 }
+ Fitting error = 16.4504266452
+ Fitting error = 15.9680213766
+ Fitting error = 16.9479458377
+ Fitting error = 16.3312234524
+ Fitting error = 17.1463991349
+ Linear fitting error = 0.676541342026
+ Linear fitting error = 0.637444266707
+ Linear fitting error = 0.71808217029
+ Linear fitting error = 0.666772148629
+ Linear fitting error = 0.734997508229
+
+
+It is impossible to tell if norm02 helps given this dataset. 
+ 
+./report_results.sh results/stdout_marking_peak_mask_norm02_ps5_4542761-*
+Final settings { 'peak_sensitivity', 3.16776056852 ,  'mask_self', 1.9630798859 ,  'mask_xn', -1.9354063735 }
+Final settings { 'peak_sensitivity', 2.99582916204 ,  'mask_self', 1.45417538807 ,  'mask_xn', -2.18041622484 }
+Final settings { 'peak_sensitivity', 3.13991685065 ,  'mask_self', 1.73331408849 ,  'mask_xn', -2.0578006783 }
+Final settings { 'peak_sensitivity', 3.20497924839 ,  'mask_self', 1.97308932359 ,  'mask_xn', -1.13932497904 }
+Final settings { 'peak_sensitivity', 3.03852054022 ,  'mask_self', 1.39052478271 ,  'mask_xn', -1.72447455275 }
+Fitting error = 16.5730283362
+Fitting error = 15.9004171916
+Fitting error = 16.9665902162
+Fitting error = 16.2540915101
+Fitting error = 17.2824050853
+Linear fitting error = 0.686663170578
+Linear fitting error = 0.632058167169
+Linear fitting error = 0.719662958911
+Linear fitting error = 0.660488727046
+Linear fitting error = 0.746703813834
+
+There is a very tiny improvement when pool size is increased from 3 to 5. Almost negligible. Differential tests are needed.
+
+ ./report_results.sh results/stdout_marking_peak_mask_norm_flex_4563043-*
+ Final settings { 'peak_sensitivity', 3.02151192462 ,  'mask_self', 1.3012822402 ,  'mask_xn', -2.100166979 ,  'masking_norm', -0.342842059046 }
+ Final settings { 'peak_sensitivity', 3.1142415075 ,  'mask_self', 1.09312760778 ,  'mask_xn', -1.56371820222 ,  'masking_norm', -0.00367723245412 }
+ Final settings { 'peak_sensitivity', 3.28210569319 ,  'mask_self', 1.56923596605 ,  'mask_xn', -2.20325639756 ,  'masking_norm', -0.01924341195 }
+ Final settings { 'peak_sensitivity', 3.19433195657 ,  'mask_self', 1.56483468663 ,  'mask_xn', -1.89729328299 ,  'masking_norm', -0.0229160076813 }
+ Final settings { 'peak_sensitivity', 3.21582778291 ,  'mask_self', 1.62711083202 ,  'mask_xn', -2.39283723725 ,  'masking_norm', -0.088140110172 }
+ Fitting error = 16.5019091238
+ Fitting error = 15.9571396811
+ Fitting error = 16.7522584806
+ Fitting error = 16.2706630436
+ Fitting error = 17.1590695415
+ Linear fitting error = 0.680782511829
+ Linear fitting error = 0.636575767002
+ Linear fitting error = 0.701595410498
+ Linear fitting error = 0.661836189693
+ Linear fitting error = 0.736084168825
+
+ We got to the point in which this dataset cannot differentiate between different models.
+
+--- 512 x 512 pixels dataset ---
+
+./report_results.sh results/stdout_marking_512_mask_4580607-*
+Final settings { 'peak_sensitivity', 2.62116969538 ,  'mask_self', -0.738265271625 ,  'mask_xn', -2.75104526218 }
+Final settings { 'peak_sensitivity', 2.63084128604 ,  'mask_self', -0.976934856435 ,  'mask_xn', -2.97579867846 }
+Final settings { 'peak_sensitivity', 2.94137860381 ,  'mask_self', 1.3459385814 ,  'mask_xn', -2.79659178189 }
+Final settings { 'peak_sensitivity', 2.60924428283 ,  'mask_self', -0.749338089969 ,  'mask_xn', -2.88754845621 }
+Final settings { 'peak_sensitivity', 2.98312963016 ,  'mask_self', 1.55773463544 ,  'mask_xn', -2.68789589862 }
+Fitting error = 16.0654134023
+Fitting error = 14.8952166125
+Fitting error = 15.3957807945
+Fitting error = 14.8651076041
+Fitting error = 16.0217245989
+Linear fitting error = 0.645243769465
+Linear fitting error = 0.554668694833
+Linear fitting error = 0.592575165679
+Linear fitting error = 0.552428560203
+Linear fitting error = 0.641739147807
+
+
+./report_results.sh results/stdout_marking_512_mask_fixed_peak_4580612-*
+Final settings { 'mask_self', 1.5646519773 ,  'mask_xn', -2.72690848709 }
+Final settings { 'mask_self', 1.46559738586 ,  'mask_xn', -2.89353168701 }
+Final settings { 'mask_self', 1.49126631941 ,  'mask_xn', -2.46629927788 }
+Final settings { 'mask_self', 1.49935852981 ,  'mask_xn', -2.60593905222 }
+Final settings { 'mask_self', 1.606955178 ,  'mask_xn', -2.72611737512 }
+Fitting error = 16.1376786367
+Fitting error = 15.4814308509
+Fitting error = 15.4775054933
+Fitting error = 15.6579877001
+Fitting error = 15.9617045501
+Linear fitting error = 0.651061679454
+Linear fitting error = 0.599186752975
+Linear fitting error = 0.598882940739
+Linear fitting error = 0.612931447041
+Linear fitting error = 0.63694003036
+
+Fixing the peak seems to make perfect sense.
+
+ ./report_results.sh results/stdout_marking_512_mask_pq_4580613-*
+ Final settings { 'mask_self', 2.86934679704 ,  'mask_xn', -3.45874612563 ,  'mask_p', 0.768636829332 ,  'mask_q', 0.700651110733 }
+ Final settings { 'mask_self', 2.71881480677 ,  'mask_xn', -4.69666381444 ,  'mask_p', 0.809493022364 ,  'mask_q', 0.79840540611 }
+ Final settings { 'mask_self', 1.35176968874 ,  'mask_xn', -2.47345113143 ,  'mask_p', 0.508778019774 ,  'mask_q', 0.469118301554 }
+ Final settings { 'mask_self', 2.47617703698 ,  'mask_xn', -3.02542018348 ,  'mask_p', 0.731915730452 ,  'mask_q', 0.680624959343 }
+ Final settings { 'mask_self', 1.18401064081 ,  'mask_xn', -2.72651719453 ,  'mask_p', 0.457594372995 ,  'mask_q', 0.469654753815 }
+ Fitting error = 16.1723897043
+ Fitting error = 15.4265525861
+ Fitting error = 15.4608467733
+ Fitting error = 15.6520691418
+ Fitting error = 15.8919119019
+ Linear fitting error = 0.653865471871
+ Linear fitting error = 0.594946311729
+ Linear fitting error = 0.597594457371
+ Linear fitting error = 0.61246817105
+ Linear fitting error = 0.631382159743
+
+The values are disappontingly low. 
+
+ 
+----- MPI marking dataset
+
+./report_results.sh results/stdout_marking_mpi_peak_mask_4668424-*
+Final settings { 'peak_sensitivity', 1.8 ,  'mask_self', 3.0 }
+Final settings { 'peak_sensitivity', 4.76161152118 ,  'mask_self', 2.54429798691 }
+Final settings { 'peak_sensitivity', 1.98079822443 ,  'mask_self', 2.97841498778 }
+Final settings { 'peak_sensitivity', 1.8773085916 ,  'mask_self', 2.92579574184 }
+Final settings { 'peak_sensitivity', 4.98168250346 ,  'mask_self', 2.95851724009 }
+Fitting error = 19.4092470128
+Fitting error = 15.6389335988
+Fitting error = 18.9747132587
+Fitting error = 19.4297706942
+Fitting error = 16.0843651688
+Linear fitting error = 0.94179717401
+Linear fitting error = 0.611440610268
+Linear fitting error = 0.90009935812
+Linear fitting error = 0.943789973075
+Linear fitting error = 0.646767007212
+
+The accuracy is actually very high for this dataset.
+
+./report_results.sh results/stdout_marking_mpi_peak_4670056-*
+Final settings { 'peak_sensitivity', 4.67115447641 }
+Final settings { 'peak_sensitivity', 4.68423942925 }
+Final settings { 'peak_sensitivity', 4.88257785724 }
+Final settings { 'peak_sensitivity', 4.75295988064 }
+Final settings { 'peak_sensitivity', 4.9628406413 }
+Fitting error = 16.4339641983
+Fitting error = 16.2144500878
+Fitting error = 14.9271591759
+Fitting error = 16.7224840382
+Fitting error = 15.7547483437
+Linear fitting error = 0.675187948181
+Linear fitting error = 0.657270979127
+Linear fitting error = 0.557050202653
+Linear fitting error = 0.699103681017
+Linear fitting error = 0.620530238434
+
+./report_results.sh results/stdout_marking_mpi_peak_self_xn_4670175-*
+Final settings { 'peak_sensitivity', 2.01718899829 ,  'mask_self', 3.4949239168 ,  'mask_xn', -1.56945476829 }
+Final settings { 'peak_sensitivity', 4.99915400501 ,  'mask_self', 1.1824154247 ,  'mask_xn', 0.734154632996 }
+Final settings { 'peak_sensitivity', 2.01613464147 ,  'mask_self', 3.45213037355 ,  'mask_xn', 1.51357859189 }
+Final settings { 'peak_sensitivity', 4.98135188507 ,  'mask_self', -0.185239142924 ,  'mask_xn', 3.52358789893 }
+Fitting error = 19.3461059918
+Fitting error = 12.8179027954
+Fitting error = 19.4740075746
+Fitting error = 15.5544433829
+Linear fitting error = 0.935679542615
+Linear fitting error = 0.410746580184
+Linear fitting error = 0.948092427543
+Linear fitting error = 0.604851772376
+
+--- 512 x 512 pixels dataset --- Again
+
+./report_results.sh results/stdout_marking_512_mask_5007094-*
+
+Final settings { 'peak_sensitivity', 2.59630857971 ,  'mask_self', -0.924595924058 ,  'mask_xn', -3.04953844991 }
+Final settings { 'peak_sensitivity', 2.59961170318 ,  'mask_self', -1.0819956534 ,  'mask_xn', -2.78829763423 }
+Final settings { 'peak_sensitivity', 2.60931198391 ,  'mask_self', -0.933648286186 ,  'mask_xn', -2.61857288887 }
+Fitting error = 16.0622579899
+Fitting error = 15.0052144098
+Fitting error = 14.9562465472
+Linear fitting error = 0.644990329332
+Linear fitting error = 0.562891148707
+Linear fitting error = 0.55922327695
+
+./report_results.sh results/stdout_marking_512_mask_5011070-*
+
+Final settings { 'peak_sensitivity', 2.60746378759 ,  'mask_self', -0.827078944497 ,  'mask_xn', -2.90181902857 }
+Final settings { 'peak_sensitivity', 2.62677840269 ,  'mask_self', -1.02962621913 ,  'mask_xn', -2.98656275294 }
+Final settings { 'peak_sensitivity', 2.87859141439 ,  'mask_self', 1.10735812416 ,  'mask_xn', -2.79879767411 }
+Final settings { 'peak_sensitivity', 2.60339298197 ,  'mask_self', -0.83331537563 ,  'mask_xn', -2.6800258542 }
+Final settings { 'peak_sensitivity', 2.95283246813 ,  'mask_self', 1.41630686231 ,  'mask_xn', -2.50440122611 }
+Fitting error = 16.0594647718
+Fitting error = 14.8921331696
+Fitting error = 15.2866741683
+Fitting error = 14.8444453774
+Fitting error = 16.1368180293
+Linear fitting error = 0.644766021895
+Linear fitting error = 0.554439075855
+Linear fitting error = 0.584206017816
+Linear fitting error = 0.550893896406
+Linear fitting error = 0.650992240273
+
+===== Trained for the LICI 512x512 side-by-side dataset =====
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_selfmask_5049726-*
+Final settings { 'peak_sensitivity', 2.74087547184 ,  'mask_self', 2.16698269548 }
+Final settings { 'peak_sensitivity', 2.77192912512 ,  'mask_self', 2.11055273663 }
+Final settings { 'peak_sensitivity', 2.6996015361 ,  'mask_self', 1.72976257357 }
+Final settings { 'peak_sensitivity', 2.71979711447 ,  'mask_self', 1.89913221057 }
+Final settings { 'peak_sensitivity', 2.97960957589 ,  'mask_self', 2.54847884563 }
+Fitting error = 17.1092019668
+Fitting error = 18.1744540836
+Fitting error = 17.8374897192
+Fitting error = 16.4961208801
+Fitting error = 17.0060177601
+Linear fitting error = 0.731811979852
+Linear fitting error = 0.82577695309
+Linear fitting error = 0.795440098705
+Linear fitting error = 0.680305010231
+Linear fitting error = 0.723011600143
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_selfmask_xo_5051074-*
+Final settings { 'peak_sensitivity', 2.85561628512 ,  'mask_self', 2.19550242804 ,  'mask_xo', -1.29750107618 }
+Final settings { 'peak_sensitivity', 2.89946831646 ,  'mask_self', 2.23678570324 ,  'mask_xo', -1.60003320001 }
+Final settings { 'peak_sensitivity', 2.67783717702 ,  'mask_self', 1.63902581027 ,  'mask_xo', -4.99704659065 }
+Final settings { 'peak_sensitivity', 2.48938131052 ,  'mask_self', -0.69037171116 ,  'mask_xo', -0.99634284665 }
+Final settings { 'peak_sensitivity', 2.43311662687 ,  'mask_self', -1.69648110306 ,  'mask_xo', -1.25234435207 }
+Fitting error = 17.0580589556
+Fitting error = 17.9708926299
+Fitting error = 17.819488395
+Fitting error = 16.6648226117
+Fitting error = 17.0436552244
+Linear fitting error = 0.727443438329
+Linear fitting error = 0.807382454789
+Linear fitting error = 0.793835416648
+Linear fitting error = 0.6942907817
+Linear fitting error = 0.72621545852
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_selfmask_xn_5051076-*
+Final settings { 'peak_sensitivity', 2.54551686261 ,  'mask_self', 0.964771671214 ,  'mask_xn', -2.4421924099 }
+Final settings { 'peak_sensitivity', 2.89084788279 ,  'mask_self', 2.31762828584 ,  'mask_xn', -2.62754569751 }
+Final settings { 'peak_sensitivity', 2.46978509223 ,  'mask_self', 0.363525124646 ,  'mask_xn', -2.64310958569 }
+Final settings { 'peak_sensitivity', 2.52223609873 ,  'mask_self', 0.746573507345 ,  'mask_xn', -2.47566019424 }
+Final settings { 'peak_sensitivity', 2.48478731956 ,  'mask_self', 0.448240649684 ,  'mask_xn', -2.54241161205 }
+Fitting error = 17.4894152941
+Fitting error = 17.9941129424
+Fitting error = 17.8584116317
+Fitting error = 16.6095877685
+Fitting error = 17.0475190419
+Linear fitting error = 0.764699118324
+Linear fitting error = 0.809470251462
+Linear fitting error = 0.797307165015
+Linear fitting error = 0.689696014602
+Linear fitting error = 0.72654476371
+
+The cross-channel and cross-orientation masking does not seem to improve prediction performance. 
+
+
+==== New error function for marking, based on the Binomial distribution and likelihood
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_selfmask_psych_5096719-*
+== results/stdout_marking_lici_sbs_peak_selfmask_psych_5096719-1.out:
+Final settings { 'peak_sensitivity', 2.15206598911 ,  'mask_self', -2.72460257492 ,  'mask_p', -0.886215568913 }
+== results/stdout_marking_lici_sbs_peak_selfmask_psych_5096719-2.out:
+Final settings { 'peak_sensitivity', 2.18164698473 ,  'mask_self', -2.77300947828 ,  'mask_p', -0.852447246168 }
+== results/stdout_marking_lici_sbs_peak_selfmask_psych_5096719-3.out:
+Final settings { 'peak_sensitivity', 2.17322896181 ,  'mask_self', -2.7425804942 ,  'mask_p', -0.947335908435 }
+== results/stdout_marking_lici_sbs_peak_selfmask_psych_5096719-4.out:
+Final settings { 'peak_sensitivity', 2.16252196095 ,  'mask_self', -2.32090499631 ,  'mask_p', -0.512181488936 }
+Contrast fitting error = 70.6755235743
+Mean error all = 3.03483546479
+Mean error train = 2.96376529825
+Mean error test = 3.32419257143
+== results/stdout_marking_lici_sbs_peak_selfmask_psych_5096719-5.out:
+Final settings { 'peak_sensitivity', 2.14328000019 ,  'mask_self', -3.69811410517 ,  'mask_p', -0.939135465622 }
+Contrast fitting error = 70.8087305233
+Mean error all = 3.03747578873
+Mean error train = 3.05639322807
+Mean error test = 2.96045478571
+
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_selfmask_pq_5097653-*
+== results/stdout_marking_lici_sbs_peak_selfmask_pq_5097653-1.out:
+Final settings { 'peak_sensitivity', 2.11803359625 ,  'mask_self', -4.98660433393 ,  'mask_p', 0.770120140759 ,  'mask_q', -0.91995292622 }
+Contrast fitting error = 71.939951245
+Mean error all = 3.0569236338
+Mean error train = 3.00220552632
+Mean error test = 3.2797045
+== results/stdout_marking_lici_sbs_peak_selfmask_pq_5097653-2.out:
+Final settings { 'peak_sensitivity', 2.30468744312 ,  'mask_self', -0.918209233302 ,  'mask_p', -0.376020533741 ,  'mask_q', -0.197874085969 }
+Contrast fitting error = 70.7549142475
+Mean error all = 3.05478549296
+Mean error train = 3.14111092982
+Mean error test = 2.70331764286
+== results/stdout_marking_lici_sbs_peak_selfmask_pq_5097653-3.out:
+Final settings { 'peak_sensitivity', 2.25270516812 ,  'mask_self', -4.69249250431 ,  'mask_p', -0.974537589702 ,  'mask_q', 0.877834704027 }
+Contrast fitting error = 68.2517517792
+Mean error all = 2.97095490141
+Mean error train = 3.05279577193
+Mean error test = 2.63774564286
+== results/stdout_marking_lici_sbs_peak_selfmask_pq_5097653-4.out:
+Final settings { 'peak_sensitivity', 2.23271460929 ,  'mask_self', -4.99003904341 ,  'mask_p', -0.750687428183 ,  'mask_q', 0.919212463176 }
+Contrast fitting error = 69.0546719478
+Mean error all = 2.9751323662
+Mean error train = 2.89653268421
+Mean error test = 3.29514535714
+== results/stdout_marking_lici_sbs_peak_selfmask_pq_5097653-5.out:
+Final settings { 'peak_sensitivity', 2.13307872147 ,  'mask_self', -2.31267646621 ,  'mask_p', -0.386695022114 ,  'mask_q', 0.0533257283824 }
+Contrast fitting error = 71.3096629154
+Mean error all = 3.04377284507
+Mean error train = 3.05752668421
+Mean error test = 2.98777507143
+
+
+==== One more time updated error function, better model of the data, fixed peak_sensitivity
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_selfmask_psych_fixed_peak_5148023-1.out 
+== results/stdout_marking_lici_sbs_peak_selfmask_psych_fixed_peak_5148023-1.out:
+Final settings { 'mask_self', 2.47138908467 ,  'mask_p', 0.53475597329 }
+Contrast fitting error = 75.0437864554
+Mean error all = 3.41613266197
+Mean error train = 3.37246205263
+Mean error test = 3.59393442857
+
+-- fixed surround_l, just in case
+
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_selfmask_psych_fixed_peak_5148*
+== results/stdout_marking_lici_sbs_peak_selfmask_psych_fixed_peak_5148859-1.out:
+Final settings { 'mask_self', 2.63576328473 ,  'mask_p', 0.561660363729 }
+Contrast fitting error = 75.3448893664
+Mean error all = 3.41739656338
+Mean error train = 3.36871607018
+Mean error test = 3.61559571429
+== results/stdout_marking_lici_sbs_peak_selfmask_psych_fixed_peak_5148859-2.out:
+Final settings { 'mask_self', 2.2308727682 ,  'mask_p', 0.508602535925 }
+Contrast fitting error = 74.4882074933
+Mean error all = 3.42176067606
+Mean error train = 3.4548162807
+Mean error test = 3.28717714286
+== results/stdout_marking_lici_sbs_peak_selfmask_psych_fixed_peak_5148859-3.out:
+Final settings { 'mask_self', 2.40971643929 ,  'mask_p', 0.532320980124 }
+Contrast fitting error = 74.8454823812
+Mean error all = 3.41721474648
+Mean error train = 3.56507484211
+Mean error test = 2.81521292857
+== results/stdout_marking_lici_sbs_peak_selfmask_psych_fixed_peak_5148859-4.out:
+Final settings { 'mask_self', 2.68129500163 ,  'mask_p', 0.545240790412 }
+Contrast fitting error = 76.603258871
+Mean error all = 3.43322122535
+Mean error train = 3.34670022807
+Mean error test = 3.78548528571
+== results/stdout_marking_lici_sbs_peak_selfmask_psych_fixed_peak_5148859-5.out:
+Final settings { 'mask_self', 1.67210450355 ,  'mask_p', 0.387792556352 }
+Contrast fitting error = 74.5728023088
+Mean error all = 3.46729201408
+Mean error train = 3.54751931579
+Mean error test = 3.14065228571
+
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_selfmask_xo_fixed_peak_5148860-*
+== results/stdout_marking_lici_sbs_peak_selfmask_xo_fixed_peak_5148860-1.out:
+Final settings { 'mask_self', 2.44440851411 ,  'mask_xn', -1.69759339 }
+Contrast fitting error = 75.0145030011
+Mean error all = 3.40081307042
+Mean error train = 3.34935184211
+Mean error test = 3.61033378571
+== results/stdout_marking_lici_sbs_peak_selfmask_xo_fixed_peak_5148860-2.out:
+Final settings { 'mask_self', 2.38259226696 ,  'mask_xn', -1.7858580121 }
+Contrast fitting error = 74.5874508446
+Mean error all = 3.4011785493
+Mean error train = 3.43882903509
+Mean error test = 3.24788728571
+== results/stdout_marking_lici_sbs_peak_selfmask_xo_fixed_peak_5148860-3.out:
+Final settings { 'mask_self', 2.40544902964 ,  'mask_xn', -1.95609428738 }
+Contrast fitting error = 74.6192129907
+Mean error all = 3.40142538028
+Mean error train = 3.54995864912
+Mean error test = 2.79668278571
+== results/stdout_marking_lici_sbs_peak_selfmask_xo_fixed_peak_5148860-4.out:
+Final settings { 'mask_self', 2.54410766143 ,  'mask_xn', -1.49419055119 }
+Contrast fitting error = 76.0653945406
+Mean error all = 3.41228176056
+Mean error train = 3.32444280702
+Mean error test = 3.76991178571
+== results/stdout_marking_lici_sbs_peak_selfmask_xo_fixed_peak_5148860-5.out:
+Final settings { 'mask_self', 2.38771452156 ,  'mask_xn', -1.71765230794 }
+Contrast fitting error = 74.6594952849
+Mean error all = 3.40083139437
+Mean error train = 3.4965365614
+Mean error test = 3.01117464286
+
+==== Probing p_obs ====
+
+ ./report_results.sh results/stdout_marking_lici_sbs_peak_pobs_5387349-*
+ == results/stdout_marking_lici_sbs_peak_pobs_5387349-1.out:
+ Final settings { 'peak_sensitivity', 3.46108503422 ,  'p_obs', 0.664018582511 }
+ Contrast fitting error = 105.81482387
+ Mean error all = 4.62360980282
+ Mean error train = 4.59097792982
+ Mean error test = 4.75646814286
+ == results/stdout_marking_lici_sbs_peak_pobs_5387349-2.out:
+ Final settings { 'peak_sensitivity', 3.48310551147 ,  'p_obs', 0.687951533373 }
+ Contrast fitting error = 104.373448961
+ Mean error all = 4.62010630986
+ Mean error train = 4.70452829825
+ Mean error test = 4.27638821429
+ == results/stdout_marking_lici_sbs_peak_pobs_5387349-3.out:
+ Final settings { 'peak_sensitivity', 3.50971756956 ,  'p_obs', 0.677838933472 }
+ Contrast fitting error = 104.284905816
+ Mean error all = 4.62249940845
+ Mean error train = 4.91057859649
+ Mean error test = 3.44960557143
+ == results/stdout_marking_lici_sbs_peak_pobs_5387349-4.out:
+ Final settings { 'peak_sensitivity', 3.45927470019 ,  'p_obs', 0.654626014191 }
+ Contrast fitting error = 106.404754171
+ Mean error all = 4.6301768169
+ Mean error train = 4.52654866667
+ Mean error test = 5.05209142857
+ == results/stdout_marking_lici_sbs_peak_pobs_5387349-5.out:
+ Final settings { 'peak_sensitivity', 3.4660688912 ,  'p_obs', 0.681920867134 }
+ Contrast fitting error = 104.878155947
+ Mean error all = 4.61801384507
+ Mean error train = 4.70336778947
+ Mean error test = 4.27050135714
+
+
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_pobs_pmist_5394278-*
+== results/stdout_marking_lici_sbs_peak_pobs_pmist_5394278-1.out:
+Final settings { 'peak_sensitivity', 3.0410900881 ,  'p_obs', 0.768976280299 ,  'p_mist', 0.0829281473159 }
+Contrast fitting error = 93.2778870721
+Mean error all = 4.13970798592
+Mean error train = 4.0581382807
+Mean error test = 4.47181321429
+== results/stdout_marking_lici_sbs_peak_pobs_pmist_5394278-2.out:
+Final settings { 'peak_sensitivity', 2.99732620205 ,  'p_obs', 0.782687147491 ,  'p_mist', 0.0980816108722 }
+Contrast fitting error = 92.3445433256
+Mean error all = 4.13764242254
+Mean error train = 4.146234
+Mean error test = 4.10266242857
+== results/stdout_marking_lici_sbs_peak_pobs_pmist_5394278-3.out:
+Final settings { 'peak_sensitivity', 2.99681977756 ,  'p_obs', 0.808815256185 ,  'p_mist', 0.097291105105 }
+Contrast fitting error = 91.8632073994
+Mean error all = 4.1360091831
+Mean error train = 4.3455954386
+Mean error test = 3.28269371429
+== results/stdout_marking_lici_sbs_peak_pobs_pmist_5394278-4.out:
+Final settings { 'peak_sensitivity', 2.95969352013 ,  'p_obs', 0.815411737787 ,  'p_mist', 0.0794647568744 }
+Contrast fitting error = 94.9645285294
+Mean error all = 4.13698446479
+Mean error train = 4.08017470175
+Mean error test = 4.36828135714
+== results/stdout_marking_lici_sbs_peak_pobs_pmist_5394278-5.out:
+Final settings { 'peak_sensitivity', 2.92151325631 ,  'p_obs', 0.857536471457 ,  'p_mist', 0.0944423924087 }
+Contrast fitting error = 93.0283226713
+Mean error all = 4.12439756338
+Mean error train = 4.23999259649
+Mean error test = 3.65376064286
+
+
+ ./report_results.sh results/stdout_marking_lici_sbs_peak_pobs_pmist_5427861-*
+== results/stdout_marking_lici_sbs_peak_pobs_pmist_5427861-1.out:
+Final settings { 'peak_sensitivity', 2.36573991737 ,  'mask_self', -0.630805082013 ,  'p_obs', 0.789751790947 ,  'p_mist', 0.113474987394 }
+Contrast fitting error = 85.884967845
+Mean error all = 3.93388108451
+Mean error train = 3.91515303509
+Mean error test = 4.010131
+== results/stdout_marking_lici_sbs_peak_pobs_pmist_5427861-2.out:
+Final settings { 'peak_sensitivity', 2.39087653664 ,  'mask_self', -1.27385011758 ,  'p_obs', 0.732334195586 ,  'p_mist', 0.0989722235807 }
+Contrast fitting error = 85.5603090025
+Mean error all = 3.92284109859
+Mean error train = 3.95325024561
+Mean error test = 3.79903242857
+== results/stdout_marking_lici_sbs_peak_pobs_pmist_5427861-3.out:
+Final settings { 'peak_sensitivity', 2.42888187409 ,  'mask_self', -0.643879206825 ,  'p_obs', 0.761350750217 ,  'p_mist', 0.0924004290493 }
+Contrast fitting error = 86.3119733632
+Mean error all = 3.92657178873
+Mean error train = 4.06287422807
+Mean error test = 3.37162614286
+== results/stdout_marking_lici_sbs_peak_pobs_pmist_5427861-4.out:
+== results/stdout_marking_lici_sbs_peak_pobs_pmist_5427861-5.out:
+Final settings { 'peak_sensitivity', 2.3001080404 ,  'mask_self', -3.80437171117 ,  'p_obs', 0.756111814749 ,  'p_mist', 0.106173108724 }
+Contrast fitting error = 84.439480929
+Mean error all = 3.88567949296
+Mean error train = 3.91696307018
+Mean error test = 3.75831064286
+
+===== fixing p=1
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_mask_p1_5378186-*
+== results/stdout_marking_lici_sbs_peak_mask_p1_5378186-1.out:
+Final settings { 'peak_sensitivity', 2.67650193541 ,  'mask_self', 0.141387425432 }
+Contrast fitting error = 116.3410218
+Mean error all = 5.10334283099
+Mean error train = 5.22530464912
+Mean error test = 4.606784
+== results/stdout_marking_lici_sbs_peak_mask_p1_5378186-2.out:
+Final settings { 'peak_sensitivity', 2.41459816011 ,  'mask_self', -1.65642219378 }
+Contrast fitting error = 125.197105564
+Mean error all = 5.3075653662
+Mean error train = 5.45652661404
+Mean error test = 4.70108028571
+== results/stdout_marking_lici_sbs_peak_mask_p1_5378186-3.out:
+Final settings { 'peak_sensitivity', 2.35346654741 ,  'mask_self', -2.33832779265 }
+Contrast fitting error = 127.89253389
+Mean error all = 5.3737195493
+Mean error train = 5.46740164912
+Mean error test = 4.99229957143
+== results/stdout_marking_lici_sbs_peak_mask_p1_5378186-4.out:
+Final settings { 'peak_sensitivity', 2.66659166787 ,  'mask_self', 0.231865806352 }
+Contrast fitting error = 117.297418072
+Mean error all = 5.11222890141
+Mean error train = 4.98834975439
+Mean error test = 5.616594
+== results/stdout_marking_lici_sbs_peak_mask_p1_5378186-5.out:
+Final settings { 'peak_sensitivity', 2.74657400478 ,  'mask_self', 0.371858942012 }
+Contrast fitting error = 114.6775235
+Mean error all = 5.09334770423
+Mean error train = 5.17222517544
+Mean error test = 4.77220371429
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_mask_p1_q_5387867-*
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5387867-1.out:
+Final settings { 'peak_sensitivity', 2.64468749818 ,  'mask_self', -4.26548470051 ,  'mask_q', 0.763629469746 }
+Contrast fitting error = 96.9639127585
+Mean error all = 4.30821080282
+Mean error train = 4.381712
+Mean error test = 4.00895592857
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5387867-2.out:
+Final settings { 'peak_sensitivity', 2.64715389521 ,  'mask_self', -4.24268364944 ,  'mask_q', 0.763508377671 }
+Contrast fitting error = 96.8685707567
+Mean error all = 4.30752632394
+Mean error train = 4.34294963158
+Mean error test = 4.16330285714
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5387867-3.out:
+Final settings { 'peak_sensitivity', 2.65088064535 ,  'mask_self', -4.01818480346 ,  'mask_q', 0.750259923927 }
+Contrast fitting error = 96.667905068
+Mean error all = 4.31118494366
+Mean error train = 4.49433675439
+Mean error test = 3.56549542857
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5387867-4.out:
+Final settings { 'peak_sensitivity', 2.65473946453 ,  'mask_self', -4.46553786231 ,  'mask_q', 0.796648508778 }
+Contrast fitting error = 97.7007760658
+Mean error all = 4.32588584507
+Mean error train = 4.25005457895
+Mean error test = 4.63462742857
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5387867-5.out:
+Final settings { 'peak_sensitivity', 2.6478443508 ,  'mask_self', -4.26496427632 ,  'mask_q', 0.775939999915 }
+Contrast fitting error = 97.1215212344
+Mean error all = 4.31081894366
+Mean error train = 4.45204477193
+Mean error test = 3.73582807143
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_mask_p1_q_5394676-*
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5394676-1.out:
+Final settings { 'peak_sensitivity', 1.8 ,  'mask_q', 0.322135646705 }
+Contrast fitting error = 109.277659924
+Mean error all = 4.72528260563
+Mean error train = 4.64691359649
+Mean error test = 5.04435642857
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5394676-2.out:
+Final settings { 'peak_sensitivity', 1.80468607893 ,  'mask_q', 0.345318529085 }
+Contrast fitting error = 106.5896254
+Mean error all = 4.73000547887
+Mean error train = 4.78320842105
+Mean error test = 4.5133935
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5394676-3.out:
+Final settings { 'peak_sensitivity', 1.82328661996 ,  'mask_q', 0.350913925561 }
+Contrast fitting error = 106.092790519
+Mean error all = 4.73690097183
+Mean error train = 4.96656308772
+Mean error test = 3.80184807143
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5394676-4.out:
+Final settings { 'peak_sensitivity', 1.81622703563 ,  'mask_q', 0.315681228797 }
+Contrast fitting error = 110.218347737
+Mean error all = 4.73108476056
+Mean error train = 4.63213908772
+Mean error test = 5.133935
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5394676-5.out:
+Final settings { 'peak_sensitivity', 1.8298163134 ,  'mask_q', 0.331563201264 }
+Contrast fitting error = 108.018070591
+Mean error all = 4.7258263662
+Mean error train = 4.8989772807
+Mean error test = 4.02085478571
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_mask_p1_q_5394676-*
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5394676-1.out:
+Final settings { 'peak_sensitivity', 1.8 ,  'mask_q', 0.322135646705 }
+Contrast fitting error = 109.277659924
+Mean error all = 4.72528260563
+Mean error train = 4.64691359649
+Mean error test = 5.04435642857
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5394676-2.out:
+Final settings { 'peak_sensitivity', 1.80468607893 ,  'mask_q', 0.345318529085 }
+Contrast fitting error = 106.5896254
+Mean error all = 4.73000547887
+Mean error train = 4.78320842105
+Mean error test = 4.5133935
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5394676-3.out:
+Final settings { 'peak_sensitivity', 1.82328661996 ,  'mask_q', 0.350913925561 }
+Contrast fitting error = 106.092790519
+Mean error all = 4.73690097183
+Mean error train = 4.96656308772
+Mean error test = 3.80184807143
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5394676-4.out:
+Final settings { 'peak_sensitivity', 1.81622703563 ,  'mask_q', 0.315681228797 }
+Contrast fitting error = 110.218347737
+Mean error all = 4.73108476056
+Mean error train = 4.63213908772
+Mean error test = 5.133935
+== results/stdout_marking_lici_sbs_peak_mask_p1_q_5394676-5.out:
+Final settings { 'peak_sensitivity', 1.8298163134 ,  'mask_q', 0.331563201264 }
+Contrast fitting error = 108.018070591
+Mean error all = 4.7258263662
+Mean error train = 4.8989772807
+Mean error test = 4.02085478571
+
+./report_results.sh results/stdout_marking_lici_sbs_peak_p_q_pf_5427860-*
+== results/stdout_marking_lici_sbs_peak_p_q_pf_5427860-1.out:
+Final settings { 'peak_sensitivity', 2.76479990827 ,  'mask_q', 0.933606479121 ,  'mask_p', 0.77172258546 ,  'psych_func_slope', 0.659719040488 }
+Contrast fitting error = 84.1141494456
+Mean error all = 3.81670087324
+Mean error train = 3.81487247368
+Mean error test = 3.82414507143
+== results/stdout_marking_lici_sbs_peak_p_q_pf_5427860-2.out:
+Final settings { 'peak_sensitivity', 2.72217269254 ,  'mask_q', 0.908728298382 ,  'mask_p', 0.76121667199 ,  'psych_func_slope', 0.612813946122 }
+Contrast fitting error = 84.1559537194
+Mean error all = 3.82708480282
+Mean error train = 3.83653552632
+Mean error test = 3.78860685714
+== results/stdout_marking_lici_sbs_peak_p_q_pf_5427860-3.out:
+Final settings { 'peak_sensitivity', 2.72795248897 ,  'mask_q', 0.901617054893 ,  'mask_p', 0.765483313181 ,  'psych_func_slope', 0.825063780774 }
+Contrast fitting error = 86.7467927024
+Mean error all = 3.83726514085
+Mean error train = 3.9207085614
+Mean error test = 3.49753121429
+== results/stdout_marking_lici_sbs_peak_p_q_pf_5427860-4.out:
+Final settings { 'peak_sensitivity', 2.84229459561 ,  'mask_q', 0.810571779246 ,  'mask_p', 0.658234364719 ,  'psych_func_slope', 0.743063107544 }
+Contrast fitting error = 84.5163057455
+Mean error all = 3.83500173239
+Mean error train = 3.76829812281
+Mean error test = 4.10658071429
+== results/stdout_marking_lici_sbs_peak_p_q_pf_5427860-5.out:
+Final settings { 'peak_sensitivity', 2.66886476864 ,  'mask_q', 0.885218839934 ,  'mask_p', 0.751284366544 ,  'psych_func_slope', 0.606680231547 }
+Contrast fitting error = 85.533672685
+Mean error all = 3.84225491549
+Mean error train = 3.94533975439
+Mean error test = 3.4225523571
+
+============ New abstracted spyr interface + lpyr decomposition
+
+
+ ./report_results.sh results/stdout_marking_lpyr_all_5602038-*
+== results/stdout_marking_lpyr_all_5602038-1.out:
+Final settings { 'peak_sensitivity', 3.50110779253 ,  'mask_self', -0.572119562261 ,  'si_sigma', -0.551000770778 ,  'mask_p', -0.856487791525 ,  'mask_q', -0.471905634991 ,  'psych_func_slope', 0.436440137806 }
+Contrast fitting error = 174.168770945
+Mean error all = 8.160079
+Mean error train = 8.06688065
+Mean error test = 8.62607075
+== results/stdout_marking_lpyr_all_5602038-2.out:
+Final settings { 'peak_sensitivity', 3.55700394213 ,  'mask_self', -1.88639899356 ,  'si_sigma', -0.571690770978 ,  'mask_p', 0.896165975113 ,  'mask_q', 0.952712089697 ,  'psych_func_slope', 0.436364974111 }
+Contrast fitting error = 167.083469401
+Mean error all = 7.792990375
+Mean error train = 7.5423951
+Mean error test = 9.04596675
+== results/stdout_marking_lpyr_all_5602038-3.out:
+Final settings { 'peak_sensitivity', 5.54806494294 ,  'mask_self', 1.50722102871 ,  'si_sigma', -0.777876553224 ,  'mask_p', 0.0541985409148 ,  'mask_q', -0.136977493766 ,  'psych_func_slope', 0.881242510848 }
+Contrast fitting error = 156.602928391
+Mean error all = 7.26173875
+Mean error train = 7.3180371
+Mean error test = 6.98024
+
+ ./report_results.sh results/stdout_marking_peak_mask_5597406-*
+== results/stdout_marking_peak_mask_5597406-1.out:
+Final settings { 'peak_sensitivity', 3.07354964842 ,  'mask_self', 1.49228409298 }
+Contrast fitting error = 174.109027016
+Mean error all = 7.94930329167
+Mean error train = 8.02419085
+Mean error test = 7.5748655
+== results/stdout_marking_peak_mask_5597406-2.out:
+Final settings { 'peak_sensitivity', 3.11569760229 ,  'mask_self', 1.67215936061 }
+Contrast fitting error = 174.267400107
+Mean error all = 7.93613395833
+Mean error train = 7.7651388
+Mean error test = 8.79110975
+== results/stdout_marking_peak_mask_5597406-3.out:
+Final settings { 'peak_sensitivity', 3.20011879521 ,  'mask_self', 1.6833187529 }
+Contrast fitting error = 171.727110279
+Mean error all = 7.96926483333
+Mean error train = 8.1411258
+Mean error test = 7.10996
+
+'peak_sensitivity', 3.5187588882 ,  'mask_self', -0.891191008712 ,  'si_sigma', -0.0150999765856 ,  'mask_p', -0.742832840556 ,  'mask_q', -0.0384895927769 ,  'psych_func_slope', 0.0483201142645
+
+
+./report_results.sh results/stdout_marking_lpyr_all_5603333-*
+== results/stdout_marking_lpyr_all_5603333-1.out:
+Final settings { 'peak_sensitivity', 3.00068337868 ,  'mask_self', -1.92435194955 ,  'si_sigma', -1.01384854199 ,  'mask_p', -0.541821822344 ,  'mask_q', 0.394991675303 ,  'psych_func_slope', 0.306233492761 }
+Contrast fitting error = 83.1598722756
+Mean error all = 3.90904474648
+Mean error train = 3.83775568421
+Mean error test = 4.19929307143
+== results/stdout_marking_lpyr_all_5603333-2.out:
+Final settings { 'peak_sensitivity', 3.02526881866 ,  'mask_self', -2.85377854165 ,  'si_sigma', -1.02545330136 ,  'mask_p', 0.502854303151 ,  'mask_q', 0.800895703035 ,  'psych_func_slope', 0.336473690955 }
+Contrast fitting error = 84.7377207848
+Mean error all = 3.90082583099
+Mean error train = 3.85012536842
+Mean error test = 4.10724914286
+== results/stdout_marking_lpyr_all_5603333-3.out:
+Final settings { 'peak_sensitivity', 6.6424939375 ,  'mask_self', 0.579536127892 ,  'si_sigma', -1.14456488453 ,  'mask_p', -0.610632264663 ,  'mask_q', -0.906858695306 ,  'psych_func_slope', 0.388706134636 }
+Contrast fitting error = 91.5808143805
+Mean error all = 4.17798823944
+Mean error train = 4.38115178947
+Mean error test = 3.35082235714
+
+
+./report_results.sh results/stdout_marking_spyr_all_5603335-*
+== results/stdout_marking_spyr_all_5603335-1.out:
+Final settings { 'peak_sensitivity', 3.53627587703 ,  'mask_self', 0.174985050237 ,  'si_sigma', -1.00669599058 ,  'mask_p', -0.397158595141 ,  'mask_q', -0.480439791725 ,  'psych_func_slope', 0.463204328192 }
+Contrast fitting error = 81.0583704505
+Mean error all = 3.7287645493
+Mean error train = 3.67365022807
+Mean error test = 3.95315857143
+== results/stdout_marking_spyr_all_5603335-2.out:
+Final settings { 'peak_sensitivity', 3.02970648073 ,  'mask_self', 0.810378488942 ,  'si_sigma', -2.60795771886 ,  'mask_p', 0.425259657626 ,  'mask_q', 0.550133672243 ,  'psych_func_slope', 0.695679191734 }
+Contrast fitting error = 87.3646102607
+Mean error all = 3.97113340845
+Mean error train = 3.94626633333
+Mean error test = 4.07237792857
+== results/stdout_marking_spyr_all_5603335-3.out:
+Final settings { 'peak_sensitivity', 3.09438362827 ,  'mask_self', 1.73296355576 ,  'si_sigma', -2.45725945 ,  'mask_p', 0.593639867029 ,  'mask_q', 0.584595580951 ,  'psych_func_slope', 0.723123973531 }
+Contrast fitting error = 89.9585373578
+Mean error all = 4.05089661972
+Mean error train = 4.20751519298
+Mean error test = 3.41323528571
+
+./report_results.sh results/stdout_marking_spyr_all2_5699994-*
+== results/stdout_marking_spyr_all2_5699994-1.out:
+Final settings { 'peak_sensitivity', 2.37509065625 ,  'mask_self', 1.04789468084 ,  'mask_xn', -3.70705689003 ,  'mask_xo', -2.74883970355 ,  'si_sigma', -1.7384972693 ,  'mask_p', -0.210899139316 ,  'mask_q', 0.157287085759 ,  'psych_func_slope', -0.00677820663561 }
+Contrast fitting error = 103.231326569
+Mean error all = 3.7751915121
+Mean error train = 3.77064645226
+Mean error test = 3.79365002041
+== results/stdout_marking_spyr_all2_5699994-2.out:
+Final settings { 'peak_sensitivity', 2.10191567361 ,  'mask_self', 0.975317810801 ,  'mask_xn', -1.98184860143 ,  'mask_xo', -3.79002433385 ,  'si_sigma', -2.99223578592 ,  'mask_p', -0.218444828899 ,  'mask_q', 0.0871343034588 ,  'psych_func_slope', -0.0611785203999 }
+Contrast fitting error = 102.383317522
+Mean error all = 3.79187818145
+Mean error train = 3.69767410553
+Mean error test = 4.17446208163
+== results/stdout_marking_spyr_all2_5699994-3.out:
+Final settings { 'peak_sensitivity', 2.50920846316 ,  'mask_self', 2.60248997338 ,  'mask_xn', 1.14751913607 ,  'mask_xo', -2.98685404929 ,  'si_sigma', -2.05510345415 ,  'mask_p', 0.560482435421 ,  'mask_q', -0.0244563820833 ,  'psych_func_slope', 0.0513208636483 }
+Contrast fitting error = 96.4683017047
+Mean error all = 3.65073617339
+Mean error train = 3.69283361809
+Mean error test = 3.479769
+
+
+====== Replacing probability summation
+
+[  1824s]    INFO opentuner.search.plugin.DisplayPlugin: tests=20, best {0: 3.3366423823950617, 1: 2.8026229554144275, 2: 2.3410029572646143, 3: -0.5523725221443938}, cost time=2046.1312, found by NormalGreedyMutation
+Final settings { 'peak_sensitivity@modelfest', 3.3366423824 ,  'peak_sensitivity@csfla', 2.80262295541 ,  'peak_sensitivity@rovamo', 2.34100295726 ,  'si_sigma', -0.552372522144 }
+[  1824s]    INFO opentuner.search.plugin.DisplayPlugin: tests=20, best {0: 3.3366423823950617, 1: 2.8026229554144275, 2: 2.3410029572646143, 3: -0.5523725221443938}, cost time=2046.1312, found by NormalGreedyMutation
+
+
+./report_results.sh results/stdout_csf_pooling_sprob_sum_norovamo_5702549-1.out 
+== results/stdout_csf_pooling_sprob_sum_norovamo_5702549-1.out:
+Final settings { 'peak_sensitivity@modelfest', 3.39806792077 ,  'peak_sensitivity@csfla', 2.95738020788 ,  'peak_sensitivity@rovamo', 2.30199564751 ,  'si_sigma', -1.48244619169 }
+Contrast fitting error = 6.36807155724
+Mean error all = 0.263267580645
+Mean error train = 0.26681198
+Mean error test = 0.24849925
+
+With rovamo:
+
+[  1973s]    INFO opentuner.search.plugin.DisplayPlugin: tests=48, best {0: 3.3878622465514168, 1: 2.9897526671427
+337, 2: 2.551855338402364, 3: -0.6696303682088445}, cost time=1064.9290, found by NormalGreedyMutation
+
+
+
+
+====== Kulikowki hard-threshold
+
+---LPYR
+
+./report_results.sh results/stdout_marking_kulik_peak_mask_5603310-*
+== results/stdout_marking_kulik_peak_mask_5603310-1.out:
+Final settings { 'peak_sensitivity', 3.50035780673 ,  'mask_self', 0.374583156836 }
+Contrast fitting error = 87.5451314544
+Mean error all = 3.86845705634
+Mean error train = 3.72363798246
+Mean error test = 4.45807757143
+== results/stdout_marking_kulik_peak_mask_5603310-2.out:
+Final settings { 'peak_sensitivity', 3.25328775973 ,  'mask_self', 0.167307845492 }
+Contrast fitting error = 87.0142855883
+Mean error all = 3.85607602817
+Mean error train = 3.81117754386
+Mean error test = 4.038877
+== results/stdout_marking_kulik_peak_mask_5603310-3.out:
+Final settings { 'peak_sensitivity', 3.36626886431 ,  'mask_self', 0.257188720313 }
+Contrast fitting error = 85.9045265109
+Mean error all = 3.83062591549
+Mean error train = 4.00062619298
+Mean error test = 3.13848192857
+
+---SPYR
+
+./report_results.sh results/stdout_marking_kulik_peak_mask_spyr_5603326-*
+== results/stdout_marking_kulik_peak_mask_spyr_5603326-1.out:
+Final settings { 'peak_sensitivity', 3.33962319643 ,  'mask_self', 0.459191569767 }
+Contrast fitting error = 89.1119773903
+Mean error all = 3.87089071831
+Mean error train = 3.77374859649
+Mean error test = 4.26639792857
+== results/stdout_marking_kulik_peak_mask_spyr_5603326-2.out:
+Final settings { 'peak_sensitivity', 3.54678957195 ,  'mask_self', 0.57156692086 }
+Contrast fitting error = 86.826549121
+Mean error all = 3.84971961972
+Mean error train = 3.81825357895
+Mean error test = 3.97783135714
+== results/stdout_marking_kulik_peak_mask_spyr_5603326-3.out:
+Final settings { 'peak_sensitivity', 4.96066241983 ,  'mask_self', 1.00902105547 }
+Contrast fitting error = 116.876205912
+Mean error all = 5.16996566197
+Mean error train = 5.40524859649
+Mean error test = 4.212028
+
+== Fixed si_sigma and with sprob_sum=true
+
+./report_results.sh results/stdout_marking_spyr_all_5703582-*
+== results/stdout_marking_spyr_all_5703582-1.out:
+Final settings { 'peak_sensitivity', 3.05780335508 ,  'mask_self', 3.7229483538 ,  'mask_xn', -3.51111316967 ,  'mask_p', 0.668298757949 ,  'mask_xo', 2.58275245487 }
+Contrast fitting error = 102.554593677
+Mean error all = 4.71724126761
+Mean error train = 4.58428022807
+Mean error test = 5.25858264286
+== results/stdout_marking_spyr_all_5703582-2.out:
+Final settings { 'peak_sensitivity', 3.46724110954 ,  'mask_self', 1.58815626931 ,  'mask_xn', -4.9591038637 ,  'mask_p', 0.241766152814 ,  'mask_xo', -4.0732384154 }
+Contrast fitting error = 98.8347259585
+Mean error all = 4.61138102817
+Mean error train = 4.59768408772
+Mean error test = 4.66714714286
+== results/stdout_marking_spyr_all_5703582-3.out:
+Final settings { 'peak_sensitivity', 5.52463946373 ,  'mask_self', 3.16400011554 ,  'mask_xn', -2.70267518544 ,  'mask_p', 0.243474848492 ,  'mask_xo', -3.80430956114 }
+Contrast fitting error = 99.9778537018
+Mean error all = 4.68146298592
+Mean error train = 4.87633240351
+Mean error test = 3.88806607143
+
+
+/report_results.sh results/stdout_marking_spyr_all_1orient_5703634-*
+== results/stdout_marking_spyr_all_1orient_5703634-1.out:
+Final settings { 'peak_sensitivity', 3.85256315568 ,  'mask_self', 2.96833576428 ,  'mask_xn', 0.979152010064 ,  'mask_p', 0.416332412111 }
+Contrast fitting error = 99.0362681622
+Mean error all = 4.61596421127
+Mean error train = 4.49637107018
+Mean error test = 5.10287914286
+== results/stdout_marking_spyr_all_1orient_5703634-2.out:
+Final settings { 'peak_sensitivity', 3.42702757527 ,  'mask_self', 1.82218434163 ,  'mask_xn', -2.54237174625 ,  'mask_p', 0.348959394692 }
+Contrast fitting error = 98.948657667
+Mean error all = 4.58083259155
+Mean error train = 4.5872594386
+Mean error test = 4.55466614286
+== results/stdout_marking_spyr_all_1orient_5703634-3.out:
+Final settings { 'peak_sensitivity', 3.2061056644 ,  'mask_self', 0.930676250728 ,  'mask_xn', -1.69443141481 ,  'mask_p', 0.225847540631 }
+Contrast fitting error = 99.2216689546
+Mean error all = 4.56756847887
+Mean error train = 4.74304278947
+Mean error test = 3.85313735714
+
+
+./report_results.sh results/stdout_marking_spyr_all2_1orient_5965545-*
+== results/stdout_marking_spyr_all2_1orient_5965545-1.out:
+== results/stdout_marking_spyr_all2_1orient_5965545-2.out:
+Final settings { 'peak_sensitivity', 3.08154543493 ,  'mask_self', -0.366157667956 ,  'mask_xn', -1.63758688242 ,  'mask_p', -0.176044678865 ,  'si_sigma', -0.437180899111 }
+Contrast fitting error = 84.2278555965
+Mean error all = 3.98593387324
+Mean error train = 3.978943
+Mean error test = 4.01439671429
+== results/stdout_marking_spyr_all2_1orient_5965545-3.out:
+Final settings { 'peak_sensitivity', 2.96280435526 ,  'mask_self', -0.742731572785 ,  'mask_xn', -2.29733613115 ,  'mask_p', -0.497762251043 ,  'si_sigma', -0.40767503154 }
+Contrast fitting error = 84.1902934051
+Mean error all = 3.99110935211
+Mean error train = 4.07213442105
+Mean error test = 3.66122157143
+== results/stdout_marking_spyr_all2_1orient_5965545-4.out:
+Final settings { 'peak_sensitivity', 3.18521065744 ,  'mask_self', -0.182351899147 ,  'mask_xn', -1.83209677212 ,  'mask_p', -0.147788888231 ,  'si_sigma', -0.421493964287 }
+Contrast fitting error = 86.1447797877
+Mean error all = 4.00009208451
+Mean error train = 3.96207696491
+Mean error test = 4.15486792857
+== results/stdout_marking_spyr_all2_1orient_5965545-5.out:
+Final settings { 'peak_sensitivity', 2.81050089015 ,  'mask_self', -1.03226639559 ,  'mask_xn', -4.25305703853 ,  'mask_p', -0.904370964072 ,  'si_sigma', -0.370804769205 }
+Contrast fitting error = 84.32607827
+Mean error all = 3.98482415493
+Mean error train = 4.15032564912
+Mean error test = 3.31099664286
+
+SI sigma is suprisingly stable
+
+Checking how stable are mask_self and mask_p:
+
+./report_results.sh results/stdout_marking_spyr_mask_self_p_1orient_6009470-*
+== results/stdout_marking_spyr_mask_self_p_1orient_6009470-1.out:
+Final settings { 'mask_self', -0.89831678336 ,  'mask_p', -0.741926541112 }
+Contrast fitting error = 85.1465828827
+Mean error all = 3.98674608451
+Mean error train = 3.92378436842
+Mean error test = 4.24309021429
+== results/stdout_marking_spyr_mask_self_p_1orient_6009470-2.out:
+Final settings { 'mask_self', -0.899414732268 ,  'mask_p', -0.700038644017 }
+Contrast fitting error = 84.4485416844
+Mean error all = 3.98639826761
+Mean error train = 3.98248714035
+Mean error test = 4.00232214286
+== results/stdout_marking_spyr_mask_self_p_1orient_6009470-3.out:
+Final settings { 'mask_self', -1.0907488286 ,  'mask_p', -1.0 }
+Contrast fitting error = 84.2703353797
+Mean error all = 3.98504426761
+Mean error train = 4.0801132807
+Mean error test = 3.59797757143
+== results/stdout_marking_spyr_mask_self_p_1orient_6009470-4.out:
+Final settings { 'mask_self', -0.820649741027 ,  'mask_p', -0.683933012583 }
+Contrast fitting error = 86.6553596495
+Mean error all = 4.00372043662
+Mean error train = 3.96722692982
+Mean error test = 4.15230114286
+== results/stdout_marking_spyr_mask_self_p_1orient_6009470-5.out:
+Final settings { 'mask_self', -0.987592572055 ,  'mask_p', -0.833144106496 }
+Contrast fitting error = 84.3507019687
+Mean error all = 3.98512778873
+Mean error train = 4.15045831579
+Mean error test = 3.31199635714
+
+This looks rather stable. 
+
+
+Larger dataset:
+
+./report_results.sh results/stdout_marking_spyr_lici_vc_1orient_6036881-*
+== results/stdout_marking_spyr_lici_vc_1orient_6036881-1.out:
+Final settings { 'peak_sensitivity', 2.21563286358 ,  'mask_self', -1.21705248649 ,  'mask_xn', -2.06341411839 ,  'mask_p', 0.331647661368 ,  'si_sigma', -0.647581740028 }
+Contrast fitting error = 96.9433990039
+Mean error all = 3.99308815522
+Mean error train = 3.93197414552
+Mean error test = 4.23754419403
+== results/stdout_marking_spyr_lici_vc_1orient_6036881-2.out:
+Final settings { 'peak_sensitivity', 2.40378644112 ,  'mask_self', -2.82245471278 ,  'mask_xn', -0.941711136847 ,  'mask_p', -0.47016314373 ,  'si_sigma', -0.627936403646 }
+Contrast fitting error = 99.467582681
+Mean error all = 3.99897212239
+Mean error train = 4.02641137687
+Mean error test = 3.88921510448
+== results/stdout_marking_spyr_lici_vc_1orient_6036881-3.out:
+Final settings { 'peak_sensitivity', 2.81221902709 ,  'mask_self', -2.63144569846 ,  'mask_xn', -4.66509531614 ,  'mask_p', 0.651964145676 ,  'si_sigma', 1.70576103871 }
+Contrast fitting error = 111.735596604
+Mean error all = 4.7884639194
+Mean error train = 4.68425494776
+Mean error test = 5.20529980597
+== results/stdout_marking_spyr_lici_vc_1orient_6036881-4.out:
+Final settings { 'peak_sensitivity', 2.834668316 ,  'mask_self', -2.74764486081 ,  'mask_xn', -4.8025470012 ,  'mask_p', 0.276716819911 ,  'si_sigma', 1.82068572287 }
+Contrast fitting error = 111.233965664
+Mean error all = 4.79063816119
+Mean error train = 4.87130568284
+Mean error test = 4.46796807463
+== results/stdout_marking_spyr_lici_vc_1orient_6036881-5.out:
+Final settings { 'peak_sensitivity', 2.23148627481 ,  'mask_self', -2.27889399644 ,  'mask_xn', -2.22556492815 ,  'mask_p', -0.994850176822 ,  'si_sigma', -0.587191527594 }
+Contrast fitting error = 96.2281110449
+Mean error all = 3.98576996716
+Mean error train = 3.94480480597
+Mean error test = 4.14963061194
+
+
+
+P_obs / P_mist:
+
+./report_results.sh results/stdout_marking_spyr_1orient_pobs_pmist_6050820-*
+== results/stdout_marking_spyr_1orient_pobs_pmist_6050820-1.out:
+Final settings { 'peak_sensitivity', 2.37925221907 ,  'mask_self', -0.867597335815 ,  'mask_xn', -2.14930701781 ,  'si_sigma', -0.748188937043 ,  'p_mist', 0.0438473625695 ,  'p_obs', 0.734901694234 }
+Contrast fitting error = 94.7294241932
+Mean error all = 3.98546346866
+Mean error train = 3.92606024254
+Mean error test = 4.22307637313
+== results/stdout_marking_spyr_1orient_pobs_pmist_6050820-2.out:
+Final settings { 'peak_sensitivity', 2.72017919291 ,  'mask_self', 1.04586541613 ,  'mask_xn', -1.37814126056 ,  'si_sigma', -0.752865794059 ,  'p_mist', 0.0331329872363 ,  'p_obs', 0.963744053798 }
+Contrast fitting error = 107.986944973
+Mean error all = 4.09477746269
+Mean error train = 4.08663432836
+Mean error test = 4.12735
+== results/stdout_marking_spyr_1orient_pobs_pmist_6050820-3.out:
+Final settings { 'peak_sensitivity', 3.34627022432 ,  'mask_self', 1.97034582551 ,  'mask_xn', -4.37233147322 ,  'si_sigma', -0.692445002857 ,  'p_mist', 0.0393236218879 ,  'p_obs', 0.651132239481 }
+Contrast fitting error = 108.047213751
+Mean error all = 4.2325839194
+Mean error train = 4.20291674254
+Mean error test = 4.35125262687
+== results/stdout_marking_spyr_1orient_pobs_pmist_6050820-4.out:
+Final settings { 'peak_sensitivity', 2.42135231399 ,  'mask_self', -1.78080644241 ,  'mask_xn', -1.12177189204 ,  'si_sigma', -0.570832351188 ,  'p_mist', 0.0365887142182 ,  'p_obs', 0.80631628987 }
+Contrast fitting error = 95.801896309
+Mean error all = 3.99392617612
+Mean error train = 4.03272622015
+Mean error test = 3.838726
+== results/stdout_marking_spyr_1orient_pobs_pmist_6050820-5.out:
+Final settings { 'peak_sensitivity', 3.65322768831 ,  'mask_self', 1.02215680278 ,  'mask_xn', 1.10195451468 ,  'si_sigma', -0.257750021371 ,  'p_mist', 0.03516534977 ,  'p_obs', 0.551037837137 }
+Contrast fitting error = 106.942668558
+Mean error all = 4.50644165075
+Mean error train = 4.47778058582
+Mean error test = 4.62108591045
+
+
+./report_results.sh results/stdout_marking_lici_abs_pobs_pmist_6059090-*
+== results/stdout_marking_lici_abs_pobs_pmist_6059090-1.out:
+Final settings { 'thr', 0.0648517592716 ,  'beta', 3.99999584247 ,  'p_mist', 0.186659365786 ,  'p_obs', 0.97 }
+Contrast fitting error = 125.240759875
+Mean error all = 5.44322616901
+Mean error train = 5.26604331579
+Mean error test = 6.1646135
+== results/stdout_marking_lici_abs_pobs_pmist_6059090-2.out:
+Final settings { 'thr', 0.0635373895787 ,  'beta', 3.99999931496 ,  'p_mist', 0.203572480775 ,  'p_obs', 0.969999990712 }
+Contrast fitting error = 122.083208566
+Mean error all = 5.44613442254
+Mean error train = 5.4142072807
+Mean error test = 5.5761235
+== results/stdout_marking_lici_abs_pobs_pmist_6059090-3.out:
+Final settings { 'thr', 0.0683929244801 ,  'beta', 3.99046100609 ,  'p_mist', 0.213656191276 ,  'p_obs', 0.969919169784 }
+Contrast fitting error = 122.051473407
+Mean error all = 5.45329247887
+Mean error train = 5.62808824561
+Mean error test = 4.741624
+== results/stdout_marking_lici_abs_pobs_pmist_6059090-4.out:
+== results/stdout_marking_lici_abs_pobs_pmist_6059090-5.out:
+Final settings { 'thr', 0.064219830754 ,  'beta', 3.99578747678 ,  'p_mist', 0.196049907603 ,  'p_obs', 0.969779048087 }
+Contrast fitting error = 123.366235841
+Mean error all = 5.44072030986
+Mean error train = 5.65922354386
+Mean error test = 4.5511
+== results/stdout_marking_lici_abs_pobs_pmist_6059090-6.out:
+Final settings { 'thr', 0.0614524914826 ,  'beta', 3.99999775933 ,  'p_mist', 0.199520631064 ,  'p_obs', 0.969999850904 }
+Contrast fitting error = 122.106176928
+Mean error all = 5.44800409859
+Mean error train = 5.51282603509
+Mean error test = 5.18408621429
+
+
+./report_results.sh results/stdout_marking_lici_abs_mask_pobs_pmist_6059089-*
+== results/stdout_marking_lici_abs_mask_pobs_pmist_6059089-1.out:
+Final settings { 'base_thr', 0.0121705678777 ,  'beta', 3.94000670459 ,  'sigma', 0.722747605504 ,  'mask', 2.53325988537 ,  'p_mist', 0.093265869474 ,  'p_obs', 0.96910926619 }
+Contrast fitting error = 108.446864207
+Mean error all = 4.57370539437
+Mean error train = 4.33810459649
+Mean error test = 5.53293721429
+== results/stdout_marking_lici_abs_mask_pobs_pmist_6059089-2.out:
+== results/stdout_marking_lici_abs_mask_pobs_pmist_6059089-3.out:
+== results/stdout_marking_lici_abs_mask_pobs_pmist_6059089-4.out:
+Final settings { 'base_thr', 0.0130527404641 ,  'beta', 3.99515760799 ,  'sigma', 0.670166047782 ,  'mask', 3.52101743267 ,  'p_mist', 0.111015484183 ,  'p_obs', 0.96612736385 }
+Contrast fitting error = 107.2052715
+Mean error all = 4.57640167606
+Mean error train = 4.55147140351
+Mean error test = 4.6779035
+== results/stdout_marking_lici_abs_mask_pobs_pmist_6059089-5.out:
+Final settings { 'base_thr', 0.00926495314936 ,  'beta', 3.90438906867 ,  'sigma', 1.88754441078 ,  'mask', 0.520925744778 ,  'p_mist', 0.0945602570036 ,  'p_obs', 0.96792524103 }
+Contrast fitting error = 106.813411281
+Mean error all = 4.53287253521
+Mean error train = 4.63356
+Mean error test = 4.12293071429
+== results/stdout_marking_lici_abs_mask_pobs_pmist_6059089-6.out:
+Final settings { 'base_thr', 0.0107370011524 ,  'beta', 3.96868626728 ,  'sigma', 0.625296830526 ,  'mask', 3.70382514292 ,  'p_mist', 0.0957740812196 ,  'p_obs', 0.969795927093 }
+Contrast fitting error = 106.330065201
+Mean error all = 4.56537312676
+Mean error train = 4.58659394737
+Mean error test = 4.47897407143
+== results/stdout_marking_lici_abs_mask_pobs_pmist_6059089-7.out:
+Final settings { 'base_thr', 0.0186758415338 ,  'beta', 3.98131940133 ,  'sigma', 0.558311489885 ,  'mask', 4.92299270073 ,  'p_mist', 0.136435060238 ,  'p_obs', 0.969843374759 }
+Contrast fitting error = 105.761971825
+Mean error all = 4.63894208451
+Mean error train = 4.56070133333
+Mean error test = 4.95749371429
+== results/stdout_marking_lici_abs_mask_pobs_pmist_6059089-8.out:
+Final settings { 'base_thr', 0.011931251749 ,  'beta', 3.95758869592 ,  'sigma', 1.43341170285 ,  'mask', 0.964057389724 ,  'p_mist', 0.107747515033 ,  'p_obs', 0.969754635532 }
+Contrast fitting error = 108.369444824
+Mean error all = 4.54972180282
+Mean error train = 4.42023963158
+Mean error test = 5.0768992142
+
+
+===========
+
+After changing the model to spyt-1o, we need to optimize for spatial integration.
+
+./report_results.sh results/stdout_fit_pooling_si_gass_morph_5770521-*.out 
+== results/stdout_fit_pooling_si_gass_morph_5770521-1.out:
+== results/stdout_fit_pooling_si_gass_morph_5770521-2.out:
+== results/stdout_fit_pooling_si_gass_morph_5770521-3.out:
+Final settings { 'peak_sensitivity', 2.5039357451 ,  'si_sigma', 0.0538686749145 ,  'si_exp', 0.293827226604 }
+cost time=335.9927
+
+./report_results.sh results/stdout_fit_pooling_sprob_sum_5770519-*
+== results/stdout_fit_pooling_sprob_sum_5770519-1.out:
+Final settings { 'peak_sensitivity', 2.99888893059 ,  'si_sigma', 1.83884722136 }
+cost time=233.8490
+== results/stdout_fit_pooling_sprob_sum_5770519-2.out:
+Final settings { 'peak_sensitivity', 2.93697953171 ,  'si_sigma', -0.407076950719 }
+cost time=249.9107
+== results/stdout_fit_pooling_sprob_sum_5770519-3.out:
+
+
+
+=======
+Long runs to optimize a large number of parameters:
+
+== results/stdout_marking_hdrvdp_compression_csf.7518098.out:
+Final settings { 'peak_sensitivity', 3.07618765366 ,  'mask_self', 0.218071369842 ,  'mask_xn', -1.47121790004 ,  'mask_p', 0.772808509359 ,  'mask_q', 0.349535443312 ,  'psych_func_slope', 0.311037752128 ,  'si_sigma', -0.515186264561 ,  'csf_l02_p1', 1.09926001813 ,  'csf_l02_p2', 0.937178193321 ,  'csf_l02_p3', 4.31078951391 ,  'csf_l02_p4', 0.466053198157 ,  'csf_l02_p5', 8.13529920082 ,  'csf_l20_p1', 0.715477959737 ,  'csf_l20_p2', 0.844193917905 ,  'csf_l20_p3', 2.90713546621 ,  'csf_l20_p4', 0.238559714861 ,  'csf_l20_p5', 8.21644454746 }
+Contrast fitting error = 21.9988811834
+Mean error all = 0.978186901408
+Mean error train = 0.978186901408
+Mean error test = 0.978186901408
+
+== results/stdout_marking_hdrvdp_compression_tvi.7518099.out:
+Final settings { 'peak_sensitivity', 3.18686207348 ,  'mask_self', 0.168724794191 ,  'mask_xn', -3.96968916421 ,  'mask_p', 0.734023118848 ,  'mask_q', 0.699051055986 ,  'psych_func_slope', 0.294739034093 ,  'si_sigma', -0.507151656801 ,  'csf_sa1', 42.7685524208 ,  'csf_sa2', 0.894157877092 ,  'csf_sa3', 9.59636716265 ,  'csf_sa4', 4.97879657072 }
+Contrast fitting error = 20.1573883798
+Mean error all = 0.907996746479
+Mean error train = 0.907996746479
+Mean error test = 0.907996746479
+
+The TVI params are very different:
+metric_par.csf_sa = [30.162 4.0627 1.6596 0.2712];
+'csf_sa1', 42.7685524208 ,  'csf_sa2', 0.894157877092 ,  'csf_sa3', 9.59636716265 ,  'csf_sa4', 4.97879657072
+
+When too many parameters, it is difficult to achieve good fits.
+When plotted, the sensitivitry lacks data below 1 cd/m^2
+
+Fixed parameters using the previous fit, optimized for a larger dataset:
+
+./report_results.sh results/stdout_marking_viewcond_compr_tvi.7570839.out 
+== results/stdout_marking_viewcond_compr_tvi.7570839.out:
+Final settings { 'peak_sensitivity', 2.77499808873 ,  'mask_self', -0.0677799484196 ,  'mask_xn', -1.34943539125 ,  'mask_p', 0.449816843745 ,  'mask_q', -0.196486893646 ,  'psych_func_slope', 0.129556350766 ,  'si_sigma', -0.515499114553 ,  'csf_sa1', 36.1092561635 ,  'csf_sa2', 9.50766816896 ,  'csf_sa3', 0.274563829587 ,  'csf_sa4', 0.150099475309 }
+Contrast fitting error = 17.4120742028
+Mean error all = 0.620423806011
+Mean error train = 0.620423806011
+Mean error test = 0.620423806011
+
+Only 152 samples collected in 4h, low efficiency: 57%
+
+This is very a different fit, need to check the shape of the tvi function.
+
+======================================================
+Flicker
+======================================================
+
+./report_results.sh results/stdout_marking_flicker_peak_mask_485009-*
+== results/stdout_marking_flicker_peak_mask_485009-1.out:
+Final settings { 'peak_sensitivity', 3.31553138252 ,  'mask_self', 0.609859071991 ,  'mask_xn', -2.14591019761 ,  'mask_p', 0.542515359971 ,  'mask_q', 0.394301492055 }
+Contrast fitting error = 6.10963625984
+Mean error all = 0.0460994929577
+Mean error train = 0.0383478070175
+Mean error test = 0.0776599285714
+== results/stdout_marking_flicker_peak_mask_485009-2.out:
+Final settings { 'peak_sensitivity', 3.37164356526 ,  'mask_self', 0.771062811252 ,  'mask_xn', -1.87186189243 ,  'mask_p', 0.550239233548 ,  'mask_q', 0.398217703184 }
+Contrast fitting error = 5.96455933648
+Mean error all = 0.0465213098592
+Mean error train = 0.0278435263158
+Mean error test = 0.122566571429
+== results/stdout_marking_flicker_peak_mask_485009-3.out:
+Final settings { 'peak_sensitivity', 3.32693690648 ,  'mask_self', 0.605861662812 ,  'mask_xn', -2.04401080947 ,  'mask_p', 0.493582309079 ,  'mask_q', 0.336098842567 }
+Contrast fitting error = 6.07801275513
+Mean error all = 0.0466621690141
+Mean error train = 0.0404997017544
+Mean error test = 0.0717522142857
+== results/stdout_marking_flicker_peak_mask_485009-4.out:
+Final settings { 'peak_sensitivity', 3.32048532335 ,  'mask_self', 0.608246738634 ,  'mask_xn', -2.7514665898 ,  'mask_p', 0.543582421728 ,  'mask_q', 0.393489109511 }
+Contrast fitting error = 5.80079144333
+Mean error all = 0.0456479859155
+Mean error train = 0.0590638596491
+Mean error test = -0.00897378571429
+== results/stdout_marking_flicker_peak_mask_485009-5.out:
+Final settings { 'peak_sensitivity', 3.36782861457 ,  'mask_self', 0.602791420213 ,  'mask_xn', -2.31605718815 ,  'mask_p', 0.498167956294 ,  'mask_q', 0.372905732904 }
+Contrast fitting error = 6.07760493994
+Mean error all = 0.0466317605634
+Mean error train = 0.0309596315789
+Mean error test = 0.110439714286
+
+
+=========================
+Detection
+=========================
+
+
+Final settings { 'peak_sensitivity@modelfest', 2.68608960453 ,  'peak_sensitivity@csfla', 2.9957719677 ,  'peak_sensitivity@rovamo', 2.96479179562 ,  'si_sigma', -1.18466533705 ,  'psych_func_slope', 0.207508358262 }
+
+[  3652s]    INFO opentuner.search.plugin.DisplayPlugin: tests=67, best #84, cost time=227.0426, found by NormalGreedyMutation
+
+
+2.99259058317 2.88192014168 2.85684006864 -0.714793824007 0.327941523076
+
+
+==== Pooling:
+
+    peak_sensitivity_modelfest    peak_sensitivity_csfla    peak_sensitivity_rovamo    peak_sensitivity_nachmias    mask_p     psych_func_slope    cost  
+    2.1414                        2.0445                    2.5372                     2.0672                       0.58781    0.42322             100.87
+
+==== Masking:
+
+   peak_sensitivity_complexfest    peak_sensitivity_foley    peak_sensitivity_csfflat    mask_self    mask_xn    mask_p     mask_q     cost  
+    1.8019                          1.8043                    2.1124                      1.3964       0.96478    0.40579    0.10079    53.363
+
+
+Pooling calibration was followed by masking. The fit is OK, but not perfect - worse than older HDR-VDP.
+
+
+Trying to fine-tune using all datasets, all paraemers, 10h run (detection_2018_all) and a larger range of parameters. 
+
+Final settings { 'peak_sensitivity@complexfest', 1.59822921759 ,  'peak_sensitivity@foley', 1.45076931567 ,  'peak_sensitivity@csfflat', 2.19691113435 ,  'peak_sensitivity@modelfest', 1.78627487252 ,  'peak_sensitivity@csfla', 1.55886332915 ,  'peak_sensitivity@rovamo', 2.18976982923 ,  'peak_sensitivity@nachmias', 1.6677816597 ,  'mask_self', 1.66995101604 ,  'mask_xn', 1.49105080304 ,  'mask_p', 0.303024197155 ,  'mask_q', 0.106491519067 ,  'psych_func_slope', 0.314844455987 }
+[ 36091s]    INFO opentuner.search.plugin.DisplayPlugin: tests=410, best #3840, cost time=108.6609, found by NormalGreedyMutation
+
+
+Trying again with steerpyr_filter=sp3Filters: (the calibration freezed and was unfinished)
+
+ peak_sensitivity_complexfest    peak_sensitivity_foley    peak_sensitivity_csfflat    peak_sensitivity_modelfest    peak_sensitivity_csfla    peak_sensitivity_rovamo    peak_sensitivity_nachmias    mask_self    mask_xn    mask_p     mask_q      psych_func_slope    cost  
+    1.5195                          1.4204                    1.7741                      1.7537                        1.5124                    2.1842                     1.4721                       1.6967       1.3272     0.30214    0.053827    0.31336             90.646
+
+    
+
+[ 34837s]    INFO opentuner.search.plugin.DisplayPlugin: tests=331, best #384, cost time=90.6463, found by NormalGreedyMutation
+
+
+
+=========================
+After fixing color spaces
+=========================
+
+For flicker: 
+
+./test_marking_config.sh job_config_marking_flicker_peak_mask.txt
+
+Final settings { 'peak_sensitivity', 3.38024128436 ,  'mask_self', 1.155977188 ,  'mask_xn', 0.5214869171 ,  'mask_p', 0.456012140033 ,  'mask_q', 0.233989262609 }
