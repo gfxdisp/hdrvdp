@@ -1,11 +1,10 @@
 % This example demonstrates how HDR-VDP can be used to detect impairments
-% in HDR images. The results are shown separately for side-by-side and
-% flicker detection tasks.
+% in HDR images. 
 %
-% Note that the predicted visibility of introduced distortions may not much 
-% the visibility of those seen on the screen. The HDR images are scaled in
-% absolute photometric units and parts of the image are much darker than
-% shown in tone-mapped images, making distortions less visible.
+% Note that the predicted visibility of introduced distortions may not
+% match the visibility of those seen on the screen. To match the visibility, 
+% you may need to adjust the parameters, such as the peak luminance of the
+% display, viewing distance, screen resolution, and others. 
 
 if ~exist( 'hdrvdp3', 'file' )
     addpath( fullfile( pwd, '..') );
