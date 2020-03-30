@@ -2849,11 +2849,11 @@ t = t+1;
 end
 
 if( 1 )
-fitseq{t}.name = 'csfla fit no_pu fixed rho';
+fitseq{t}.name = 'csfla fit log instead of pu';
 fitseq{t}.test_set = { 'csfla' };
-fitseq{t}.subset = { }; % 'young'
+fitseq{t}.subset = { }; 
 fitseq{t}.test_subset = {  };
-fitseq{t}.fit_params = { 'sensitivity_correction', -1.4 }; %
+fitseq{t}.fit_params = { 'sensitivity_correction', -0.5 }; %
 fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_masking', false }; % 'aesl_slope_age', -1.0862,
 t = t+1;
 end

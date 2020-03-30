@@ -281,7 +281,7 @@ end
 else
    
     % No non-linearity
-    P_LMR = R_LMSR( :, :, [1 2 4] );
+    P_LMR = log(R_LMSR( :, :, [1 2 4] ));
     
 end
 
@@ -303,7 +303,12 @@ P_C = P_LMR(:,:,1)+P_LMR(:,:,2);
 %mm = mean(mean( P_C ));
 %P_C = P_C - mm;
 % rods
-P_R = P_LMR(:,:,3);
+%P_R = P_LMR(:,:,3);
+
+% Let's ignore rods for now
+P_R = zeros(size(P_LMR(:,:,3)));
+
+
 %mm = mean(mean( P_LMR(:,:,3) ));
 %P_R = P_LMR(:,:,3) - mm;
 
