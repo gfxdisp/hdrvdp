@@ -497,17 +497,17 @@ for b = 1:B_T.band_count()
         % base band
         
         log_La_rs = clamp( mean(log_La(:)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
-        La_rs = 10.^log_La_rs; % Adaptation luminace
+        %La_rs = 10.^log_La_rs; % Adaptation luminace
     else    
         log_La_rs = clamp( imresize(log_La,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
-        La_rs = 10.^log_La_rs; % Adaptation luminace
+        %La_rs = 10.^log_La_rs; % Adaptation luminace
     end
     
     % accumulate masking activity across orientations (cross-orientation
     % masking)
     mask_xo = zeros( B_T.band_size(b,1) );
     for o=1:B_T.orient_count(b)
-        mask_xo = mask_xo + mutual_masking( b, o )./La_rs;
+        mask_xo = mask_xo + mutual_masking( b, o ); %./La_rs;
     end    
     
     % per-pixel contrast sensitivity
@@ -519,7 +519,7 @@ for b = 1:B_T.band_count()
     
     for o=1:B_T.orient_count(b)
         
-        band_diff = (B_T.get_band(b,o) - B_R.get_band(b,o))./La_rs;
+        band_diff = (B_T.get_band(b,o) - B_R.get_band(b,o)); %./La_rs;
         
         %excitation difference
         ex_diff = sign_pow(band_diff, p);
@@ -540,14 +540,14 @@ for b = 1:B_T.band_count()
                 k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
                 k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
                 
-                self_mask = mutual_masking( b, o )./La_rs;
+                self_mask = mutual_masking( b, o ); %./La_rs;
                 
                 mask_xn = zeros( size( self_mask ) );
                 if( b > 1 )
-                    mask_xn = max( imresize( mutual_masking( b-1, o ), size( self_mask ) )./La_rs, 0 );
+                    mask_xn = max( imresize( mutual_masking( b-1, o ), size( self_mask ) ), 0 ); %./La_rs
                 end
                 if( b < (B_T.band_count()-1) )
-                    mask_xn = mask_xn + max( imresize( mutual_masking( b+1, o ), size( self_mask ) )./La_rs, 0 );
+                    mask_xn = mask_xn + max( imresize( mutual_masking( b+1, o ), size( self_mask ) ), 0 ); % ./La_rs
                 end
                 
                 % correct activity for this particular channel

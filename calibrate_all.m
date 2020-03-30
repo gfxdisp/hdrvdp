@@ -2853,7 +2853,7 @@ fitseq{t}.name = 'csfla fit log instead of pu';
 fitseq{t}.test_set = { 'csfla' };
 fitseq{t}.subset = { }; 
 fitseq{t}.test_subset = {  };
-fitseq{t}.fit_params = { 'sensitivity_correction', -0.5 }; %
+fitseq{t}.fit_params = { 'sensitivity_correction', -1.5 }; %
 fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_masking', false }; % 'aesl_slope_age', -1.0862,
 t = t+1;
 end
