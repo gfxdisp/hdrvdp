@@ -2807,24 +2807,68 @@ t = t+1;
 end
 
 
-if( 1 )
-fitseq{t}.name = 'modelfest fit csf_camliv';
+if( 0 )
+fitseq{t}.name = 'modelfest fit PostReceptContrast';
 fitseq{t}.test_set = { 'modelfest' };
-fitseq{t}.subset = { }; % 'young'
+fitseq{t}.subset = { }; 
 fitseq{t}.test_subset = {  };
-fitseq{t}.fit_params = { 'peak_sensitivity', 2.3208, 'mask_p', 0.332384,  'psych_func_slope', 0.388977  }; %
+fitseq{t}.fit_params = { 'peak_sensitivity', 1.9, 'mask_p', 0.332384,  'psych_func_slope', 0.388977  }; %
 fitseq{t}.extra_options = {  }; % 'aesl_slope_age', -1.0862,
 t = t+1;
 end
 
+
 if( 0 )
-fitseq{t}.name = 'mask fit csf_camliv';
+fitseq{t}.name = 'modelfest and csfla fit PostReceptContrast';
+fitseq{t}.test_set = { 'modelfest', 'csfla' };
+fitseq{t}.subset = { }; 
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { '*peak_sensitivity', [1.1 1.1], 'mask_p', 0.467681,  'psych_func_slope', 0.328659 }; 
+fitseq{t}.extra_options = {  }; % 'aesl_slope_age', -1.0862,
+t = t+1;
+end
+
+
+if( 1 )
+fitseq{t}.name = 'mask fit PostReceptContrast';
 fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
 fitseq{t}.subset = {  };
 fitseq{t}.test_subset = {  };
-fitseq{t}.fit_params = { '*peak_sensitivity', [ 2.91136 3.25655 2.49236 ], ...
-    'mask_self', 1, 'mask_xo', 1, 'mask_xn', 0.5, 'mask_q', 0.377833 };
+fitseq{t}.fit_params = { '*peak_sensitivity', [ 1.1 1.1 1.1 ], ...
+    'mask_self', 1.8, 'mask_xo', 1.1, 'mask_xn', 0.5, 'mask_q', 0.0971226 };
 fitseq{t}.extra_options = {  };
+t = t+1;
+end
+
+if( 0 )
+fitseq{t}.name = 'mask fit PostReceptContrast no mask_q';
+fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
+fitseq{t}.subset = {  };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { '*peak_sensitivity', [ 1.8 1.8 1.8 ], ...
+    'mask_self', 1.8, 'mask_xo', 1.1, 'mask_xn', 0.5 };
+fitseq{t}.extra_options = { 'mask_q', 0.38 };
+t = t+1;
+end
+
+if( 0 )
+fitseq{t}.name = 'all PostReceptContrast';
+fitseq{t}.test_set = { 'modelfest', 'csfla', 'complexfest', 'csfflat', 'foley' };
+fitseq{t}.subset = {  };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { '*peak_sensitivity', [ 1.1 1.1 1.03032 1.43922 1.00904 ], ...
+    'mask_self', 2.45085, 'mask_xo', 1.8583, 'mask_xn', 0.632041, 'mask_p', 0.52813,  'psych_func_slope', 0.198601, 'mask_q', 0.242383 };
+fitseq{t}.extra_options = { 'disable_lowvals_warning', true };
+t = t+1;
+end
+
+if( 0 )
+fitseq{t}.name = 'test csfla fit PostReceptContrast';
+fitseq{t}.test_set = { 'csfla' };
+fitseq{t}.subset = { }; 
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 1.0 }; 
+fitseq{t}.extra_options = { 'mask_p', 0.467681,  'psych_func_slope', 0.328659, 'disable_lowvals_warning', true }; 
 t = t+1;
 end
 
