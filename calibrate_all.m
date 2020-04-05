@@ -2829,7 +2829,7 @@ t = t+1;
 end
 
 
-if( 1 )
+if( 0 )
 fitseq{t}.name = 'mask fit PostReceptContrast';
 fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
 fitseq{t}.subset = {  };
@@ -2869,6 +2869,16 @@ fitseq{t}.subset = { };
 fitseq{t}.test_subset = {  };
 fitseq{t}.fit_params = { 'peak_sensitivity', 1.0 }; 
 fitseq{t}.extra_options = { 'mask_p', 0.467681,  'psych_func_slope', 0.328659, 'disable_lowvals_warning', true }; 
+t = t+1;
+end
+
+if( 1 )
+fitseq{t}.name = 'csfla hdrvdp 3.0.4 sccsf';
+fitseq{t}.test_set = { 'csfla' };
+fitseq{t}.subset = { }; % 'young'
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 1.0 }; %
+fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_masking', false }; % 'aesl_slope_age', -1.0862,
 t = t+1;
 end
 
