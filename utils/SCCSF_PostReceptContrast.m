@@ -4,6 +4,7 @@ classdef SCCSF_PostReceptContrast < SCCSF
     %   See also the superclass docuentation. 
     
     properties
+        beta = 2;
     end
     
     methods
@@ -34,7 +35,6 @@ classdef SCCSF_PostReceptContrast < SCCSF
             % LMS_mean - LMS of the background colour (CIE2006 CMF)
             % LMS_delta - colour direction vector in the LMS space (LMS_peak-LMS_mean)
             % area - area in deg^2
-            % params - fitted parameters
             %
             % The method returns:
             % P - The probability of detection
@@ -44,7 +44,7 @@ classdef SCCSF_PostReceptContrast < SCCSF
             M_lms2acc = [ 1.0000    1.0000         0
                 1.0000   -2.3112         0
                 -1.0000   -1.0000   50.9875 ];
-
+            
             %M_lms2acc(1,:) = M_lms2acc(1,:) + obj.par.lum_intrusion * M_lms2acc(3,:);
 
             ACC_mean = abs(LMS_mean * M_lms2acc');
@@ -57,16 +57,13 @@ classdef SCCSF_PostReceptContrast < SCCSF
             C_R = abs(ACC_delta(:,2))./(alpha*ACC_mean(:,2) + (1-alpha)*ACC_mean(:,1));
             C_Y = abs(ACC_delta(:,3))./(alpha*ACC_mean(:,3) + (1-alpha)*ACC_mean(:,1));
 
-            beta = 2;
             %beta = obj.par.beta;
 
             C_A_n = C_A.*obj.csf_freq_size_lum( freq, area, 1, ACC_mean(:,1) );
             C_R_n = C_R.*obj.csf_freq_size_lum( freq, area, 2, ACC_mean(:,1) );
             C_Y_n = C_Y.*obj.csf_freq_size_lum( freq, area, 3, ACC_mean(:,1) );
 
-            C_thr = 1.^beta;
-
-            C = (C_A_n.^beta + C_R_n.^beta + C_Y_n.^beta)/C_thr;
+            C = (C_A_n.^obj.beta + C_R_n.^obj.beta + C_Y_n.^obj.beta).^(1/obj.beta);
 
             P = 1 - exp( log(0.5)*C );
             
@@ -85,7 +82,6 @@ classdef SCCSF_PostReceptContrast < SCCSF
             % LMS_mean - LMS of the background colour (CIE2006 CMF)
             % LMS_delta - colour direction vector in the LMS space (LMS_peak-LMS_mean)
             % area - area in deg^2
-            % params - fitted parameters
             %
             % The method returns:
             % S - Sensitivity (the inverse of cone contrast at the threshold)
@@ -95,22 +91,37 @@ classdef SCCSF_PostReceptContrast < SCCSF
             % C - Normalized detection contrast (1 when P=0.5)
 
             [P, C] = obj.pdet( freq, LMS_mean, LMS_delta, area );
-
-            beta = 2;
             
-            LMS_delta_thr = repmat((C.^(-1/beta)), [1 3]) .* LMS_delta;
+            LMS_delta_thr = repmat((C.^(-1)), [1 3]) .* LMS_delta;
+%            LMS_delta_thr = repmat((C.^(-1/obj.beta)), [1 3]) .* LMS_delta;
  
             S = 1./ (sqrt(sum((LMS_delta_thr ./ LMS_mean).^2, 2))/sqrt(3));
             
         end
 
         function print( obj )
-            % Print model parameters in a human-readable format
+            % Print the model parameters in a format ready to be pasted into
+            % get_default_par()
             
-            display( obj.par );
             for cc=1:3
-                display( obj.par.cm(cc) );
+                fn = fieldnames( obj.par.cm(cc) );
+                for ff=1:length(fn)
+                    fprintf( 1, '\tp.cm(%d).%s = ', cc, fn{ff} )
+                    obj.print_vector( 1, obj.par.cm(cc).(fn{ff}) );
+                    fprintf( 1, ';\n' )
+                end
+                fprintf( 1, '\n' )
             end
+            
+            fn = fieldnames( obj.par );
+            for ff=1:length(fn)
+                if ismember( fn{ff}, { 'cm', 'ds' } )
+                    continue;
+                end
+                fprintf( 1, '\tp.%s = ', fn{ff} )
+                obj.print_vector( 1, obj.par.(fn{ff}) );
+                fprintf( 1, ';\n' )
+            end            
 
         end
 
@@ -209,6 +220,7 @@ classdef SCCSF_PostReceptContrast < SCCSF
             p.cm(2).f_max = 0.016038486039446;
             p.cm(3).f_max = 1.32339062779459e-07;
             
+           
             p.cm(1).bw = 0.883049122247694;
             p.cm(2).bw = 3.41440910459607;
             p.cm(3).bw = 4.95643710408165;
@@ -220,6 +232,7 @@ classdef SCCSF_PostReceptContrast < SCCSF
             p.cm(1).Ac_prime = 78.915175908204;
             p.cm(2).Ac_prime = 15.0500667472639;
             p.cm(3).Ac_prime = 3.26772937110015;
+            
             
             %p.cm(1).eta = 2;
             %p.cm(2).eta = 2;
