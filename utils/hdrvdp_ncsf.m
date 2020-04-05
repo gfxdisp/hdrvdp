@@ -54,7 +54,7 @@ area = (base_size).^2*pi;
 
 %S = csf_camliv( rho(:), lum(:), area, 1 );
 
-sccsf = SCCSF_PostReceptContrast();
+sccsf = SCCSF_PostReceptContrastMat();
 
 D65_LMS = [0.7347    0.3163    0.0208];
 LMS_mean = D65_LMS.* repmat( lum(:), [1 3] );

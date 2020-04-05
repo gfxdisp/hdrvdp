@@ -12,7 +12,7 @@ area_all = base_size;
 
 %S = csf_camliv( freq_all(:), la_all(:), area_all(:), 1 );
 
-sccsf = SCCSF_PostReceptContrast();
+sccsf = SCCSF_PostReceptContrastMat();
 
 D65_LMS = [0.7347    0.3163    0.0208];
 LMS_mean = D65_LMS.* repmat( la_all(:), [1 3] );
