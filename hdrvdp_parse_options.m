@@ -213,15 +213,17 @@ switch( task )
 
     case 'detection'
         % Calibration from 2020/03/21
-        % "modelfest" ->  "complexfest", "csfflat", "foley"
-        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.1;
+        % "modelfest", "csfla" ->  "complexfest", "csfflat", "foley"
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.18654;
+        
+        metric_par.mask_p = 0.478326; % Fittest to modelfest & csfla
+        metric_par.psych_func_slope = 0.326522;
+        
         metric_par.mask_self=3.17585;
         metric_par.mask_xn=1.25756;
         metric_par.mask_xo=2.38472;
-        metric_par.mask_p=0.467681;
         metric_par.do_sprob_sum=false;
         metric_par.mask_q=0.340692;
-        metric_par.psych_func_slope=0.328659;
         metric_par.do_robust_pdet = false;
         metric_par.do_spatial_total_pooling = true;
         metric_par.steerpyr_filter='sp3Filters';
