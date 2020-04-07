@@ -7,25 +7,25 @@ function metric_par = hdrvdp_parse_options( task, options )
 
 % All rights reserved.
 %
-% Redistribution and use in source and binary forms, with or without 
+% Redistribution and use in source and binary forms, with or without
 % modification, are permitted provided that the following conditions are met:
-%  * Redistributions of source code must retain the above copyright notice, 
+%  * Redistributions of source code must retain the above copyright notice,
 %    this list of conditions and the following disclaimer.
 %  * Redistributions in binary form must reproduce the above copyright notice,
 %    this list of conditions and the following disclaimer in the  documentation
-%    and/or other materials provided with the distribution.  
+%    and/or other materials provided with the distribution.
 %  * Neither the name of the HDR-VDP nor the names of its contributors may be
-%    used to endorse or promote products derived from this software without 
+%    used to endorse or promote products derived from this software without
 %    specific prior written permission.
 %
 % THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE 
-% IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE 
-% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY 
-% DIRECT, INDIRECT, INCIDENTAL, SPECIAL,  EXEMPLARY, OR CONSEQUENTIAL DAMAGES 
-% (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; 
-% LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND 
-% ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT 
+% AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+% IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+% ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY
+% DIRECT, INDIRECT, INCIDENTAL, SPECIAL,  EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+% (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+% LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+% ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 % (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 % SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
@@ -46,8 +46,8 @@ metric_par.ignore_freqs_lower_than = [];
 % Peak contrast from Daly's CSF for L_adapt = 30 cd/m^2
 daly_peak_contrast_sens = 0.006894596;
 
-%metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.355708; 
-metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.4; 
+%metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.355708;
+metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.4;
 
 metric_par.view_dist = 0.5;
 
@@ -62,7 +62,7 @@ metric_par.do_aesl = true; % Empirical (neural) sensitivity loss as a function o
 metric_par.do_aod = true; % Aging optical density (Pokorny 1987).
 metric_par.do_mtf_aging = false;
 metric_par.do_slum = true; % light reduction due to senile miosis (Unified Formula based on
-    % the Stanley and Davies function [Watson & Yellott 2012]
+% the Stanley and Davies function [Watson & Yellott 2012]
 
 %metric_par.aesl_slope_age = -3.85951; % not used anymore
 metric_par.aesl_slope_freq = -2.711;
@@ -143,7 +143,7 @@ metric_par.quality_logistic_q2 = 0.8886;
 
 metric_par.calibration_date = '30 Aug 2011';
 
-metric_par.surround = 'none'; 
+metric_par.surround = 'none';
 
 
 % Detection task: flicker
@@ -167,7 +167,7 @@ switch( task )
     case { 'side-by-side', 'sbs' }
         % Fitted to all datasets using the updated likelihood functions (06/01/2020)
         % This is a refit after changing spectrap processing pipeline
-        % test_results/marking_2018_hdrvdp_all-4-stdout                
+        % test_results/marking_2018_hdrvdp_all-4-stdout
         metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.06985664248;
         metric_par.mask_self=1.26828328294;
         metric_par.mask_xn=-0.840107426263;
@@ -179,7 +179,7 @@ switch( task )
         metric_par.si_sigma=-0.465945860567;
         metric_par.do_robust_pdet = true;
         metric_par.do_spatial_total_pooling = false;
-
+        
     case { 'quality' }
         % Fitted to all datasets using the updated likelihood functions (20/01/2018)
         % stdout_marking_2018_hdrvdp_all.11292728.out
@@ -210,17 +210,20 @@ switch( task )
         metric_par.si_sigma=-0.495237472204;
         metric_par.do_robust_pdet = true;
         metric_par.do_spatial_total_pooling = false;
-
+        
     case 'detection'
-        % Calibration from 2020/03/21
+        % Calibration from 2020/04/07
         % "modelfest" ->  "complexfest", "csfflat", "foley"
         metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.91558;
-        metric_par.mask_self=2.07313;
-        metric_par.mask_xn=-0.0252088;
-        metric_par.mask_xo=0.198383;
         metric_par.mask_p=0.332384;
+        
+        % Fitted on "complexfest", "csfflat", "foley"
+        metric_par.mask_self = 2.1415;
+        metric_par.mask_xo = 1.49135;
+        metric_par.mask_xn = 0.604909;
+        metric_par.mask_q = 0.219427;
+        
         metric_par.do_sprob_sum=false;
-        metric_par.mask_q=0.053827;
         metric_par.psych_func_slope=0.388977;
         metric_par.do_robust_pdet = false;
         metric_par.do_spatial_total_pooling = true;
@@ -228,9 +231,9 @@ switch( task )
         
     case 'civdm'
         % This is based on the side-by-side fit to the lpyr version of the
-        % HDR-VDP        
-%        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.02526881866;        
-        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.21285841778;        
+        % HDR-VDP
+        %        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.02526881866;
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.21285841778;
         metric_par.mask_self=-2.85377854165;
         metric_par.mask_xn=-5;
         metric_par.mask_xo=-5;
@@ -252,36 +255,37 @@ end
 
 
 if( metric_par.do_cie_glare )
-   
+    
     % Fitted using CIE MTF function
-metric_par.csf_params = [ ...
-   -1.05671   0.898161   5.45761   -0.0786382   0.599516
-   -0.384375   0.795152   3.89881   0.0771853   1.61383
-   0.00872078   0.905115   4.10715   0.376558   2.71432
-   0.404192   0.829404   3.29249   0.513276   3.02625
-   0.877578   0.754919   3.46239   0.686462   4.32562
-   1.26376   0.590922   3.64907   0.900916   5.67248
-   1.43405   0.50462   3.16537   1.00944   5.473
-   1.48575   0.360659   3.3897   1.01405   4.00303 ];
-
-metric_par.csf_lums = [ 2e-05 0.0002 0.002 0.02 0.2 2 20 150];
-
-metric_par.csf_sa = [33.673 2.9277 0.59648 0.81346];
-
+    metric_par.csf_params = [ ...
+        -1.05671   0.898161   5.45761   -0.0786382   0.599516
+        -0.384375   0.795152   3.89881   0.0771853   1.61383
+        0.00872078   0.905115   4.10715   0.376558   2.71432
+        0.404192   0.829404   3.29249   0.513276   3.02625
+        0.877578   0.754919   3.46239   0.686462   4.32562
+        1.26376   0.590922   3.64907   0.900916   5.67248
+        1.43405   0.50462   3.16537   1.00944   5.473
+        1.48575   0.360659   3.3897   1.01405   4.00303 ];
+    
+    metric_par.csf_lums = [ 2e-05 0.0002 0.002 0.02 0.2 2 20 150];
+    
+    metric_par.csf_sa = [33.673 2.9277 0.59648 0.81346];
+    
 else
-
-metric_par.csf_params = [ ...
-   0.0160737   0.991265   3.74038   0.50722   4.46044
-   0.383873   0.800889   3.54104   0.682505   4.94958
-   0.929301   0.476505   4.37453   0.750315   5.28678
-   1.29776   0.405782   4.40602   0.935314   5.61425
-   1.49222   0.334278   3.79542   1.07327   6.4635
-   1.46213   0.394533   2.7755   1.16577   7.45665 ];
-
-metric_par.csf_lums = [ 0.002 0.02 0.2 2 20 150];
-
-metric_par.csf_sa = [30.162 4.0627 1.6596 0.2712];
-
+    
+    % Fitted with the hdrvdp_mtf
+    metric_par.csf_params = [ ...
+        0.0160737   0.991265   3.74038   0.50722   4.46044
+        0.383873   0.800889   3.54104   0.682505   4.94958
+        0.929301   0.476505   4.37453   0.750315   5.28678
+        1.29776   0.405782   4.40602   0.935314   5.61425
+        1.49222   0.334278   3.79542   1.07327   6.4635
+        1.46213   0.394533   2.7755   1.16577   7.45665 ];
+    
+    metric_par.csf_lums = [ 0.002 0.02 0.2 2 20 150];
+    
+    metric_par.csf_sa = [30.162 4.0627 1.6596 0.2712];
+    
 end
 
 metric_par.csf_sa1 = 30.162;
@@ -319,28 +323,28 @@ for i=1:2:length(options)
             metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^(-options{i+1});
         otherwise
             % all other options
-%            if( ~isfield( metric_par, options{i} ) )
-%                error( 'hdrvdp: Unrecognized option "%s"', options{i} );
-%            end
+            %            if( ~isfield( metric_par, options{i} ) )
+            %                error( 'hdrvdp: Unrecognized option "%s"', options{i} );
+            %            end
             metric_par.(options{i}) = options{i+1};
     end
-        
+    
 end
 
+if( 0 ) % CSF tunning 
 metric_par.csf_params = [ ...
-   0.0160737   0.991265   3.74038   0.50722   4.46044
-   0.383873   0.800889   3.54104   0.682505   4.94958
-   0.929301   0.476505   4.37453   0.750315   5.28678
-   metric_par.csf_l02_p1  metric_par.csf_l02_p2  metric_par.csf_l02_p3   metric_par.csf_l02_p4 metric_par.csf_l02_p5
-   metric_par.csf_l20_p1  metric_par.csf_l20_p2  metric_par.csf_l20_p3   metric_par.csf_l20_p4 metric_par.csf_l20_p5
-   metric_par.csf_l150_p1  metric_par.csf_l150_p2  metric_par.csf_l150_p3   metric_par.csf_l150_p4 metric_par.csf_l150_p5 ];
-
+    0.0160737   0.991265   3.74038   0.50722   4.46044
+    0.383873   0.800889   3.54104   0.682505   4.94958
+    0.929301   0.476505   4.37453   0.750315   5.28678
+    metric_par.csf_l02_p1  metric_par.csf_l02_p2  metric_par.csf_l02_p3   metric_par.csf_l02_p4 metric_par.csf_l02_p5
+    metric_par.csf_l20_p1  metric_par.csf_l20_p2  metric_par.csf_l20_p3   metric_par.csf_l20_p4 metric_par.csf_l20_p5
+    metric_par.csf_l150_p1  metric_par.csf_l150_p2  metric_par.csf_l150_p3   metric_par.csf_l150_p4 metric_par.csf_l150_p5 ];
 
 metric_par.csf_sa = [metric_par.csf_sa1 metric_par.csf_sa2 metric_par.csf_sa3 metric_par.csf_sa4];
-
+end
 
 if isfield( metric_par, 'surround_l' )
-    error( 'surround_l option is no longer supported. See "surround" option.' ); 
+    error( 'surround_l option is no longer supported. See "surround" option.' );
 end
 
 end
