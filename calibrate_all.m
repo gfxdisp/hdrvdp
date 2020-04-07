@@ -2271,7 +2271,7 @@ fitseq{t}.extra_options = { 'peak_sensitivity', [ 2.81811 ], ...
 t = t+1;
 end
 
-if( 1 )
+if( 0 )
 fitseq{t}.name = 'mask fit';
 fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
 fitseq{t}.subset = {  };
@@ -2802,6 +2802,16 @@ fitseq{t}.subset = { }; % 'young'
 fitseq{t}.test_subset = {  };
 fitseq{t}.fit_params = { '*peak_sensitivity', [3.3208 3.3208 3.3208]  }; %
 fitseq{t}.extra_options = { 'do_mtf', true, 'ms_decomp', 'lpyr', 'si_mode', 'none', 'do_sprob_sum', true  }; % 'aesl_slope_age', -1.0862,
+t = t+1;
+end
+
+if( 1 )
+fitseq{t}.name = 'csfla hdrvdp 3.0.4';
+fitseq{t}.test_set = { 'csfla' };
+fitseq{t}.subset = { }; % 'young'
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { 'peak_sensitivity', 2.4 }; %
+fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_masking', false }; % 'aesl_slope_age', -1.0862,
 t = t+1;
 end
 
