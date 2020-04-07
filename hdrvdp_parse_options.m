@@ -53,16 +53,32 @@ metric_par.view_dist = 0.5;
 
 metric_par.do_pixel_threshold = false;
 
-% Age related effects
-metric_par.age = 24;
-metric_par.do_asl = false; % Age related sensitivity loss - averaged [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
-metric_par.do_aslw = false; % Age related sensitivity loss - wavelength dependent (note, do not use both do_asl and do_aslw) [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
-metric_par.do_sl = false; % Senile miosis (smaller pupil at old age and low light) [Sloane 1988]
-metric_par.do_aesl = true; % Empirical (neural) sensitivity loss as a function of age
-metric_par.do_aod = true; % Aging optical density (Pokorny 1987).
-metric_par.do_mtf_aging = false;
-metric_par.do_slum = true; % light reduction due to senile miosis (Unified Formula based on
-% the Stanley and Davies function [Watson & Yellott 2012]
+
+if 1 % With age related effects
+    metric_par.age = 24;
+    metric_par.do_asl = false; % Age related sensitivity loss - averaged [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
+    metric_par.do_aslw = false; % Age related sensitivity loss - wavelength dependent (note, do not use both do_asl and do_aslw) [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
+    metric_par.do_sl = false; % Senile miosis (smaller pupil at old age and low light) [Sloane 1988]
+    metric_par.do_aesl = true; % Empirical (neural) sensitivity loss as a function of age
+    metric_par.do_aod = true; % Aging optical density (Pokorny 1987).
+    metric_par.do_mtf_aging = false;
+    metric_par.do_slum = true; % light reduction due to senile miosis (Unified Formula based on
+    % the Stanley and Davies function [Watson & Yellott 2012]
+    metric_par.do_cie_glare = true; % Use age-adaptive CIE MTF to simulate glare
+    
+else % No aging-relted effects
+    
+    metric_par.do_asl = false; % Age related sensitivity loss - averaged [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
+    metric_par.do_aslw = false; % Age related sensitivity loss - wavelength dependent (note, do not use both do_asl and do_aslw) [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
+    metric_par.do_sl = false; % Senile miosis (smaller pupil at old age and low light) [Sloane 1988]
+    metric_par.do_aesl = false; % Empirical (neural) sensitivity loss as a function of age
+    metric_par.do_aod = false; % Aging optical density (Pokorny 1987).
+    metric_par.do_mtf_aging = false;
+    metric_par.do_slum = false; % light reduction due to senile miosis (Unified Formula based on
+
+    metric_par.do_cie_glare = false;
+    
+end
 
 %metric_par.aesl_slope_age = -3.85951; % not used anymore
 metric_par.aesl_slope_freq = -2.711;
@@ -141,24 +157,9 @@ metric_par.quality_band_w = [0 0.2832 0.2832    0.2142    0.2690    0.0398    0.
 metric_par.quality_logistic_q1 = 3.455;
 metric_par.quality_logistic_q2 = 0.8886;
 
-metric_par.calibration_date = '30 Aug 2011';
+metric_par.calibration_date = '07 April 2020';
 
 metric_par.surround = 'none';
-
-
-% Detection task: flicker
-metric_par.si_sigma = -0.522759983191;
-metric_par.si_exp = 0.191317938871;
-metric_par.mask_self = 2.77703569543;
-metric_par.mask_xo = -3.58577290142;
-metric_par.mask_xn = -4.91151970443;
-metric_par.do_aesl=false;
-metric_par.do_aod=false;
-metric_par.do_cie_glare=false;
-metric_par.do_slum=false;
-metric_par.masking_norm=0;
-metric_par.masking_pool_size=3;
-metric_par.peak_sensitivity=3.025000;
 
 metric_par.ms_decomp='spyr';
 metric_par.steerpyr_filter='sp0Filters';
@@ -331,16 +332,16 @@ for i=1:2:length(options)
     
 end
 
-if( 0 ) % CSF tunning 
-metric_par.csf_params = [ ...
-    0.0160737   0.991265   3.74038   0.50722   4.46044
-    0.383873   0.800889   3.54104   0.682505   4.94958
-    0.929301   0.476505   4.37453   0.750315   5.28678
-    metric_par.csf_l02_p1  metric_par.csf_l02_p2  metric_par.csf_l02_p3   metric_par.csf_l02_p4 metric_par.csf_l02_p5
-    metric_par.csf_l20_p1  metric_par.csf_l20_p2  metric_par.csf_l20_p3   metric_par.csf_l20_p4 metric_par.csf_l20_p5
-    metric_par.csf_l150_p1  metric_par.csf_l150_p2  metric_par.csf_l150_p3   metric_par.csf_l150_p4 metric_par.csf_l150_p5 ];
-
-metric_par.csf_sa = [metric_par.csf_sa1 metric_par.csf_sa2 metric_par.csf_sa3 metric_par.csf_sa4];
+if( 0 ) % CSF tunning
+    metric_par.csf_params = [ ...
+        0.0160737   0.991265   3.74038   0.50722   4.46044
+        0.383873   0.800889   3.54104   0.682505   4.94958
+        0.929301   0.476505   4.37453   0.750315   5.28678
+        metric_par.csf_l02_p1  metric_par.csf_l02_p2  metric_par.csf_l02_p3   metric_par.csf_l02_p4 metric_par.csf_l02_p5
+        metric_par.csf_l20_p1  metric_par.csf_l20_p2  metric_par.csf_l20_p3   metric_par.csf_l20_p4 metric_par.csf_l20_p5
+        metric_par.csf_l150_p1  metric_par.csf_l150_p2  metric_par.csf_l150_p3   metric_par.csf_l150_p4 metric_par.csf_l150_p5 ];
+    
+    metric_par.csf_sa = [metric_par.csf_sa1 metric_par.csf_sa2 metric_par.csf_sa3 metric_par.csf_sa4];
 end
 
 if isfield( metric_par, 'surround_l' )
