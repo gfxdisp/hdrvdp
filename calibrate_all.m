@@ -2837,7 +2837,7 @@ fitseq{t}.extra_options = {  };
 t = t+1;
 end
 
-if( 1 )
+if( 0 )
   fitseq{t}.name = 'modelfest and csfla hdrvdp-csf and aging all off';
   fitseq{t}.test_set = { 'modelfest', 'csfla' };
   fitseq{t}.subset = { };
@@ -2857,7 +2857,7 @@ if( 0 )
   t = t+1;
 end
 
-if( 1 )
+if( 0 )
   fitseq{t}.name = 'modelfest and csfla hdrvdp-csf and aging aesl';
   fitseq{t}.test_set = { 'modelfest', 'csfla' };
   fitseq{t}.subset = { };
@@ -2867,7 +2867,7 @@ if( 1 )
   t = t+1;
 end
 
-if( 1 )
+if( 0 )
   fitseq{t}.name = 'modelfest and csfla hdrvdp-csf and aging aod';
   fitseq{t}.test_set = { 'modelfest', 'csfla' };
   fitseq{t}.subset = { };
@@ -2877,7 +2877,7 @@ if( 1 )
   t = t+1;
 end
 
-if( 1 )
+if( 0 )
   fitseq{t}.name = 'modelfest and csfla hdrvdp-csf and aging slum';
   fitseq{t}.test_set = { 'modelfest', 'csfla' };
   fitseq{t}.subset = { };
@@ -2886,5 +2886,16 @@ if( 1 )
   fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_slum', true }; 
   t = t+1;
 end
+
+if( 1 )
+  fitseq{t}.name = 'modelfest and csfla new CSF fit hdrvdp_mtf';
+  fitseq{t}.test_set = { 'modelfest', 'csfla' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = {  };
+  fitseq{t}.fit_params = { '*peak_sensitivity', [2.4 2.4], 'mask_p', 0.467681,  'psych_func_slope', 0.328659 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false }; 
+  t = t+1;
+end
+
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );

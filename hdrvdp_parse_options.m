@@ -54,7 +54,7 @@ metric_par.view_dist = 0.5;
 metric_par.do_pixel_threshold = false;
 
 
-if 1 % With age related effects
+if 0 % With age related effects
     metric_par.age = 24;
     metric_par.do_asl = false; % Age related sensitivity loss - averaged [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
     metric_par.do_aslw = false; % Age related sensitivity loss - wavelength dependent (note, do not use both do_asl and do_aslw) [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
@@ -317,6 +317,7 @@ if( metric_par.do_cie_glare )
     
 else
     
+    if( 0 )
     % Fitted with the hdrvdp_mtf
     metric_par.csf_params = [ ...
         0.0160737   0.991265   3.74038   0.50722   4.46044
@@ -330,6 +331,24 @@ else
     
     metric_par.csf_sa = [30.162 4.0627 1.6596 0.2712];
     
+
+    else % Newly refitted
+        
+    metric_par.csf_params = [ ...
+   -1.0616   1.15383   4.77915   -0.0041867   0.842891
+   -0.384393   0.695289   3.73433   0.128209   2.05214
+   0.00457513   0.877757   3.75012   0.444287   3.63706
+   0.408742   0.857728   2.96337   0.629837   4.75694
+   0.878861   0.704357   3.1894   0.768773   6.02335
+   1.26445   0.537923   3.40246   0.986293   8.02949
+   1.43506   0.445833   2.94113   1.10225   7.96202
+   1.48458   0.243768   3.48255   1.05509   4.99245 ];
+
+metric_par.csf_lums = [ 2e-05 0.0002 0.002 0.02 0.2 2 20 150];
+    
+metric_par.csf_sa = [33.736 2.8112 0.58833 0.82941];
+
+    end
 end
 
 if( 0 ) % CSF tunning
