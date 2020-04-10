@@ -2892,8 +2892,8 @@ if( 1 )
   fitseq{t}.test_set = { 'modelfest', 'csfla' };
   fitseq{t}.subset = { };
   fitseq{t}.test_subset = {  };
-  fitseq{t}.fit_params = { '*peak_sensitivity', [2.4 2.4], 'mask_p', 0.467681,  'psych_func_slope', 0.328659 };
-  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false }; 
+  fitseq{t}.fit_params = { '*peak_sensitivity', [2.4 2.4] };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'mask_p', 0.500903,  'psych_func_slope', 0.405881 }; 
   t = t+1;
 end
 
