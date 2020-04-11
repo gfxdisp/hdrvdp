@@ -337,7 +337,7 @@ BB = bands.get_band( bands.band_count(), 1 );
 band_freq = bands.get_freqs();
 
 % I wish to know why sqrt(2) works better, as it should be 2
-rho_bb = create_cycdeg_image( size(BB)*2, band_freq(end)*2*2 ); %*sqrt(2)
+rho_bb = create_cycdeg_image( size(BB)*2, band_freq(end)*2*sqrt(2) ); 
 csf_bb = hdrvdp_ncsf( rho_bb, L_mean, metric_par );
     
 % pad value must be the same for test and reference images. 
@@ -365,7 +365,7 @@ bands = bands.set_band( bands.band_count(), 1, fast_conv_fft( BB, csf_bb, bb_pad
 end
 
 
-function [Y jnd] = build_jndspace_from_S(l,S)
+function [Y, jnd] = build_jndspace_from_S(l,S)
 
 L = 10.^l;
 dL = zeros(size(L));
@@ -399,7 +399,7 @@ s_C = 0.5 * interp1( c_l, max(s_A-s_R, 1e-3), min( c_l*2, c_l(end) ) );
 
 pn = struct();
 
-[pn.Y{1} pn.jnd{1}] = build_jndspace_from_S( log10(c_l), s_C );
-[pn.Y{2} pn.jnd{2}] = build_jndspace_from_S( log10(c_l), s_R );
+[pn.Y{1}, pn.jnd{1}] = build_jndspace_from_S( log10(c_l), s_C );
+[pn.Y{2}, pn.jnd{2}] = build_jndspace_from_S( log10(c_l), s_R );
 
 end

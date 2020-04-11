@@ -317,7 +317,7 @@ if( metric_par.do_cie_glare )
     
 else
     
-    if( 0 )
+    if( 1 )
     % Fitted with the hdrvdp_mtf
     metric_par.csf_params = [ ...
         0.0160737   0.991265   3.74038   0.50722   4.46044
