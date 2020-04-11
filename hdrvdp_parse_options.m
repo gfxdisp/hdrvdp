@@ -53,9 +53,9 @@ metric_par.view_dist = 0.5;
 
 metric_par.do_pixel_threshold = false;
 
+metric_par.age = 24;
 
 if 0 % With age related effects
-    metric_par.age = 24;
     metric_par.do_asl = false; % Age related sensitivity loss - averaged [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
     metric_par.do_aslw = false; % Age related sensitivity loss - wavelength dependent (note, do not use both do_asl and do_aslw) [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
     metric_par.do_sl = false; % Senile miosis (smaller pupil at old age and low light) [Sloane 1988]
@@ -317,7 +317,7 @@ if( metric_par.do_cie_glare )
     
 else
     
-    if( 1 )
+    if( 0 )
     % Fitted with the hdrvdp_mtf
     metric_par.csf_params = [ ...
         0.0160737   0.991265   3.74038   0.50722   4.46044
