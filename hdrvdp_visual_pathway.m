@@ -334,6 +334,7 @@ L_mean = mean( L_adapt(:) );
 %BB = pyrBand( bands.pyr, bands.pind, sum(bands.sz) );
 BB = bands.get_band( bands.band_count(), 1 );
 
+if( 0 )
 band_freq = bands.get_freqs();
 
 % I wish to know why sqrt(2) works better, as it should be 2
@@ -348,7 +349,7 @@ end
 % Modulate the base band by the CSF in the Fourier domain
 % Note that the base-band is not weighted by the CSF later in the code.
 bands = bands.set_band( bands.band_count(), 1, fast_conv_fft( BB, csf_bb, bb_padvalue ) );
-
+end
 
     function item = cache_get( item_name, item_signature, compute_func )
         sign_name = [ item_name '_sign' ];
