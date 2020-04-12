@@ -2887,13 +2887,33 @@ if( 0 )
   t = t+1;
 end
 
-if( 1 )
+if( 0 )
   fitseq{t}.name = 'modelfest and csfla new CSF fit hdrvdp_mtf';
   fitseq{t}.test_set = { 'modelfest', 'csfla' };
   fitseq{t}.subset = { };
   fitseq{t}.test_subset = {  };
   fitseq{t}.fit_params = { '*peak_sensitivity', [2.4 2.4] };
   fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'mask_p', 0.500903,  'psych_func_slope', 0.405881 }; 
+  t = t+1;
+end
+
+if( 1 )
+  fitseq{t}.name = 'csfla-2014 new bb filter, hdrvdp_mtf';
+  fitseq{t}.test_set = { 'csfla-2014' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = {  };
+  fitseq{t}.fit_params = {  };
+  fitseq{t}.extra_options = { 'peak_sensitivity', 2.5, 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false }; 
+  t = t+1;
+end
+
+if( 0 )
+  fitseq{t}.name = 'csfla-2014 new bb filter, cie_mtf';
+  fitseq{t}.test_set = { 'csfla-2014' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = {  };
+  fitseq{t}.fit_params = { 'peak_sensitivity', 2.5 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', true }; 
   t = t+1;
 end
 
