@@ -540,7 +540,8 @@ for b = 1:B_T.band_count()
         
         if( metric_par.do_masking )
             
-            if( ~isempty( metric_par.ignore_freqs_lower_than ) && band_freq(b) < metric_par.ignore_freqs_lower_than )
+            if( b == B_T.band_count() ||  ... % No masking in the base-band
+                (~isempty( metric_par.ignore_freqs_lower_than ) && band_freq(b) < metric_par.ignore_freqs_lower_than) )
                 D_bands = D_bands.set_band( b, o, zeros(size(ex_diff)) );
             else
                 k_mask_self = 10.^metric_par.mask_self; % self-masking
