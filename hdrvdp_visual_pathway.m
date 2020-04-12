@@ -328,13 +328,14 @@ bands = metric_par.mult_scale.decompose( P, metric_par.pix_per_deg );
 %bands.sz = ones( spyrHt( bands.pind ) + 2, 1 );
 %bands.sz(2:end-1) = spyrNumBands( bands.pind );
 
+if( 0 )
+
 % CSF-filter the base band
 L_mean = mean( L_adapt(:) );
     
 %BB = pyrBand( bands.pyr, bands.pind, sum(bands.sz) );
 BB = bands.get_band( bands.band_count(), 1 );
 
-if( 0 )
 band_freq = bands.get_freqs();
 
 % I wish to know why sqrt(2) works better, as it should be 2
