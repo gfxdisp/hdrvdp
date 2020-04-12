@@ -512,6 +512,9 @@ for b = 1:B_T.band_count()
     for o=1:B_T.orient_count(b)
         
         band_diff = B_T.get_band(b,o) - B_R.get_band(b,o);
+               
+        %excitation difference
+        ex_diff = sign_pow(band_diff, p);
         
         if( b == B_T.band_count() )
             % base band
@@ -528,20 +531,17 @@ for b = 1:B_T.band_count()
 
             % Modulate the base band by the CSF in the Fourier domain
             % Note that the base-band is not weighted by the CSF later in the code.
-            band_diff = fast_conv_fft( band_diff, csf_bb, bb_padvalue );                        
+            ex_diff = fast_conv_fft( ex_diff, csf_bb.^p, bb_padvalue );                        
             end
         else
             N_nCSF = (1./CSF_b);
-        end
-        
-        %excitation difference
-        ex_diff = sign_pow(band_diff, p);
-        
+        end                
         
         if( metric_par.do_masking )
             
-            if( b == B_T.band_count() ||  ... % No masking in the base-band
-                (~isempty( metric_par.ignore_freqs_lower_than ) && band_freq(b) < metric_par.ignore_freqs_lower_than) )
+            if b == B_T.band_count()  % No masking in the base-band
+                D_bands = D_bands.set_band( b, o, sign_pow(ex_diff, pf) );                
+            elseif ~isempty( metric_par.ignore_freqs_lower_than ) && band_freq(b) < metric_par.ignore_freqs_lower_than
                 D_bands = D_bands.set_band( b, o, zeros(size(ex_diff)) );
             else
                 k_mask_self = 10.^metric_par.mask_self; % self-masking
