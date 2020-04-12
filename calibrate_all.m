@@ -2877,23 +2877,86 @@ if( 0 )
   t = t+1;
 end
 
+
 if( 0 )
-  fitseq{t}.name = 'modelfest and csfla hdrvdp-csf and aging slum';
+  fitseq{t}.name = 'modelfest and updated csfla old CSF';
   fitseq{t}.test_set = { 'modelfest', 'csfla' };
   fitseq{t}.subset = { };
   fitseq{t}.test_subset = {  };
-  fitseq{t}.fit_params = { '*peak_sensitivity', [2.4 2.4], 'mask_p', 0.467681,  'psych_func_slope', 0.328659 };
-  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_slum', true }; 
+  fitseq{t}.fit_params = { '*peak_sensitivity', [2.07299 1.90448] };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'mask_p', 0.500903,  'psych_func_slope', 0.405881 }; 
   t = t+1;
 end
 
-if( 1 )
-  fitseq{t}.name = 'modelfest and csfla new CSF fit hdrvdp_mtf';
+
+if( 0 )
+  fitseq{t}.name = 'modelfest and updated csfla new CSF hdrvdp_mtf';
   fitseq{t}.test_set = { 'modelfest', 'csfla' };
   fitseq{t}.subset = { };
   fitseq{t}.test_subset = {  };
-  fitseq{t}.fit_params = { '*peak_sensitivity', [2.4 2.4] };
-  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'mask_p', 0.500903,  'psych_func_slope', 0.405881 }; 
+  fitseq{t}.fit_params = { '*peak_sensitivity', [2.07299 1.90448] };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'mask_p', 0.500903,  'psych_func_slope', 0.405881  }; 
+  t = t+1;
+end
+
+if( 0 )
+  fitseq{t}.name = 'modelfest and updated csfla CIE glare';
+  fitseq{t}.test_set = { 'modelfest', 'csfla' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = {  };
+  fitseq{t}.fit_params = { '*peak_sensitivity', [2.07299 1.90448] };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', true, 'mask_p', 0.500903,  'psych_func_slope', 0.405881 }; 
+  t = t+1;
+end
+
+if( 0 )
+  fitseq{t}.name = 'modelfest and csfla-2014 and nachmias new CSF hdrvdp_mtf';
+  fitseq{t}.test_set = { 'modelfest', 'csfla-2014', 'nachmias' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = {  };
+  fitseq{t}.fit_params = { '*peak_sensitivity', [2.07299 1.90448 2], 'psych_func_slope', 0.405881 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'mask_p', 0.3424 }; 
+  t = t+1;
+end
+
+if( 0 )
+  fitseq{t}.name = 'modelfest and csfla-2014 and nachmias new CSF hdrvdp_mtf';
+  fitseq{t}.test_set = { 'modelfest', 'csfla-2014', 'nachmias' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = {  };
+  fitseq{t}.fit_params = { '*peak_sensitivity', [2.07299 1.90448 2], 'mask_p', 0.500903,  'psych_func_slope', 0.405881 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false  }; 
+  t = t+1;
+end
+
+if( 0 )
+  fitseq{t}.name = 'nachmias new CSF hdrvdp_mtf';
+  fitseq{t}.test_set = { 'nachmias' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = {  };
+  fitseq{t}.fit_params = { 'peak_sensitivity', [1.8] };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'mask_p', 0.3224, 'psych_func_slope', 0.54 }; 
+  t = t+1;
+end
+
+
+if( 0 )
+  fitseq{t}.name = 'modelfest fixed mask_p and pf';
+  fitseq{t}.test_set = { 'modelfest' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = {  };
+  fitseq{t}.fit_params = { 'peak_sensitivity', 2 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'mask_p', 0.3224,  'psych_func_slope', 0.600269  }; 
+  t = t+1;
+end
+
+if( 0 )
+  fitseq{t}.name = 'modelfest fixed mask_p and pf';
+  fitseq{t}.test_set = { 'modelfest' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = {  };
+  fitseq{t}.fit_params = { 'peak_sensitivity', 2, 'mask_p', 0.3224 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'psych_func_slope', 0.600269  }; 
   t = t+1;
 end
 
