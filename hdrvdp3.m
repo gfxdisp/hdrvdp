@@ -512,10 +512,7 @@ for b = 1:B_T.band_count()
     for o=1:B_T.orient_count(b)
         
         band_diff = B_T.get_band(b,o) - B_R.get_band(b,o);
-               
-        %excitation difference
-        ex_diff = sign_pow(band_diff, p);
-        
+                      
         if( b == B_T.band_count() )
             % base band
             N_nCSF = 1;
@@ -531,11 +528,14 @@ for b = 1:B_T.band_count()
 
             % Modulate the base band by the CSF in the Fourier domain
             % Note that the base-band is not weighted by the CSF later in the code.
-            ex_diff = fast_conv_fft( ex_diff, csf_bb.^p, bb_padvalue );                        
+            band_diff = fast_conv_fft( band_diff, csf_bb.^p, bb_padvalue );                        
             end
         else
             N_nCSF = (1./CSF_b);
         end                
+        
+        %excitation difference
+        ex_diff = sign_pow(band_diff, p);
         
         if( metric_par.do_masking )
             
