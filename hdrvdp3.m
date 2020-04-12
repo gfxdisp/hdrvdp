@@ -517,7 +517,7 @@ for b = 1:B_T.band_count()
             % base band
             N_nCSF = 1;
                
-            if( 0 )
+            if( 1 )
             band_freq = B_T.get_freqs();            
             L_mean = 10.^mean( log_La_rs(:) );
 

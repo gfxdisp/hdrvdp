@@ -328,7 +328,7 @@ bands = metric_par.mult_scale.decompose( P, metric_par.pix_per_deg );
 %bands.sz = ones( spyrHt( bands.pind ) + 2, 1 );
 %bands.sz(2:end-1) = spyrNumBands( bands.pind );
 
-if( 1 )
+if( 0 )
 
 % CSF-filter the base band
 L_mean = mean( L_adapt(:) );
