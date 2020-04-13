@@ -528,7 +528,7 @@ for b = 1:B_T.band_count()
 
             % Modulate the base band by the CSF in the Fourier domain
             % Note that the base-band is not weighted by the CSF later in the code.
-            band_diff = fast_conv_fft( band_diff, csf_bb.^p, bb_padvalue );                        
+            band_diff = fast_conv_fft( band_diff, csf_bb, bb_padvalue );                        
             end
         else
             N_nCSF = (1./CSF_b);
