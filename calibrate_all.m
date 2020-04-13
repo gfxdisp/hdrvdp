@@ -2901,7 +2901,7 @@ if( 1 )
   fitseq{t}.name = 'csfla-2014 new bb filter, hdrvdp_mtf';
   fitseq{t}.test_set = { 'csfla-2014' };
   fitseq{t}.subset = { };
-  fitseq{t}.test_subset = { };
+  fitseq{t}.test_subset = { 'test' };
   fitseq{t}.fit_params = {  };
   fitseq{t}.extra_options = { 'peak_sensitivity', 2.5, 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false }; 
   t = t+1;

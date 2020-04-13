@@ -79,12 +79,12 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % If not specified, 'rgb_display' is set to 'led-lcd-srgb' when using this
 % color space.
 %
-% 'rgb-native' - (if unsure, use this encoding for HDR images) native linear 
-% RGB color space of the specified display. 
+% 'rgb-native' - (if unsure, use this encoding for HDR images) native linear
+% RGB color space of the specified display.
 % If not specified, 'rgb_display' is set to 'led-lcd-srgb' when using this
 % color encoding. Use this color encoding for typical HDR images, scaled in
 % absolute units (see the note below). The colors will be close to BT.709
-% and, since no color mapping will be done, no colors will be clipped. 
+% and, since no color mapping will be done, no colors will be clipped.
 %
 % 'rgb-bt.709' - linear RGB colour space with BT.709 primaries. This is a
 % standard colour spaces used for HD content and most monitors. sRGB colour
@@ -103,7 +103,7 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % If not specified, 'rgb_display' is set to 'oled' when using this
 % color encoding.
 %
-% Important note on using linear color spaces: 'rgb-native', 'rgb-bt.709', 
+% Important note on using linear color spaces: 'rgb-native', 'rgb-bt.709',
 % 'rgb-bt.2020', 'XYZ' and 'luminance'.
 %
 % The values must be in absolute (not relative) units. This means that if a
@@ -153,10 +153,10 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %        crt - [depreciated] a typical CRT display
 %        ccfl-lcd - an LCD display with CCFL backlight (wide color gamut)
 %     If the option is left unspecified, either led-lcd-srgb or oled will be used,
-%     depending on the selected color encoding (see above). Note that if 
+%     depending on the selected color encoding (see above). Note that if
 %     the image contains colors that are out of color gamut of the
 %     specified display, those colors will be clamped and a warning message
-%     will be shown if at least 1% of the pixels was clipped. 
+%     will be shown if at least 1% of the pixels was clipped.
 %
 % The following are the most important options used to fine-tune and calibrate
 % HDR-VDP:
@@ -414,7 +414,7 @@ switch lower( metric_par.color_encoding )
         
     case { 'rgb-bt.709', 'srgb-display' }
         M_itu2native = hdrvdp_iturgb2native( 'rgb-bt.709', IMG_E );
-
+        
     case 'xyz'
         M_itu2native = hdrvdp_iturgb2native( 'xyz', IMG_E );
 end
@@ -512,27 +512,41 @@ for b = 1:B_T.band_count()
     for o=1:B_T.orient_count(b)
         
         band_diff = B_T.get_band(b,o) - B_R.get_band(b,o);
-                      
+        
         if( b == B_T.band_count() )
             % base band
             N_nCSF = 1;
-               
+            
             if( 1 )
-            band_freq = B_T.get_freqs();            
-            L_mean = 10.^mean( log_La_rs(:) );
+                band_freq = B_T.get_freqs();
+                                
+                rho_bb = create_cycdeg_image( size(band_diff), band_freq(end)*2*2 );
+                
+                band_diff_f = fft2( band_diff );                
+                band_diff_f(1,1) = 0;
+                ind = find( abs(band_diff_f(:))==max(abs(band_diff_f(:))), 1 );                
+                bb_freq = rho_bb(ind);
 
-            % I wish to know why sqrt(2) works better, as it should be 2
-            rho_bb = create_cycdeg_image( size(band_diff)*2, band_freq(end)*2*sqrt(2) );
-            csf_bb = hdrvdp_ncsf( rho_bb, L_mean, metric_par );    
-            bb_padvalue = 0;
-
-            % Modulate the base band by the CSF in the Fourier domain
-            % Note that the base-band is not weighted by the CSF later in the code.
-            band_diff = fast_conv_fft( band_diff, csf_bb, bb_padvalue );                        
+                L_mean = 10.^mean( log_La_rs(:) );                
+                
+                N_nCSF = 1./hdrvdp_ncsf( bb_freq, L_mean, metric_par );
+                
+            else
+                band_freq = B_T.get_freqs();
+                L_mean = 10.^mean( log_La_rs(:) );
+                
+                % I wish to know why sqrt(2) works better, as it should be 2
+                rho_bb = create_cycdeg_image( size(band_diff)*2, band_freq(end)*2*sqrt(2) );
+                csf_bb = hdrvdp_ncsf( rho_bb, L_mean, metric_par );
+                bb_padvalue = 0;
+                
+                % Modulate the base band by the CSF in the Fourier domain
+                % Note that the base-band is not weighted by the CSF later in the code.
+                band_diff = fast_conv_fft( band_diff, csf_bb, bb_padvalue );
             end
         else
             N_nCSF = (1./CSF_b);
-        end                
+        end
         
         %excitation difference
         ex_diff = sign_pow(band_diff, p);
@@ -540,7 +554,7 @@ for b = 1:B_T.band_count()
         if( metric_par.do_masking )
             
             if b == B_T.band_count()  % No masking in the base-band
-                D_bands = D_bands.set_band( b, o, sign_pow(ex_diff, pf) );                
+                D_bands = D_bands.set_band( b, o, sign_pow(ex_diff, pf) );
             elseif ~isempty( metric_par.ignore_freqs_lower_than ) && band_freq(b) < metric_par.ignore_freqs_lower_than
                 D_bands = D_bands.set_band( b, o, zeros(size(ex_diff)) );
             else
@@ -567,7 +581,11 @@ for b = 1:B_T.band_count()
                 
                 D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
                 
-                D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
+                D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );                
+                
+%                fprintf( 1, 'b = %d, o = %d, freq = %g, ampl = %g\n', ...
+%                    b, o, band_freq(b), max(abs(D(:))) )
+                
             end
         else
             % NO masking
@@ -728,19 +746,19 @@ P_loss = B_T;
 P_ampl = B_T;
 P_rev = B_T;
 
-for b = 1:B_T.band_count()        
-
+for b = 1:B_T.band_count()
+    
     % per-pixel contrast sensitivity, separate for test and reference
     % images as they can differ in the absolute luminance
-    log_La_test_rs = clamp( imresize(L_adapt_test,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );    
+    log_La_test_rs = clamp( imresize(L_adapt_test,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
     CSF_b_test = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_test_rs );
-
-    log_La_ref_rs = clamp( imresize(L_adapt_reference,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );    
+    
+    log_La_ref_rs = clamp( imresize(L_adapt_reference,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
     CSF_b_ref = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_ref_rs );
     
     for o=1:B_T.orient_count(b)
         
-        % Skip base-band and frequencies <= 2cpd 
+        % Skip base-band and frequencies <= 2cpd
         if( b == B_T.band_count() || B_T.band_freqs(b)<=2 )
             test = B_T.get_band(b,o);
             P_loss = P_loss.set_band( b, o, zeros(size(test)) );
@@ -753,7 +771,7 @@ for b = 1:B_T.band_count()
         ref = B_R.get_band(b,o);
         
         % Dilation helps to reduce false predictions due to the size of the
-        % band-bass filter. 
+        % band-bass filter.
         test_dil = imdilate( abs(test), strel('disk', 3*2^(b-1)) );
         ref_dil = imdilate( abs(ref), strel('disk', 3*2^(b-1)) );
         
@@ -765,7 +783,7 @@ for b = 1:B_T.band_count()
         P_t_v(P_t_v<P_thr) = 0;
         P_t_iv = 1-psych_func(test_dil.*CSF_b_test);
         P_t_iv(P_t_iv<P_thr) = 0;
-                        
+        
         
         P_r_v = psych_func(ref.*CSF_b_ref);
         P_r_v(P_r_v<P_thr) = 0;
@@ -877,9 +895,9 @@ total_pix = size(RGB_in,1)*size(RGB_in,2);
 if clamp_pix > 0
     if ~metric_par.disable_lowvals_warning && (clamp_pix/total_pix>=0.01)
         warning( 'hdrvdp:lowvals', cat( 2, 'Image contains values that are out of the native colour gamut of the display. ', ...
-        sprintf( '%.2f percent of pixels will be clamped. ', clamp_pix/total_pix*100 ), ...
-        'Consider using different "rgb_display" or "native" color space. ', ...
-        'To disable this warning message, add option { ''disable_lowvals_warning'', ''true'' }.' ) );
+            sprintf( '%.2f percent of pixels will be clamped. ', clamp_pix/total_pix*100 ), ...
+            'Consider using different "rgb_display" or "native" color space. ', ...
+            'To disable this warning message, add option { ''disable_lowvals_warning'', ''true'' }.' ) );
     end
     RGB_out = max( RGB_in, min_v );
 else
