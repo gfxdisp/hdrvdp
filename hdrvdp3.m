@@ -519,15 +519,15 @@ for b = 1:B_T.band_count()
             
             if( 1 )
                 band_freq = B_T.get_freqs();
-                                
+                
                 rho_bb = create_cycdeg_image( size(band_diff), band_freq(end)*2*2 );
                 
-                band_diff_f = fft2( band_diff );                
+                band_diff_f = fft2( band_diff );
                 band_diff_f(1,1) = 0;
-                ind = find( abs(band_diff_f(:))==max(abs(band_diff_f(:))), 1 );                
+                ind = find( abs(band_diff_f(:))==max(abs(band_diff_f(:))), 1 );
                 bb_freq = rho_bb(ind);
-
-                L_mean = 10.^mean( log_La_rs(:) );                
+                
+                L_mean = 10.^mean( log_La_rs(:) );
                 
                 N_nCSF = 1./hdrvdp_ncsf( bb_freq, L_mean, metric_par );
                 
@@ -551,41 +551,40 @@ for b = 1:B_T.band_count()
         %excitation difference
         ex_diff = sign_pow(band_diff, p);
         
-        if( metric_par.do_masking )
+        if ~isempty( metric_par.ignore_freqs_lower_than ) && band_freq(b) < metric_par.ignore_freqs_lower_than
+            % An option to ignore low-freq bands
+            D_bands = D_bands.set_band( b, o, zeros(size(ex_diff)) );
             
-            if ~isempty( metric_par.ignore_freqs_lower_than ) && band_freq(b) < metric_par.ignore_freqs_lower_than
-                D_bands = D_bands.set_band( b, o, zeros(size(ex_diff)) );
-                
-            elseif b ~= B_T.band_count()  % No masking for base-band
-                k_mask_self = 10.^metric_par.mask_self; % self-masking
-                k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
-                k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
-                
-                self_mask = mutual_masking( b, o );
-                
-                mask_xn = zeros( size( self_mask ) );
-                if( b > 1 )
-                    mask_xn = max( imresize( mutual_masking( b-1, o ), size( self_mask ) ), 0 );
-                end
-                if( b < (B_T.band_count()-1) )
-                    mask_xn = mask_xn + max( imresize( mutual_masking( b+1, o ), size( self_mask ) ), 0 );
-                end
-                
-                % correct activity for this particular channel
-                band_mask_xo = max( mask_xo - self_mask, 0 );
-                
-                N_mask = (k_mask_self*(abs(self_mask)).^q + ...
-                    k_mask_xo*(abs(band_mask_xo)).^q + ...
-                    k_mask_xn*(abs(mask_xn)).^q);
-                
-                D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
-                
-                D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );                
-                
-%                fprintf( 1, 'b = %d, o = %d, freq = %g, ampl = %g\n', ...
-%                    b, o, band_freq(b), max(abs(D(:))) )
-                
+        elseif metric_par.do_masking && (b ~= B_T.band_count())  % No masking for base-band
+            
+            k_mask_self = 10.^metric_par.mask_self; % self-masking
+            k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
+            k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
+            
+            self_mask = mutual_masking( b, o );
+            
+            mask_xn = zeros( size( self_mask ) );
+            if( b > 1 )
+                mask_xn = max( imresize( mutual_masking( b-1, o ), size( self_mask ) ), 0 );
             end
+            if( b < (B_T.band_count()-1) )
+                mask_xn = mask_xn + max( imresize( mutual_masking( b+1, o ), size( self_mask ) ), 0 );
+            end
+            
+            % correct activity for this particular channel
+            band_mask_xo = max( mask_xo - self_mask, 0 );
+            
+            N_mask = (k_mask_self*(abs(self_mask)).^q + ...
+                k_mask_xo*(abs(band_mask_xo)).^q + ...
+                k_mask_xn*(abs(mask_xn)).^q);
+            
+            D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
+            
+            D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
+            
+            %                fprintf( 1, 'b = %d, o = %d, freq = %g, ampl = %g\n', ...
+            %                    b, o, band_freq(b), max(abs(D(:))) )
+            
         else
             % NO masking
             D = ex_diff./N_nCSF.^p;
