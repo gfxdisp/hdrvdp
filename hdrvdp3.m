@@ -553,11 +553,10 @@ for b = 1:B_T.band_count()
         
         if( metric_par.do_masking )
             
-            if b == B_T.band_count()  % No masking in the base-band
-                D_bands = D_bands.set_band( b, o, sign_pow(ex_diff, pf) );
-            elseif ~isempty( metric_par.ignore_freqs_lower_than ) && band_freq(b) < metric_par.ignore_freqs_lower_than
+            if ~isempty( metric_par.ignore_freqs_lower_than ) && band_freq(b) < metric_par.ignore_freqs_lower_than
                 D_bands = D_bands.set_band( b, o, zeros(size(ex_diff)) );
-            else
+                
+            elseif b ~= B_T.band_count()  % No masking for base-band
                 k_mask_self = 10.^metric_par.mask_self; % self-masking
                 k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
                 k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
