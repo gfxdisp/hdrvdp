@@ -520,10 +520,12 @@ for b = 1:B_T.band_count()
             if( 1 )
                 band_freq = B_T.get_freqs();
                 
-                rho_bb = create_cycdeg_image( size(band_diff), band_freq(end)*2*2 );
-                
+                % Find the dominant frequency and use the sensitivity for
+                % that frequency (more robust than fft filtering used
+                % before)
+                rho_bb = create_cycdeg_image( size(band_diff), band_freq(end)*2*2 );               
                 band_diff_f = fft2( band_diff );
-                band_diff_f(1,1) = 0;
+                band_diff_f(1,1) = 0; % Ignore DC
                 ind = find( abs(band_diff_f(:))==max(abs(band_diff_f(:))), 1 );
                 bb_freq = rho_bb(ind);
                 
@@ -582,8 +584,8 @@ for b = 1:B_T.band_count()
             
             D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
             
-            %                fprintf( 1, 'b = %d, o = %d, freq = %g, ampl = %g\n', ...
-            %                    b, o, band_freq(b), max(abs(D(:))) )
+            %fprintf( 1, 'b = %d, o = %d, freq = %g, ampl = %g\n', ...
+            %             b, o, band_freq(b), max(abs(D(:))) )
             
         else
             % NO masking

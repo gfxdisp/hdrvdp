@@ -216,7 +216,7 @@ switch( task )
         % Calibration from TODO
         metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.91558;
         
-        % These are standard parameters that work well for Nachmia's data
+        % These are standard parameters that work well for Nachmias' data
         metric_par.mask_p=log10(2.2);
         metric_par.psych_func_slope=log10(3.5);
         
