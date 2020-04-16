@@ -557,7 +557,7 @@ for b = 1:B_T.band_count()
             % An option to ignore low-freq bands
             D_bands = D_bands.set_band( b, o, zeros(size(ex_diff)) );
             
-        elseif metric_par.do_masking && (b ~= B_T.band_count())  % No masking for base-band
+        elseif metric_par.do_masking % && (b ~= B_T.band_count())  % No masking for base-band
             
             k_mask_self = 10.^metric_par.mask_self; % self-masking
             k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
@@ -679,11 +679,14 @@ if( metric_par.do_quality_raw_data )
 end
 
     function m = mutual_masking( b, o )
-        m = min( abs(B_T.get_band(b,o)), abs(B_R.get_band(b,o)) );
-        % simplistic phase-uncertainty mechanism
-        % TODO - improve it
+        
+        test_band = B_T.get_band(b,o);
+        reference_band = B_R.get_band(b,o);                
+        
+        m = min( abs(test_band), abs(reference_band) );
         
         if( metric_par.do_si_gauss )
+            % simplistic phase-uncertainty mechanism
             m = fast_gauss( m, 10^metric_par.si_size, false, 0 );
             %m = blur_gaussian( m, 10^metric_par.si_size );
             
