@@ -2910,7 +2910,7 @@ end
 if( 0 )
   fitseq{t}.name = 'csfla-2014 new bb filter, cie_mtf';
   fitseq{t}.test_set = { 'csfla-2014' };
-  fitseq{t}.subset = {  };
+  fitseq{t}.subset = { };
   fitseq{t}.test_subset = { };
   fitseq{t}.fit_params = { 'peak_sensitivity', 2.5 };
   fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', true }; 

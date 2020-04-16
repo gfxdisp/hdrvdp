@@ -321,7 +321,7 @@ bands = metric_par.mult_scale.decompose( P, metric_par.pix_per_deg );
 
 % Remove DC from the base-band - this is important for contrast masking
 BB = bands.get_band( bands.band_count(), 1 );
-bands.set_band( bands.band_count(), 1, BB - mean(BB(:)) );
+bands = bands.set_band( bands.band_count(), 1, BB - mean(BB(:)) );
 
 if( 0 )
 
