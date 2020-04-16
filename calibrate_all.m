@@ -2827,7 +2827,7 @@ end
 
 
 if( 1 )
-fitseq{t}.name = 'mask fit new lowfreq';
+fitseq{t}.name = 'mask fit new lowfreq masking';
 fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
 fitseq{t}.subset = {  };
 fitseq{t}.test_subset = {  };
@@ -2920,6 +2920,16 @@ if( 0 )
   t = t+1;
 end
 
+if( 0 )
+    fitseq{t}.name = 'mask test';
+    fitseq{t}.test_set = { 'complexfest' };
+    fitseq{t}.subset = { 'test' };
+    fitseq{t}.test_subset = {  };
+    fitseq{t}.fit_params = { 'peak_sensitivity', 2.4, ...
+        'mask_self', 1.8, 'mask_xo', 1.1, 'mask_xn', 0.5, 'mask_q', 0.340692 };
+    fitseq{t}.extra_options = {  };
+    t = t+1;
+end
 
 
 
