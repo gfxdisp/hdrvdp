@@ -2826,14 +2826,25 @@ if( 0 )
 end
 
 
-if( 0 )
-fitseq{t}.name = 'mask fit hdrvdp-csf';
+if( 1 )
+fitseq{t}.name = 'mask fit new lowfreq';
 fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
 fitseq{t}.subset = {  };
 fitseq{t}.test_subset = {  };
-fitseq{t}.fit_params = { '*peak_sensitivity', [ 2.4 2.4 2.4 ], ...
-    'mask_self', 1.8, 'mask_xo', 1.1, 'mask_xn', 0.5, 'mask_q', 0.340692 };
+fitseq{t}.fit_params = { '*peak_sensitivity', [ 2 2.3 1.7 ], ...
+    'mask_self', 2.1415, 'mask_xo', 1.49135, 'mask_xn', 0.604909, 'mask_q', 0.219427 };
 fitseq{t}.extra_options = {  };
+t = t+1;
+end
+
+if( 0 )
+fitseq{t}.name = 'mask fit ignore lowfreq';
+fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
+fitseq{t}.subset = {  };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { '*peak_sensitivity', [ 2 2.3 1.7 ], ...
+    'mask_self', 2.1415, 'mask_xo', 1.49135, 'mask_xn', 0.604909, 'mask_q', 0.219427 };
+fitseq{t}.extra_options = { 'ignore_freqs_lower_than', 1 };
 t = t+1;
 end
 
@@ -2857,35 +2868,6 @@ if( 0 )
   t = t+1;
 end
 
-if( 0 )
-  fitseq{t}.name = 'modelfest and csfla hdrvdp-csf and aging aesl';
-  fitseq{t}.test_set = { 'modelfest', 'csfla' };
-  fitseq{t}.subset = { };
-  fitseq{t}.test_subset = {  };
-  fitseq{t}.fit_params = { '*peak_sensitivity', [2.4 2.4], 'mask_p', 0.467681,  'psych_func_slope', 0.328659 };
-  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', true, 'do_aod', false, 'do_slum', false }; 
-  t = t+1;
-end
-
-if( 0 )
-  fitseq{t}.name = 'modelfest and csfla hdrvdp-csf and aging aod';
-  fitseq{t}.test_set = { 'modelfest', 'csfla' };
-  fitseq{t}.subset = { };
-  fitseq{t}.test_subset = {  };
-  fitseq{t}.fit_params = { '*peak_sensitivity', [2.4 2.4], 'mask_p', 0.467681,  'psych_func_slope', 0.328659 };
-  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', true, 'do_slum', false }; 
-  t = t+1;
-end
-
-if( 0 )
-  fitseq{t}.name = 'modelfest and csfla hdrvdp-csf and aging slum';
-  fitseq{t}.test_set = { 'modelfest', 'csfla' };
-  fitseq{t}.subset = { };
-  fitseq{t}.test_subset = {  };
-  fitseq{t}.fit_params = { '*peak_sensitivity', [2.4 2.4], 'mask_p', 0.467681,  'psych_func_slope', 0.328659 };
-  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_slum', true }; 
-  t = t+1;
-end
 
 if( 0 )
   fitseq{t}.name = 'modelfest and csfla new CSF fit hdrvdp_mtf';
@@ -2897,7 +2879,7 @@ if( 0 )
   t = t+1;
 end
 
-if( 1 )
+if( 0 )
   fitseq{t}.name = 'csfla-2014 new bb filter, hdrvdp_mtf';
   fitseq{t}.test_set = { 'csfla-2014' };
   fitseq{t}.subset = { };
@@ -2907,7 +2889,7 @@ if( 1 )
   t = t+1;
 end
 
-if( 1 )
+if( 0 )
   fitseq{t}.name = 'csfla-2014 new bb filter, cie_mtf';
   fitseq{t}.test_set = { 'csfla-2014' };
   fitseq{t}.subset = {  };
@@ -2916,6 +2898,29 @@ if( 1 )
   fitseq{t}.extra_options = { 'peak_sensitivity', 2.5, 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', true }; 
   t = t+1;
 end
+
+
+if( 0 )
+  fitseq{t}.name = 'csfla-2014 bb dominant freq, hdrvdp_mtf, masking';
+  fitseq{t}.test_set = { 'csfla-2014' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = { };
+  fitseq{t}.fit_params = { 'peak_sensitivity', 2.3 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_masking', true }; 
+  t = t+1;
+end
+
+if( 0 )
+  fitseq{t}.name = 'csfla-2014 bb dominant freq, cie_mtf, masking';
+  fitseq{t}.test_set = { 'csfla-2014' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = { };
+  fitseq{t}.fit_params = { 'peak_sensitivity', 2.3 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', true, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_masking', true }; 
+  t = t+1;
+end
+
+
 
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );
