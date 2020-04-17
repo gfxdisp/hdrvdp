@@ -75,7 +75,7 @@ else % No aging-relted effects
     metric_par.do_aod = false; % Aging optical density (Pokorny 1987).
     metric_par.do_mtf_aging = false;
     metric_par.do_slum = false; % light reduction due to senile miosis (Unified Formula based on
-
+    
     metric_par.do_cie_glare = false;
     
 end
@@ -213,18 +213,18 @@ switch( task )
         metric_par.do_spatial_total_pooling = false;
         
     case 'detection'
-        % Calibration from TODO
-        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.91558;
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.3;
         
-        % These are standard parameters that work well for Nachmia's data
+        % These are standard parameters that work well for Nachmias' data
         metric_par.mask_p=log10(2.2);
         metric_par.psych_func_slope=log10(3.5);
         
         % Fitted on "complexfest", "csfflat", "foley"
-        metric_par.mask_self = 2.1415;
-        metric_par.mask_xo = 1.49135;
-        metric_par.mask_xn = 0.604909;
-        metric_par.mask_q = 0.219427;
+        % Calibration from 16/04/2020
+        metric_par.mask_self = 1.26337;
+        metric_par.mask_xo = 0.861961;
+        metric_par.mask_xn = 0.648552;
+        metric_par.mask_q = 0.253074;
         
         metric_par.do_sprob_sum=false;
         metric_par.do_robust_pdet = false;
@@ -319,36 +319,36 @@ if( metric_par.do_cie_glare )
 else
     
     if( 0 )
-    % Fitted with the hdrvdp_mtf
-    metric_par.csf_params = [ ...
-        0.0160737   0.991265   3.74038   0.50722   4.46044
-        0.383873   0.800889   3.54104   0.682505   4.94958
-        0.929301   0.476505   4.37453   0.750315   5.28678
-        1.29776   0.405782   4.40602   0.935314   5.61425
-        1.49222   0.334278   3.79542   1.07327   6.4635
-        1.46213   0.394533   2.7755   1.16577   7.45665 ];
-    
-    metric_par.csf_lums = [ 0.002 0.02 0.2 2 20 150];
-    
-    metric_par.csf_sa = [30.162 4.0627 1.6596 0.2712];
-    
-
+        % Fitted with the hdrvdp_mtf
+        metric_par.csf_params = [ ...
+            0.0160737   0.991265   3.74038   0.50722   4.46044
+            0.383873   0.800889   3.54104   0.682505   4.94958
+            0.929301   0.476505   4.37453   0.750315   5.28678
+            1.29776   0.405782   4.40602   0.935314   5.61425
+            1.49222   0.334278   3.79542   1.07327   6.4635
+            1.46213   0.394533   2.7755   1.16577   7.45665 ];
+        
+        metric_par.csf_lums = [ 0.002 0.02 0.2 2 20 150];
+        
+        metric_par.csf_sa = [30.162 4.0627 1.6596 0.2712];
+        
+        
     else % Newly refitted
         
-    metric_par.csf_params = [ ...
-   -1.0616   1.15383   4.77915   -0.0041867   0.842891
-   -0.384393   0.695289   3.73433   0.128209   2.05214
-   0.00457513   0.877757   3.75012   0.444287   3.63706
-   0.408742   0.857728   2.96337   0.629837   4.75694
-   0.878861   0.704357   3.1894   0.768773   6.02335
-   1.26445   0.537923   3.40246   0.986293   8.02949
-   1.43506   0.445833   2.94113   1.10225   7.96202
-   1.48458   0.243768   3.48255   1.05509   4.99245 ];
-
-metric_par.csf_lums = [ 2e-05 0.0002 0.002 0.02 0.2 2 20 150];
-    
-metric_par.csf_sa = [33.736 2.8112 0.58833 0.82941];
-
+        metric_par.csf_params = [ ...
+            -1.0616   1.15383   4.77915   -0.0041867   0.842891
+            -0.384393   0.695289   3.73433   0.128209   2.05214
+            0.00457513   0.877757   3.75012   0.444287   3.63706
+            0.408742   0.857728   2.96337   0.629837   4.75694
+            0.878861   0.704357   3.1894   0.768773   6.02335
+            1.26445   0.537923   3.40246   0.986293   8.02949
+            1.43506   0.445833   2.94113   1.10225   7.96202
+            1.48458   0.243768   3.48255   1.05509   4.99245 ];
+        
+        metric_par.csf_lums = [ 2e-05 0.0002 0.002 0.02 0.2 2 20 150];
+        
+        metric_par.csf_sa = [33.736 2.8112 0.58833 0.82941];
+        
     end
 end
 
