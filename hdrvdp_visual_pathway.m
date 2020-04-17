@@ -317,38 +317,11 @@ end
 % Multi-channel decomposition
 % =================================
 
-
-%[lo0filt,hi0filt,lofilt,bfilts,steermtx,harmonics] = eval(metric_par.steerpyr_filter);
-%max_ht = maxPyrHt(size(P), size(lofilt,1));
-%[bands.pyr,bands.pind] = buildSpyr( P, min(max_ht,6), metric_par.steerpyr_filter );
-
 bands = metric_par.mult_scale.decompose( P, metric_par.pix_per_deg );
 
-%[bands.pyr,bands.pind] = buildSpyr( P, 'auto', metric_par.steerpyr_filter, 'zero' );
-%bands.sz = ones( spyrHt( bands.pind ) + 2, 1 );
-%bands.sz(2:end-1) = spyrNumBands( bands.pind );
-
-% CSF-filter the base band
-L_mean = mean( L_adapt(:) );
-    
-%BB = pyrBand( bands.pyr, bands.pind, sum(bands.sz) );
+% Remove DC from the base-band - this is important for contrast masking
 BB = bands.get_band( bands.band_count(), 1 );
-
-band_freq = bands.get_freqs();
-
-% I wish to know why sqrt(2) works better, as it should be 2
-rho_bb = create_cycdeg_image( size(BB)*2, band_freq(end)*2*sqrt(2) ); 
-csf_bb = hdrvdp_ncsf( rho_bb, L_mean, metric_par );
-    
-% pad value must be the same for test and reference images. 
-if( bb_padvalue == -1 )
-    bb_padvalue = mean(BB(:));
-end
-
-% Modulate the base band by the CSF in the Fourier domain
-% Note that the base-band is not weighted by the CSF later in the code.
-bands = bands.set_band( bands.band_count(), 1, fast_conv_fft( BB, csf_bb, bb_padvalue ) );
-
+bands = bands.set_band( bands.band_count(), 1, BB - mean(BB(:)) );
 
     function item = cache_get( item_name, item_signature, compute_func )
         sign_name = [ item_name '_sign' ];

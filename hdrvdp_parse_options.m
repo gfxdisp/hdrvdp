@@ -213,19 +213,20 @@ switch( task )
         metric_par.do_spatial_total_pooling = false;
         
     case 'detection'
-        % Calibration from 2020/04/07
-        % "modelfest" ->  "complexfest", "csfflat", "foley"
-        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-1.91558;
-        metric_par.mask_p=0.332384;
+        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-2.3;
+        
+        % These are standard parameters that work well for Nachmias' data
+        metric_par.mask_p=log10(2.2);
+        metric_par.psych_func_slope=log10(3.5);
         
         % Fitted on "complexfest", "csfflat", "foley"
-        metric_par.mask_self = 2.1415;
-        metric_par.mask_xo = 1.49135;
-        metric_par.mask_xn = 0.604909;
-        metric_par.mask_q = 0.219427;
+        % Calibration from 16/04/2020
+        metric_par.mask_self = 1.26337;
+        metric_par.mask_xo = 0.861961;
+        metric_par.mask_xn = 0.648552;
+        metric_par.mask_q = 0.253074;
         
         metric_par.do_sprob_sum=false;
-        metric_par.psych_func_slope=0.388977;
         metric_par.do_robust_pdet = false;
         metric_par.do_spatial_total_pooling = true;
         metric_par.steerpyr_filter='sp3Filters';
