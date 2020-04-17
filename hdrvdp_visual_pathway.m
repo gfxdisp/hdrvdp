@@ -323,30 +323,6 @@ bands = metric_par.mult_scale.decompose( P, metric_par.pix_per_deg );
 BB = bands.get_band( bands.band_count(), 1 );
 bands = bands.set_band( bands.band_count(), 1, BB - mean(BB(:)) );
 
-if( 0 )
-
-% CSF-filter the base band
-L_mean = mean( L_adapt(:) );
-    
-%BB = pyrBand( bands.pyr, bands.pind, sum(bands.sz) );
-BB = bands.get_band( bands.band_count(), 1 );
-
-band_freq = bands.get_freqs();
-
-% I wish to know why sqrt(2) works better, as it should be 2
-rho_bb = create_cycdeg_image( size(BB)*2, band_freq(end)*2*sqrt(2) ); 
-csf_bb = hdrvdp_ncsf( rho_bb, L_mean, metric_par );
-    
-% pad value must be the same for test and reference images. 
-if( bb_padvalue == -1 )
-    bb_padvalue = mean(BB(:));
-end
-
-% Modulate the base band by the CSF in the Fourier domain
-% Note that the base-band is not weighted by the CSF later in the code.
-bands = bands.set_band( bands.band_count(), 1, fast_conv_fft( BB, csf_bb, bb_padvalue ) );
-end
-
     function item = cache_get( item_name, item_signature, compute_func )
         sign_name = [ item_name '_sign' ];
         if( isfield( hdrvdp_cache, sign_name ) && all( hdrvdp_cache.( sign_name ) == item_signature) )  % caching
