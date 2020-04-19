@@ -2826,7 +2826,7 @@ if( 0 )
 end
 
 
-if( 1 )
+if( 0 )
 fitseq{t}.name = 'mask fit new lowfreq masking';
 fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
 fitseq{t}.subset = {  };
@@ -2910,15 +2910,27 @@ if( 0 )
   t = t+1;
 end
 
-if( 0 )
-  fitseq{t}.name = 'csfla-2014 bb dominant freq, cie_mtf, masking';
+if( 1 )
+  fitseq{t}.name = 'csfla-2014 bb dominant freq';
   fitseq{t}.test_set = { 'csfla-2014' };
   fitseq{t}.subset = { };
   fitseq{t}.test_subset = { };
   fitseq{t}.fit_params = { 'peak_sensitivity', 2.3 };
-  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', true, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_masking', true }; 
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_masking', true }; 
   t = t+1;
 end
+
+
+if( 1 )
+  fitseq{t}.name = 'bb dominant freq';
+  fitseq{t}.test_set = { 'modelfest' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = { };
+  fitseq{t}.fit_params = { 'peak_sensitivity', 2.3 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', false, 'do_aesl', false, 'do_aod', false, 'do_cie_glare', false, 'do_masking', true }; 
+  t = t+1;
+end
+
 
 if( 0 )
     fitseq{t}.name = 'mask test';
