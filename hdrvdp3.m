@@ -515,37 +515,21 @@ for b = 1:B_T.band_count()
         
         if( b == B_T.band_count() )
             % base band
-            N_nCSF = 1;
             
-            if( 1 )
-                band_freq = B_T.get_freqs();
+            band_freq = B_T.get_freqs();
                 
-                % Find the dominant frequency and use the sensitivity for
-                % that frequency (more robust than fft filtering used
-                % before)
-                rho_bb = create_cycdeg_image( size(band_diff), band_freq(end)*2*2 );               
-                band_diff_f = fft2( band_diff );
-                band_diff_f(1,1) = 0; % Ignore DC
-                ind = find( abs(band_diff_f(:))==max(abs(band_diff_f(:))), 1 );
-                bb_freq = rho_bb(ind);
+            % Find the dominant frequency and use the sensitivity for
+            % that frequency (more robust than fft filtering used
+            % before)
+            rho_bb = create_cycdeg_image( size(band_diff), band_freq(end)*2*2 );
+            band_diff_f = fft2( band_diff );
+            band_diff_f(1,1) = 0; % Ignore DC
+            ind = find( abs(band_diff_f(:))==max(abs(band_diff_f(:))), 1 );
+            bb_freq = rho_bb(ind);
+            
+            L_mean = 10.^mean( log_La_rs(:) );
                 
-                L_mean = 10.^mean( log_La_rs(:) );
-                
-                N_nCSF = 1./hdrvdp_ncsf( bb_freq, L_mean, metric_par );
-                
-            else
-                band_freq = B_T.get_freqs();
-                L_mean = 10.^mean( log_La_rs(:) );
-                
-                % I wish to know why sqrt(2) works better, as it should be 2
-                rho_bb = create_cycdeg_image( size(band_diff)*2, band_freq(end)*2*sqrt(2) );
-                csf_bb = hdrvdp_ncsf( rho_bb, L_mean, metric_par );
-                bb_padvalue = 0;
-                
-                % Modulate the base band by the CSF in the Fourier domain
-                % Note that the base-band is not weighted by the CSF later in the code.
-                band_diff = fast_conv_fft( band_diff, csf_bb, bb_padvalue );
-            end
+            N_nCSF = 1./hdrvdp_ncsf( bb_freq, L_mean, metric_par );                
         else
             N_nCSF = (1./CSF_b);
         end
@@ -557,7 +541,7 @@ for b = 1:B_T.band_count()
             % An option to ignore low-freq bands
             D_bands = D_bands.set_band( b, o, zeros(size(ex_diff)) );
             
-        elseif metric_par.do_masking % && (b ~= B_T.band_count())  % No masking for base-band
+        elseif metric_par.do_masking 
             
             k_mask_self = 10.^metric_par.mask_self; % self-masking
             k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
