@@ -435,8 +435,7 @@ if( metric_par.do_asl )
     ASL_lut = [.0  .078  .156  .234  .312  .39];
     
     asl = interp1( age_lut, ASL_lut, clamp( metric_par.age, age_lut(1), age_lut(end) ) );
-    metric_par.sensitivity_correction = metric_par.sensitivity_correction / 10^asl;
-    
+    metric_par.sensitivity_correction = metric_par.sensitivity_correction - asl;    
 end
 
 switch( metric_par.ms_decomp )

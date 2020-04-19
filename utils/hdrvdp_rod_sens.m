@@ -16,13 +16,12 @@ function S = hdrvdp_rod_sens( la, metric_par )
 
 S = zeros( size( la ) );
 
-peak_l = metric_par.csf_sr_par(1);
-low_s = metric_par.csf_sr_par(2);
-low_exp = metric_par.csf_sr_par(3);
-high_s = metric_par.csf_sr_par(4);
-high_exp = metric_par.csf_sr_par(5);
-rod_sens = metric_par.csf_sr_par(6);
-
+peak_l = metric_par.csf_sr(1);
+low_s = metric_par.csf_sr(2);
+low_exp = metric_par.csf_sr(3);
+high_s = metric_par.csf_sr(4);
+high_exp = metric_par.csf_sr(5);
+rod_sens = metric_par.csf_sr(6);
 
 ss = la>peak_l; 
 S(ss) = exp( -abs(log10(la(ss)/peak_l)).^high_exp/high_s );

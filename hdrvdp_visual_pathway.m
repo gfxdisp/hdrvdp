@@ -54,48 +54,6 @@ img_ch = size(img,3); % number of color channels
 
 rho2 = create_cycdeg_image( img_sz*2, metric_par.pix_per_deg ); % spatial frequency for each FFT coefficient, for 2x image size
 
-if( metric_par.do_mtf )
-    if( metric_par.do_cie_glare )
-        psf_cie_wrap = @( theta, pix_area ) psf_cie99( theta, metric_par.age, 0.5 );
-        psf_filter = psf2filter( size(rho2), metric_par.pix_per_deg, metric_par.view_dist, psf_cie_wrap );
-        psf_filter = psf_filter / sum( psf_filter(:) );
-        mtf_filter = fft2( psf_filter );
-        mtf_filter = abs( mtf_filter );
-    else
-        mtf_filter = hdrvdp_mtf( rho2, metric_par ); % only the last param is adjusted
-                
-        if( metric_par.do_mtf_aging )
-            
-            f = linspace( 0, max(rho2(:)), 1024 );
-            
-            s = .02;
-            a = 1.3;
-            % MTF for 64 years mean observer
-            mtf_64 = (1 - s + a*f.^.5) ./ (1 + a*f.^.5 + .6*f.^2.) + s;
-
-            s = .0;
-            a = 1.;
-            % MTF for 29 years mean observer
-            mtf_29 = (1 - s + a*f.^.5) ./ (1 + a*f.^.5 + .1*f.^2.) + s;
-            
-            alpha = clamp( (metric_par.age-29)/(64-29), 0, 1 );
-            mtf_a = (1-alpha)*mtf_29 + alpha*mtf_64;
-            
-            mtf_filter = mtf_filter + interp1( f, mtf_a-mtf_29, rho2 );            
-            
-        end
-            
-        
-    end
-else
-    mtf_filter = ones( size(rho2) );
-end
-
-if( ~metric_par.debug )
-    % memory savings for huge images
-    clear rho2;
-end
-
 % Load spectral sensitivity curves
 [lambda, LMSR_S] = load_spectral_resp( 'log_cone_smith_pokorny_1975.csv' );
 LMSR_S(LMSR_S==0) = min(LMSR_S(:));
@@ -112,9 +70,8 @@ IMG_E = metric_par.spectral_emission;
 
 pn = hdrvdp_get_from_cache( 'pn', [metric_par.rod_sensitivity metric_par.csf_sa], @() create_pn_jnd( metric_par ) );
 
-pn.jnd{1} = pn.jnd{1} * metric_par.sensitivity_correction;
-pn.jnd{2} = pn.jnd{2} * metric_par.sensitivity_correction;
-
+pn.jnd{1} = pn.jnd{1} * 10.^metric_par.sensitivity_correction;
+pn.jnd{2} = pn.jnd{2} * 10.^metric_par.sensitivity_correction;
 
 % =================================
 % Optical Transfer Function
@@ -129,6 +86,7 @@ for k=1:img_ch  % for each color channel
         else
             pad_value = metric_par.pad_value( k );
         end
+        mtf_filter = hdrvdp_mtf( rho2, metric_par );
         L_O(:,:,k) =  clamp( fast_conv_fft( double(img(:,:,k)), mtf_filter, pad_value ), 1e-5, 1e10 );
     else
         % NO mtf
@@ -139,6 +97,7 @@ end
 if( ~metric_par.debug )
     % memory savings for huge images
     clear mtf_filter;
+    clear rho2;
 end
 
 %TODO - MTF reduces luminance values
