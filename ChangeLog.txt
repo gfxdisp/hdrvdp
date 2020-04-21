@@ -1,7 +1,8 @@
-(internal) HDR-VDP 3.0.?
+(internal) HDR-VDP 3.0.5
    * The detection of low frequencies is now based on the dominant frequency 
      in the base band (instead of filtering in the Fourier domain). This 
-     approach seems to be much more rebust.
+     approach seems to be more rebust.
+   * Fixed bug in civdm which caused wrong luminance to be used for the sensitivity.
 
 (internal) HDR-VDP 3.0.4
    * Fixed typo in the CSF params

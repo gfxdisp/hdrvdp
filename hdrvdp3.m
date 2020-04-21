@@ -737,10 +737,10 @@ for b = 1:B_T.band_count()
     
     % per-pixel contrast sensitivity, separate for test and reference
     % images as they can differ in the absolute luminance
-    log_La_test_rs = clamp( imresize(L_adapt_test,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
+    log_La_test_rs = clamp( log10(imresize(L_adapt_test,B_T.band_size(b,1))), CSF.csf_log_la(1), CSF.csf_log_la(end) );
     CSF_b_test = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_test_rs );
     
-    log_La_ref_rs = clamp( imresize(L_adapt_reference,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
+    log_La_ref_rs = clamp( log10(imresize(L_adapt_reference,B_T.band_size(b,1))), CSF.csf_log_la(1), CSF.csf_log_la(end) );
     CSF_b_ref = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_ref_rs );
     
     for o=1:B_T.orient_count(b)
