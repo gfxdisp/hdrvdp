@@ -180,7 +180,7 @@ switch( task )
         % Fitted to all datasets using the updated likelihood functions (06/01/2020)
         % This is a refit after changing spectrap processing pipeline
         % test_results/marking_2018_hdrvdp_all-4-stdout
-        metric_par.sensitivity_correction = 0; 
+        metric_par.base_sensitivity_correction = -1; 
         metric_par.mask_self=1.26828328294;
         metric_par.mask_xn=-0.840107426263;
         metric_par.mask_xo=-5;
@@ -195,7 +195,7 @@ switch( task )
     case { 'quality' }
         % Fitted to all datasets using the updated likelihood functions (20/01/2018)
         % stdout_marking_2018_hdrvdp_all.11292728.out
-        metric_par.sensitivity_correction = 0; 
+        metric_par.base_sensitivity_correction = -1; 
         metric_par.mask_self=1.24206881253;
         metric_par.mask_xn=-3.90220565414;
         metric_par.mask_xo=-5;
@@ -211,7 +211,7 @@ switch( task )
         % Fitted to compression_flicker dataset  (06/01/2020)
         % This is a refit after changing spectrap processing pipeline
         % test_results/marking_flicker_peak_mask-1-stdout
-        metric_par.sensitivity_correction = 0; 
+        metric_par.base_sensitivity_correction = -1; 
         metric_par.mask_self=1.09069351109;
         metric_par.mask_xn=-1.85831702383;
         metric_par.mask_xo=-5;
@@ -224,7 +224,7 @@ switch( task )
         metric_par.do_spatial_total_pooling = false;
         
     case 'detection'
-        metric_par.sensitivity_correction = -1; %daly_peak_contrast_sens / 10.^-1.3;
+        metric_par.base_sensitivity_correction = -1; %daly_peak_contrast_sens / 10.^-1.3;
         
         % These are standard parameters that work well for Nachmias' data
         metric_par.mask_p=log10(2.2);
@@ -246,7 +246,7 @@ switch( task )
         % This is based on the side-by-side fit to the lpyr version of the
         % HDR-VDP
         %        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.02526881866;
-        metric_par.sensitivity_correction = 0; 
+        metric_par.base_sensitivity_correction = -1; 
         metric_par.mask_self=-2.85377854165;
         metric_par.mask_xn=-5;
         metric_par.mask_xo=-5;
@@ -264,6 +264,8 @@ switch( task )
         
 end
 
+metric_par.sensitivity_correction = metric_par.base_sensitivity_correction;
+
 %metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
 
 % process options
@@ -274,8 +276,8 @@ for i=1:2:length(options)
             metric_par.pix_per_deg = options{i+1};
         case 'viewing_distance'
             metric_par.view_dist = options{i+1};
-%        case 'peak_sensitivity'
-%            metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^(-options{i+1});
+        case 'sensitivity_correction'
+            metric_par.sensitivity_correction = metric_par.base_sensitivity_correction + options{i+1};
         otherwise
             % all other options
             %            if( ~isfield( metric_par, options{i} ) )

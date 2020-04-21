@@ -2,6 +2,9 @@
    * The detection of low frequencies is now based on the dominant frequency 
      in the base band (instead of filtering in the Fourier domain). This 
      approach seems to be much more rebust.
+   * Refitted the CSF function. 
+   * Can now easily switch between different MTFs of the eye (with minimum impact on the predictions).
+   * "peak_sensitivity" replaced with more intuitive "sensitivity_correction". 
 
 (internal) HDR-VDP 3.0.4
    * Fixed typo in the CSF params
