@@ -160,7 +160,10 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %
 % The following are the most important options used to fine-tune and calibrate
 % HDR-VDP:
-%   'peak_sensitivity' - absolute sensitivity of the HDR-VDP
+%   'sensitivity_correction' - relative correction of the absolute
+%              sensitivity. Positive value (e.g. 0.2) will make the metric
+%              more sensitive, negative values, less sensitive. The fefault value
+%              is 0. 
 %   'mask_p' - excitation of the visual contrast masking model
 %   'mask_q' - inhibition of the visual contrast masking model
 %

@@ -41,6 +41,8 @@ metric_par.ms_decomp = 'spyr';
 metric_par.do_new_diff = false;
 metric_par.do_sprob_sum = false;
 
+metric_par.mtf = 'hdrvdp';
+
 metric_par.ignore_freqs_lower_than = [];
 
 % Peak contrast from Daly's CSF for L_adapt = 30 cd/m^2
@@ -55,15 +57,18 @@ metric_par.do_pixel_threshold = false;
 
 metric_par.age = 24;
 
-if 0 % With age related effects
-    metric_par.do_asl = false; % Age related sensitivity loss - averaged [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
-    metric_par.do_aslw = false; % Age related sensitivity loss - wavelength dependent (note, do not use both do_asl and do_aslw) [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
-    metric_par.do_sl = false; % Senile miosis (smaller pupil at old age and low light) [Sloane 1988]
+if 1 % With age related effects
+    
     metric_par.do_aesl = true; % Empirical (neural) sensitivity loss as a function of age
     metric_par.do_aod = true; % Aging optical density (Pokorny 1987).
     metric_par.do_slum = true; % light reduction due to senile miosis (Unified Formula based on
     % the Stanley and Davies function [Watson & Yellott 2012]
-    metric_par.do_cie_glare = true; % Use age-adaptive CIE MTF to simulate glare
+    
+    % Below are the experimental aging models, found to perform worse then
+    % the once above. Disabled by default. 
+    metric_par.do_asl = false; % Age related sensitivity loss - averaged [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
+    metric_par.do_aslw = false; % Age related sensitivity loss - wavelength dependent (note, do not use both do_asl and do_aslw) [Sagawa 2001, JOSA, A, 18 (11), 2659-2667, 2001]
+    metric_par.do_sl = false; % Senile miosis (smaller pupil at old age and low light) [Sloane 1988]
     
 else % No aging-relted effects
     
@@ -73,9 +78,7 @@ else % No aging-relted effects
     metric_par.do_aesl = false; % Empirical (neural) sensitivity loss as a function of age
     metric_par.do_aod = false; % Aging optical density (Pokorny 1987).
     metric_par.do_slum = false; % light reduction due to senile miosis (Unified Formula based on
-    
-    metric_par.do_cie_glare = false;
-    
+       
 end
 
 %metric_par.aesl_slope_age = -3.85951; % not used anymore
@@ -95,7 +98,6 @@ metric_par.orient_count = 4; % the number of orientations to consider
 
 % Various optional features
 metric_par.do_masking = true;
-metric_par.do_mtf = true;
 metric_par.noise_model = true;
 metric_par.do_quality = false; % Do quality predictions
 metric_par.do_quality_raw_data = false; % for development purposes only
@@ -180,7 +182,7 @@ switch( task )
         % Fitted to all datasets using the updated likelihood functions (06/01/2020)
         % This is a refit after changing spectrap processing pipeline
         % test_results/marking_2018_hdrvdp_all-4-stdout
-        metric_par.sensitivity_correction = 0; 
+        metric_par.base_sensitivity_correction = -1; 
         metric_par.mask_self=1.26828328294;
         metric_par.mask_xn=-0.840107426263;
         metric_par.mask_xo=-5;
@@ -195,7 +197,7 @@ switch( task )
     case { 'quality' }
         % Fitted to all datasets using the updated likelihood functions (20/01/2018)
         % stdout_marking_2018_hdrvdp_all.11292728.out
-        metric_par.sensitivity_correction = 0; 
+        metric_par.base_sensitivity_correction = -1; 
         metric_par.mask_self=1.24206881253;
         metric_par.mask_xn=-3.90220565414;
         metric_par.mask_xo=-5;
@@ -211,7 +213,7 @@ switch( task )
         % Fitted to compression_flicker dataset  (06/01/2020)
         % This is a refit after changing spectrap processing pipeline
         % test_results/marking_flicker_peak_mask-1-stdout
-        metric_par.sensitivity_correction = 0; 
+        metric_par.base_sensitivity_correction = -1; 
         metric_par.mask_self=1.09069351109;
         metric_par.mask_xn=-1.85831702383;
         metric_par.mask_xo=-5;
@@ -224,18 +226,18 @@ switch( task )
         metric_par.do_spatial_total_pooling = false;
         
     case 'detection'
-        metric_par.sensitivity_correction = -1; %daly_peak_contrast_sens / 10.^-1.3;
+        metric_par.base_sensitivity_correction = -1; %daly_peak_contrast_sens / 10.^-1.3;
         
         % These are standard parameters that work well for Nachmias' data
         metric_par.mask_p=log10(2.2);
         metric_par.psych_func_slope=log10(3.5);
         
         % Fitted on "complexfest", "csfflat", "foley"
-        % Calibration from 16/04/2020
-        metric_par.mask_self = 1.26337;
-        metric_par.mask_xo = 0.861961;
-        metric_par.mask_xn = 0.648552;
-        metric_par.mask_q = 0.253074;
+        % Calibration from 21/04/2020
+        metric_par.mask_self = 1.62751;
+        metric_par.mask_xo = 0.785815;
+        metric_par.mask_xn = 0.415767;
+        metric_par.mask_q = 0.288421;
         
         metric_par.do_sprob_sum=false;
         metric_par.do_robust_pdet = false;
@@ -246,7 +248,7 @@ switch( task )
         % This is based on the side-by-side fit to the lpyr version of the
         % HDR-VDP
         %        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.02526881866;
-        metric_par.sensitivity_correction = 0; 
+        metric_par.base_sensitivity_correction = -1; 
         metric_par.mask_self=-2.85377854165;
         metric_par.mask_xn=-5;
         metric_par.mask_xo=-5;
@@ -264,6 +266,8 @@ switch( task )
         
 end
 
+metric_par.sensitivity_correction = metric_par.base_sensitivity_correction;
+
 %metric_par.beta = metric_par.psych_func_slope-metric_par.mask_p;
 
 % process options
@@ -274,8 +278,13 @@ for i=1:2:length(options)
             metric_par.pix_per_deg = options{i+1};
         case 'viewing_distance'
             metric_par.view_dist = options{i+1};
-%        case 'peak_sensitivity'
-%            metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^(-options{i+1});
+        case 'sensitivity_correction'
+            metric_par.sensitivity_correction = metric_par.base_sensitivity_correction + options{i+1};
+        case 'age'
+            metric_par.age = options{i+1};
+            if ~strcmp( metric_par.mtf, 'cie' )
+                warning( 'When ''age'' option is provided, consider switching to ''cie'' MTF: {''mtf'', ''cie''}' );
+            end            
         otherwise
             % all other options
             %            if( ~isfield( metric_par, options{i} ) )
