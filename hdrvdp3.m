@@ -141,9 +141,29 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %       (this is done by a mirror reflection of the pixels outside the
 %       image)
 %
+%   'age' - (default 24) age of the observer in years. 
+%       HDR-VDP simulates age-related loss of sensitivity and optical
+%       performance. For details, refer to the paper:
+%          Mantiuk, R. K., & Ramponi, G. (2018). Age-dependent predictor of 
+%          visibility in complex scenes. Journal of the Society for 
+%          Information Display, 1–21. https://doi.org/10.1002/jsid.623
+%       It is recommended to use 'cie' MTF with when simulating age-related
+%       effects. 
+%
 %   'spectral_emission' - name of the comma separated file that contains
 %      spectral emission curves of color channels of reference and test
 %      images.
+%
+%   'mtf' - modulation transfer function of the eye optics. The options
+%      are:
+%         'hdrvdp' - (default) MTF fitted to glare data
+%         'cie99' - age-adaptive glare-spread-function (GSF) from the CIE
+%                   report (CIE 135/1-6 Disability Glare)
+%         'none' - do not use any glare model
+%      MTF models scattering of the light in the eye's optics (glare). The
+%      effect is very relevant for high-contrast HDR images. But this is also 
+%      computationally expensive step of the metric. 
+%
 %   'rgb_display' - use this option to specify one of the
 %      predefined emission spectra for typical displays. Available options
 %      are:
