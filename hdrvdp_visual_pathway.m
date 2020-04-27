@@ -79,7 +79,7 @@ pn.jnd{2} = pn.jnd{2} * 10.^metric_par.sensitivity_correction;
 
 L_O = zeros( size(img) );
 for k=1:img_ch  % for each color channel
-    if( metric_par.do_mtf )
+    if ~strcmp( metric_par.mtf, 'none' ) 
         % Use per-channel or one per all channels surround value
         if ischar( metric_par.pad_value )
             pad_value = metric_par.pad_value;

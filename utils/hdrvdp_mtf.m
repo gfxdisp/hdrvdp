@@ -16,20 +16,25 @@ function MTF = hdrvdp_mtf( rho, metric_par )
 % OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 
-if ~metric_par.do_mtf 
-    % When MTF disabled, the modulation is 1
-    MTF=ones(size(rho));
-else
-    if( metric_par.do_cie_glare )
+switch metric_par.mtf 
+    case 'none'
+        % When MTF disabled, the modulation is 1
+        MTF=ones(size(rho));
+    case 'cie'
         % Age-adative CIE99 Glare Spread Function
         MTF = hdrvdp_otf_cie99( rho, metric_par.age );        
-    else
+    case 'hdrvdp'
         % Standard HDR-VDP MTF
         MTF = zeros(size(rho));
         for kk=1:4
             MTF = MTF + metric_par.mtf_params_a(kk) * exp( -metric_par.mtf_params_b(kk) * rho );
         end
-             
+    otherwise 
+        error( 'Unrecognized MTF function "%s"', metric_par.mtf  );        
+end
+    
+end
+
         % Lost track where these equations are comming from - not used
         % anymore
 %         if( metric_par.do_mtf_aging )            
@@ -51,9 +56,4 @@ else
 %             mtf_filter = mtf_filter + interp1( f, mtf_a-mtf_29, rho2 );            
 %             
 %         end            
-        
-    end
-    
-end
 
-end
