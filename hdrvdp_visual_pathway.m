@@ -166,6 +166,8 @@ M_img_lmsr = M_img_lmsr / sum(sum(M_img_lmsr(:,1:2)));
 % Convert from the native color space of the display into LMSR responses
 R_LMSR = reshape( reshape( L_O, width*height, img_ch )*M_img_lmsr, height, width, 4 );
 
+R_LMSR = clamp( R_LMSR, 1e-8, 1e10 ); % To avoid negative numbers
+
 if( ~metric_par.debug )
     % memory savings for huge images
     clear L_O;
