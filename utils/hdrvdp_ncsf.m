@@ -39,6 +39,10 @@ for k=1:4
 end
 
 S =  par(:,4) .* 1./((1+(par(:,1).*rho).^par(:,2)) .* 1./(1-exp(-(rho/7).^2)).^par(:,3)).^0.5;
+
+% nCSF is the CSF divided by the MTF of the eye.
+S = S ./ hdrvdp_mtf(rho, metric_par);
+
 % Inf if rho == 0
 S(rho<=1e-4) = 0;
 
