@@ -2346,16 +2346,6 @@ t = t+1;
 end
 
 if( 0 )
-fitseq{t}.name = 'psych func';
-fitseq{t}.test_set = { 'nachmias' };
-fitseq{t}.subset = { };
-fitseq{t}.test_subset = { };
-fitseq{t}.fit_params = { 'peak_sensitivity', 3.43304 };
-fitseq{t}.extra_options = { 'psych_func_slope', log10(3.5) };
-t = t+1;
-end
-
-if( 0 )
 fitseq{t}.name = 'adpting lum';
 fitseq{t}.test_set = { 'disks' };
 fitseq{t}.subset = { 'test' };
@@ -2827,11 +2817,11 @@ end
 
 
 if( 1 )
-fitseq{t}.name = 'mask fit new lowfreq masking';
+fitseq{t}.name = 'mask fit new CSF fit';
 fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
 fitseq{t}.subset = {  };
 fitseq{t}.test_subset = {  };
-fitseq{t}.fit_params = { '*peak_sensitivity', [ 2 2.3 1.7 ], ...
+fitseq{t}.fit_params = { '*sensitivity_correction', [ -1 -1 -1 ], ...
     'mask_self', 2.1415, 'mask_xo', 1.49135, 'mask_xn', 0.604909, 'mask_q', 0.219427 };
 fitseq{t}.extra_options = {  };
 t = t+1;
@@ -2923,14 +2913,53 @@ end
 if( 0 )
     fitseq{t}.name = 'mask test';
     fitseq{t}.test_set = { 'complexfest' };
-    fitseq{t}.subset = { 'test' };
+    fitseq{t}.subset = { };
     fitseq{t}.test_subset = {  };
-    fitseq{t}.fit_params = { 'peak_sensitivity', 2.4, ...
+    fitseq{t}.fit_params = { 'sensitivity_correction', -1, ...
         'mask_self', 1.8, 'mask_xo', 1.1, 'mask_xn', 0.5, 'mask_q', 0.340692 };
     fitseq{t}.extra_options = {  };
     t = t+1;
 end
 
 
+if( 0 )
+    fitseq{t}.name = 'psych func';
+    fitseq{t}.test_set = { 'nachmias' };
+    fitseq{t}.subset = { };
+    fitseq{t}.test_subset = { };
+    fitseq{t}.fit_params = { 'sensitivity_correction', -1 };
+    fitseq{t}.extra_options = { };
+    t = t+1;
+end
+
+if( 0 )
+  fitseq{t}.name = 'Updated CSF';
+  fitseq{t}.test_set = { 'csfla-2014' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = { };
+  fitseq{t}.fit_params = { 'sensitivity_correction', -1 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true }; 
+  t = t+1;
+end
+
+if( 0 )
+  fitseq{t}.name = 'Updated CSF, no MTF';
+  fitseq{t}.test_set = { 'csfla-2014' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = { };
+  fitseq{t}.fit_params = { 'sensitivity_correction', -1 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_mtf', false }; 
+  t = t+1;
+end
+
+if( 0 )
+  fitseq{t}.name = 'Updated CSF, CIE';
+  fitseq{t}.test_set = { 'csfla-2014' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = { };
+  fitseq{t}.fit_params = { 'sensitivity_correction', -1 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', true }; 
+  t = t+1;
+end
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );
