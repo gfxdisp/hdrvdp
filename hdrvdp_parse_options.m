@@ -233,11 +233,11 @@ switch( task )
         metric_par.psych_func_slope=log10(3.5);
         
         % Fitted on "complexfest", "csfflat", "foley"
-        % Calibration from 21/04/2020
-        metric_par.mask_self = 1.62751;
-        metric_par.mask_xo = 0.785815;
-        metric_par.mask_xn = 0.415767;
-        metric_par.mask_q = 0.288421;
+        % Calibration from 28/04/2020 (hdrvdp mtf)        
+        metric_par.mask_self = 1.52283;
+        metric_par.mask_xo = 0.741382;
+        metric_par.mask_xn = 1.13968;
+        metric_par.mask_q = 0.279353;
         
         metric_par.do_sprob_sum=false;
         metric_par.do_robust_pdet = false;
