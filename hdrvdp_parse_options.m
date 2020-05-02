@@ -247,7 +247,6 @@ switch( task )
     case 'civdm'
         % This is based on the side-by-side fit to the lpyr version of the
         % HDR-VDP
-        %        metric_par.sensitivity_correction = daly_peak_contrast_sens / 10.^-3.02526881866;
         metric_par.base_sensitivity_correction = -1; 
         metric_par.mask_self=-2.85377854165;
         metric_par.mask_xn=-5;
