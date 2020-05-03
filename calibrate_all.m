@@ -3015,14 +3015,48 @@ if( 0 )
   t = t+1;
 end
 
-if( 0 )
-  fitseq{t}.name = 'Updated CSF, CIE';
+if( 1 )
+  fitseq{t}.name = 'local adapt';
   fitseq{t}.test_set = { 'csfla-2014' };
   fitseq{t}.subset = { };
   fitseq{t}.test_subset = { };
-  fitseq{t}.fit_params = { 'sensitivity_correction', -1 };
-  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'do_cie_glare', true }; 
+  fitseq{t}.fit_params = { 'sensitivity_correction', 0 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true }; 
   t = t+1;
 end
+
+if( 1 )
+  fitseq{t}.name = 'local adapt cie';
+  fitseq{t}.test_set = { 'csfla-2014' };
+  fitseq{t}.subset = { };
+  fitseq{t}.test_subset = { };
+  fitseq{t}.fit_params = { 'sensitivity_correction', 0 };
+  fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'mtf', 'cie' }; 
+  t = t+1;
+end
+
+
+if( 1 )
+fitseq{t}.name = 'mask fit local adapt';
+fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
+fitseq{t}.subset = {  };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { '*sensitivity_correction', [ 0 0 0 ], ...
+    'mask_self', 1.52283, 'mask_xo', 0.741382, 'mask_xn', 1.13968, 'mask_q', 0.279353 };
+fitseq{t}.extra_options = {  };
+t = t+1;
+end
+
+if( 1 )
+fitseq{t}.name = 'mask fit local adapt cie';
+fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
+fitseq{t}.subset = {  };
+fitseq{t}.test_subset = {  };
+fitseq{t}.fit_params = { '*sensitivity_correction', [ 0 0 0 ], ...
+    'mask_self', 1.52283, 'mask_xo', 0.741382, 'mask_xn', 1.13968, 'mask_q', 0.279353 };
+fitseq{t}.extra_options = { 'mtf', 'cie'  };
+t = t+1;
+end
+
 
 calibrate_metric( @hdrvdp_test_wrapper, fitseq, fit_global );
