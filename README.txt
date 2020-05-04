@@ -12,7 +12,8 @@ http://hdrvdp.sourceforge.net/
 The current version number and the list of changes can be found in the
 ChangeLog.txt.
 
------------------------------------------------------------------
+# Installation
+
 To install the metric just add the hdrvdp directory to the matlab path. 
 
 HDR-VDP requres matlabPyrTools (http://www.cns.nyu.edu/~lcv/software.html).
@@ -22,14 +23,16 @@ the path, the metric may fail, as HDR-VDP-3 requires a patched version of
 that toolbox. 
 
 
------------------------------------------------------------------
+# Using the metric
+
 To run the metric:
 
 Check "examples" folder. 
 
 Please consult also the documentation for hdrvdp3.m before running the metric. 
 
------------------------------------------------------------------
+# References
+
 Citations:
 
 If you find this metric useful, please cite the paper:

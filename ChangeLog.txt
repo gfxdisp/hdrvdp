@@ -4,6 +4,7 @@
    * "peak_sensitivity" replaced with more intuitive "sensitivity_correction". 
    * Added 'mtf' option to select model of glare (or disable it)
    * Added 'age' option to select an age of the participant. Age-related changes are now switched on by default. 
+   * Added a simple model of local adaptation based on the SIGGRAPG 2015 paper (see utils/hdrvdp_local_adapt.m)
 
 (internal) HDR-VDP 3.0.5
    * The detection of low frequencies is now based on the dominant frequency 

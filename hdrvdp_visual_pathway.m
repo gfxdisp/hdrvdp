@@ -180,8 +180,7 @@ end
 % Adapting luminance
 % =================================
 
-L_adapt = R_LMSR(:,:,1) + R_LMSR(:,:,2);
-
+L_adapt = hdrvdp_local_adapt( R_LMSR(:,:,1) + R_LMSR(:,:,2), metric_par.pix_per_deg );
 
 % =================================
 % Age related pupil contraction at low luminance

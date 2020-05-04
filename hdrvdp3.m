@@ -569,13 +569,16 @@ for b = 1:B_T.band_count()
             k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
             k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
             
+            
+            do_mask_xn = (metric_par.mask_xn>-10); % skip if the effect is too weak
+            
             self_mask = mutual_masking( b, o );
             
             mask_xn = zeros( size( self_mask ) );
-            if( b > 1 )
+            if( b > 1 && do_mask_xn)
                 mask_xn = max( imresize( mutual_masking( b-1, o ), size( self_mask ) ), 0 );
             end
-            if( b < (B_T.band_count()-1) )
+            if( b < (B_T.band_count()-1) && do_mask_xn )
                 mask_xn = mask_xn + max( imresize( mutual_masking( b+1, o ), size( self_mask ) ), 0 );
             end
             
