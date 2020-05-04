@@ -3020,7 +3020,7 @@ if( 1 )
   fitseq{t}.test_set = { 'csfla-2014' };
   fitseq{t}.subset = { };
   fitseq{t}.test_subset = { };
-  fitseq{t}.fit_params = { 'sensitivity_correction', 0 };
+  fitseq{t}.fit_params = { 'sensitivity_correction', 0.2 };
   fitseq{t}.extra_options = { 'disable_lowvals_warning', true }; 
   t = t+1;
 end
@@ -3030,13 +3030,13 @@ if( 1 )
   fitseq{t}.test_set = { 'csfla-2014' };
   fitseq{t}.subset = { };
   fitseq{t}.test_subset = { };
-  fitseq{t}.fit_params = { 'sensitivity_correction', 0 };
+  fitseq{t}.fit_params = { 'sensitivity_correction', 0.2 };
   fitseq{t}.extra_options = { 'disable_lowvals_warning', true, 'mtf', 'cie' }; 
   t = t+1;
 end
 
 
-if( 1 )
+if( 0 )
 fitseq{t}.name = 'mask fit local adapt';
 fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
 fitseq{t}.subset = {  };
@@ -3047,7 +3047,7 @@ fitseq{t}.extra_options = {  };
 t = t+1;
 end
 
-if( 1 )
+if( 0 )
 fitseq{t}.name = 'mask fit local adapt cie';
 fitseq{t}.test_set = { 'complexfest', 'csfflat', 'foley' };
 fitseq{t}.subset = {  };
