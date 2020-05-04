@@ -9,7 +9,8 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %     'flicker' - the comparison of two images shown in the same place and
 %                 swapped every 0.5 second.
 %     'detection' - detection of a single difference in
-%                 multiple-alternative-forced-choice task.
+%                 multiple-alternative-forced-choice task (the same task as 
+%                 in HDR-VDP-2).
 %     'quality' - prediction of image quality
 %     'civdm' - contrast invariant visual difference metric that can compare LDR
 %               and HDR images. See CIVDM section below.
