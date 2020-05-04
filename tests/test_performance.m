@@ -1,19 +1,22 @@
-% test metric performance
+% test metric performance - run a few times for a reliable measure
 
-%test = pfs_read_luminance( 'threshold_stimuli/hex_patterns/stimuli/t_12.exr' );
-%reference = pfs_read_luminance( 'threshold_stimuli/hex_patterns/stimuli/r_12.exr' );
+sz = [1024 1024]; % Image size
 
-%test = pfs_read_luminance( 'threshold_stimuli/rovamo/stimuli/t_34.exr' );
-%reference = pfs_read_luminance( 'threshold_stimuli/rovamo/stimuli/r_34.exr' );
+% The reference image is a luminance gradient from 0.1 to 1000 cd/m^2
+reference = logspace( log10(0.1), log10(1000), sz(1) )' * ones( 1, sz(2) );
 
-test = pfs_read_luminance( '../threshold_stimuli/nachmias/stimuli/t_08.exr' );
-reference = pfs_read_luminance( '../threshold_stimuli/nachmias/stimuli/ref.exr' );
+% The test image is the reference image with added relative (multiplicative)
+% noise. 
+noise_contrast = 0.05;
+test = reference .* (1 + (rand( sz )-0.5)*2*noise_contrast);
+
+% Find the angular resolution in pixels per visual degree:
+% 24" HD monitor seen from 0.5 meters
+ppd = hdrvdp_pix_per_deg( 30, [1920 1080], 0.5 );
 
 tic
 
-options = { 'psych_func_slope', 0.5441 }; %{ 'no_masking', 'true' };
-
-res = hdrvdp3( 'detection', test, reference, 'luminance', 64, options );
+res = hdrvdp3( 'detection', test, reference, 'luminance', ppd, options );
 
 toc
 
