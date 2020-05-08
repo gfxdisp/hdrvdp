@@ -1,6 +1,10 @@
 % A simple example how to run HDR-VDP to detect noise in a luminance
 % gradient.
 
+if ~exist( 'hdrvdp3', 'file' )
+    addpath( fullfile( pwd, '..') );
+end
+
 % The reference image is a luminance gradient from 0.1 to 1000 cd/m^2
 reference = logspace( log10(0.1), log10(1000), 512 )' * ones( 1, 512 );
 
@@ -16,8 +20,8 @@ ppd = hdrvdp_pix_per_deg( 30, [1920 1200], 0.5 );
 % Find the detection threshold for two images shown side by size. The
 % images are shown on the background of 13 cd/m^2. Note that "test" and 
 % "reference" images contain absolute luminance in cd/m^2 (nit). 
-%res = hdrvdp3( 'side-by-side', test, reference, 'luminance', ppd, { 'surround', 13 } );
-res = hdrvdp3( 'detection', test, reference, 'luminance', ppd, { 'surround', 13, 'sensitivity_correction', 0.1, 'mtf', 'cie', 'age', 80 } );
+res = hdrvdp3( 'side-by-side', test, reference, 'luminance', ppd, { 'surround', 13 } );
+%res = hdrvdp3( 'detection', test, reference, 'luminance', ppd, { 'surround', 13, 'sensitivity_correction', 0.1, 'mtf', 'cie', 'age', 80 } );
 
 clf;
 

@@ -179,18 +179,21 @@ metric_par.csf_sr = [1.1732 1.32 1.095 0.5547 2.9899 1.8]; % rod sensitivity fun
 
 switch( task )
     case { 'side-by-side', 'sbs' }
-        % Fitted to all datasets using the updated likelihood functions (06/01/2020)
-        % This is a refit after changing spectrap processing pipeline
-        % test_results/marking_2018_hdrvdp_all-4-stdout
-        metric_par.base_sensitivity_correction = -1; 
-        metric_par.mask_self=1.26828328294;
-        metric_par.mask_xn=-0.840107426263;
-        metric_par.mask_xo=-5;
-        metric_par.mask_p=0.527916941787;
+        % Fitted to all datasets using after all updates in HDR-VDP-3.0.6 (08/05/2020)
+        % test_results/marking_hdrvdp_all_det_pars_strict-stdout
+                
+        metric_par.base_sensitivity_correction = -0.0591; 
+        metric_par.mask_self=1.35710314938;
+        metric_par.mask_xn=-50;
+        metric_par.mask_xo=1.23117524266;
+        metric_par.mask_q=0.129948514784;
+        
+        metric_par.mask_p=0.3424;
         metric_par.do_sprob_sum=true;
-        metric_par.mask_q=0.16864338698;
-        metric_par.psych_func_slope=0.346080732562;
-        metric_par.si_sigma=-0.465945860567;
+        metric_par.psych_func_slope=0.5441;
+        
+        metric_par.si_sigma=-0.502806518922;
+        
         metric_par.do_robust_pdet = true;
         metric_par.do_spatial_total_pooling = false;
         
