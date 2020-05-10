@@ -196,6 +196,25 @@ switch( task )
         
         metric_par.do_robust_pdet = true;
         metric_par.do_spatial_total_pooling = false;
+
+    case 'flicker'
+        % Fitted to compression_flicker dataset  (10/05/2020)
+        % test_results/marking_flicker_peak_mask-all-stdout                
+        
+        metric_par.base_sensitivity_correction = 0.14178269059; 
+        metric_par.mask_self=1.02012293597;
+        metric_par.mask_xn=-50;
+        metric_par.mask_xo=0.379489512477;
+        metric_par.mask_q=0.188863410807;
+        
+        metric_par.mask_p=0.3424;      
+        metric_par.do_sprob_sum=true;
+        metric_par.psych_func_slope=0.544281248364;
+        
+        metric_par.si_sigma=-0.506439499577;
+        
+        metric_par.do_robust_pdet = true;
+        metric_par.do_spatial_total_pooling = false;
         
     case { 'quality' }
         % Fitted to all datasets using the updated likelihood functions (20/01/2018)
@@ -212,21 +231,6 @@ switch( task )
         metric_par.do_robust_pdet = true;
         metric_par.do_spatial_total_pooling = false;
         
-    case 'flicker'
-        % Fitted to compression_flicker dataset  (06/01/2020)
-        % This is a refit after changing spectrap processing pipeline
-        % test_results/marking_flicker_peak_mask-1-stdout
-        metric_par.base_sensitivity_correction = -1; 
-        metric_par.mask_self=1.09069351109;
-        metric_par.mask_xn=-1.85831702383;
-        metric_par.mask_xo=-5;
-        metric_par.mask_p=0.487386230293;
-        metric_par.do_sprob_sum=true;
-        metric_par.mask_q=0.361826267199;
-        metric_par.psych_func_slope=0.337677803715;
-        metric_par.si_sigma=-0.495237472204;
-        metric_par.do_robust_pdet = true;
-        metric_par.do_spatial_total_pooling = false;
         
     case 'detection'
         metric_par.base_sensitivity_correction = -1; %daly_peak_contrast_sens / 10.^-1.3;
