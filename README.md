@@ -27,6 +27,8 @@ Compared to version 2.2.2 of the metric, the current version contains the follow
 * The metric now accounts for the age-related effects, as described in [2]
 * The metric includes a model of local adaptation from [3]
 * The tasks `side-by-side` and `flicker` have been calibrated on large datasets from [4] and [5].
+* The task `quality` has been recalibrated using a new UPIQ dataset with other 4000 SDR and HDR images, all scaled in JOD units. 
+* Added multiple examples in the `examples` folder
 * The code has been re-organized and tested to run on a recent version of Matlab (2019a)
 
 # Installation
@@ -43,9 +45,9 @@ that toolbox.
 
 To run the metric:
 
-Check the "examples" folder. 
+Please check the "examples" folder and consult also the documentation for hdrvdp3.m before running the metric. 
 
-Please consult also the documentation for hdrvdp3.m before running the metric. 
+The metric accounts for many more factors than typical image quality metrics, such as PSNR or SSIM. Because of that, the metric requires fairly precise specification of viewing conditions: display resolution, viewing distance, display peak brightness. HDR images must be provided in the absolute photometric units (cd/m^2) to account for the screen brightness. If those paramaters are not set correctly, the predictions are likely to be inaccurate. 
 
 # References
 
@@ -89,6 +91,14 @@ and
 Predicting Visible Image Differences Under Varying Display Brightness and Viewing Distance. 
 2019 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 5429–5437. 
 https://doi.org/10.1109/CVPR.2019.00558
+
+
+The task `quality` has been calibrated on a new UPIQ dataset (publication in review), which has been scaled using the methods from: 
+
+[6] Perez-Ortiz, M., Mikhailiuk, A., Zerman, E., Hulusic, V., Valenzise, G., & Mantiuk, R. K. (2019). 
+From pairwise comparisons and rating to a unified quality scale. 
+IEEE Transactions on Image Processing, 1–1. 
+https://doi.org/10.1109/tip.2019.2936103
 
 
 # Help and contact

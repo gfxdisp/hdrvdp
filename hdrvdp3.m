@@ -11,7 +11,7 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %     'detection' - detection of a single difference in
 %                 multiple-alternative-forced-choice task (the same task as 
 %                 in HDR-VDP-2).
-%     'quality' - prediction of image quality
+%     'quality' - prediction of image quality (Q and Q_JOD)
 %     'civdm' - contrast invariant visual difference metric that can compare LDR
 %               and HDR images. See CIVDM section below.
 %
@@ -30,9 +30,15 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %           corresponds to the detection threshold (P_det=0.5).
 %   C_max - maximum threshold normalized contrast, so that C_max=1
 %           corresponds to the detection threshold (P_det=0.5).
-%   Q     - Quality correlate, which is 100 for the best quality and gets
+%   Q     - Quality correlate, which is 10 for the best quality and gets
 %           lower for lower quality. Q can be negative in case of very large
 %           differences.
+%   Q_JOD - Quality correlate in the units of Just Objectionable
+%           Differences. 1 JOD means that 75% of observers will select
+%           reference image over a test image in a
+%           2-alternative-forced-choice test. Refer to section IV.B of
+%           https://www.cl.cam.ac.uk/research/rainbow/projects/unified_quality_scale/perezortiz2019unified_quality_scale-large.pdf
+%           for the explanation of JOD units.
 %
 % Test and references images are matrices of size (height, width,
 % channel_count). If there is only one channel, it is assumed to be
@@ -183,7 +189,7 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 % HDR-VDP:
 %   'sensitivity_correction' - relative correction of the absolute
 %              sensitivity. Positive value (e.g. 0.2) will make the metric
-%              more sensitive, negative values, less sensitive. The fefault value
+%              more sensitive, negative values, less sensitive. The default value
 %              is 0. 
 %   'mask_p' - excitation of the visual contrast masking model
 %   'mask_q' - inhibition of the visual contrast masking model
@@ -506,7 +512,7 @@ end
 
 D_bands = B_T;
 
-Q = 0; % quality correlate
+Q_err = 0; % Error measure used for quality predictions
 
 % For each band
 for b = 1:B_T.band_count()
@@ -605,7 +611,6 @@ for b = 1:B_T.band_count()
         
         
         % Quality prediction
-        % test
         w_f = interp1( metric_par.quality_band_freq, metric_par.quality_band_w, ...
             clamp( band_freq(b), metric_par.quality_band_freq(end), metric_par.quality_band_freq(1) ) );
         epsilon = 1e-12;
@@ -616,7 +621,8 @@ for b = 1:B_T.band_count()
         diff_mask_b = imresize( double(diff_mask), size( D ) );
         D_p = D .* diff_mask_b;
         
-        Q = Q + (log( rmse( D_p ) + epsilon )-log(epsilon)) * w_f;
+        % Per-band error used for quality predictions
+        Q_err = Q_err + minkowski_sum( D_p(:), 0.8 )/B_T.band_count();
         
         if( metric_par.do_quality_raw_data )
             qres = quality_pred_band( qres, D_p, b, o );
@@ -675,10 +681,14 @@ end
 
 
 res.C_map = S_map;
-res.Q = 100-Q;
 
-% This MOS fitting did not work very well, disabled for now
-%res.Q_MOS = 100 / (1+exp(metric_par.quality_logistic_q1*(Q+metric_par.quality_logistic_q2)));
+quality_floor = -4; % The minimum difference to consider in the log domain
+max_q = 10; % The maximum quality value
+res.Q = max_q+quality_floor-log(exp(quality_floor)+Q_err);
+
+% Mapping the quality correlate to approximate JODs
+jod_pars = [0.5236 1.2896];
+res.Q_JOD = 10-jod_pars(1)*max(10-res.Q,0).^jod_pars(2);
 
 if( metric_par.do_civdm )
     res.civdm = civdm( B_T, L_adapt_test, B_R, L_adapt_reference, CSF, metric_par );
@@ -716,12 +726,6 @@ end
 
 function y = sign_pow( x, e )
 y = sign(x) .* abs(x).^e;
-end
-
-function d = rmse( X )
-
-d = sqrt(sum(X(:).^2))/numel(X);
-
 end
 
 function L = display_model( V, gamma, peak, black_level )
@@ -918,3 +922,10 @@ else
 end
 
 end
+
+function d = minkowski_sum( X, p )
+
+ d = sum( abs(X).^p / numel(X) ).^(1/p);
+ 
+end
+
