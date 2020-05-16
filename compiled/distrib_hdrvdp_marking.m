@@ -146,7 +146,7 @@ while( true )
             if( length(im_sz) == 2 || im_sz(3) == 1 )
                 local_opt.color_encoding = 'luminance';
             else
-                local_opt.color_encoding = 'rgb-bt.709';
+                local_opt.color_encoding = 'rgb-native';
             end
             
             tic;

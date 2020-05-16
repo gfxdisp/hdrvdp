@@ -43,7 +43,8 @@ $MCC ${dest}.m \
     -a for_each_test.m \
     -a ${hdrvdp_dir}/data/emission_spectra_ccfl-lcd.csv \
     -a ${hdrvdp_dir}/data/emission_spectra_crt.csv \
-    -a ${hdrvdp_dir}/data/emission_spectra_led-lcd.csv \
+    -a ${hdrvdp_dir}/data/emission_spectra_led-lcd-wcg.csv \
+    -a ${hdrvdp_dir}/data/emission_spectra_led-lcd-srgb.csv \
     -a ${hdrvdp_dir}/data/emission_spectra_oled.csv \
     -a ${hdrvdp_dir}/data/d65.csv \
     -a ${hdrvdp_dir}/data/ciexyz31.csv \

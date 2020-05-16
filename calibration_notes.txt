@@ -2664,3 +2664,163 @@ For flicker:
 ./test_marking_config.sh job_config_marking_flicker_peak_mask.txt
 
 Final settings { 'peak_sensitivity', 3.38024128436 ,  'mask_self', 1.155977188 ,  'mask_xn', 0.5214869171 ,  'mask_p', 0.456012140033 ,  'mask_q', 0.233989262609 }
+
+=========================
+HDR-VDP-3.0.6 (new CSF, aging, local_adapt)
+=========================
+
+
+
+[ 29350s]    INFO opentuner.search.plugin.DisplayPlugin: tests=41, best #772, cost time=64.9046, found by UniformGreedyMutation
+Final settings { 'sensitivity_correction', 0.377566743628 ,  'mask_self', -0.653631936121 ,  'mask_xn', 0.0197632671589 ,  'mask_p', -0.18055591553 ,  'mask_q', -0.633171448119 ,  'psych_func_slope', 0.0427026648352 ,  'si_sigma', -0.780789288178 }
+Collector - average time to pass messages: 0.00374089307325 secondsDistributor - average time to pass messages: 0.0103478552335 seconds
+
+
+Contrast fitting error = 9.04811844379
+Mean error all = 0.143912631929
+Mean error train = 0.143912631929
+Mean error test = 0.143912631929
+Time ratio (wait:io:computing) = (71.7:0.756:27.6)
+Time in seconds (wait:io:computing) = (21890.7:230.969:8412.33)
+Closing matlab worker
+Time ratio (wait:io:computing) = (71.8Time ratio (wait:io:computing) = (71.8:0.751:27.4:0.756:27.4)
+)
+Time in seconds (wait:io:computing) = (21933.4Time in seconds (wait:io:computing) = (21939.4:229.489:230.924:8370.49:8370.69)
+)
+Time ratio (wait:io:computing) = (72:0.746:27.2)
+Time in seconds (wait:io:computing) = (21988:227.938:8318.84)
+.Collector thread finished. Wait time = 99.9928670678%; work time = 0.00713293215622%
+ Distributor thread finished. Waiting for workers = 99.2116191094%; waiting for queue = 0.779254986706%; work time = 0.00912590391463%
+
+-----  job_config_marking_hdrvdp_all_det_pars.txt
+Use the parameters that are close to those of the detection model
+
+[ 29846s]    INFO opentuner.search.plugin.DisplayPlugin: tests=42, best #861, cost time=82.6649, found by UniformGreedyMutation
+
+Final settings { 'sensitivity_correction', -0.430190069398 ,  'mask_self', 1.20450470496 ,  'mask_xn', -2.44070180709 ,  'mask_xo', 0.389237106059 ,  'mask_q', 0.346127856494 ,  'psych_func_slope', -0.134919196797 ,  'si_sigma', -0.914859682052 }
+Collector - average time to pass messages: 0.0311185874539 secondsDistributor - average time to pass messages: 0.0128899976275 seconds
+
+Contrast fitting error = 9.9772243392
+Mean error all = 0.183292505543
+Mean error train = 0.183292505543
+Mean error test = 0.183292505543
+Time ratio (wait:io:computing) = (70.8:Time ratio (wait:io:computing) = (70.5:0.941:28.5)
+0.958:28.3)
+Time ratio (wait:io:computing) = (70.5:0.957:28.5)
+Time in seconds (wait:io:computing) = (21858.1:296.598:8836.46)
+Closing matlab worker
+Time ratio (wait:io:computing) = (70.8:0.945:28.2)
+Time in seconds (wait:io:computing) = (21949:292.736:8749.48)
+Closing matlab worker
+.Collector thread finished. Wait time = 99.9944255911%; work time = 0.00557440889971%
+Distributor thread finished. Waiting for workers = 99.1816587356%; waiting for queue = 0.808401054221%; work time = 0.00994021015988%
+
+-----------  job_config_marking_hdrvdp_all_det_pars_strict.txt
+Narrow down the parameter range, fix mask_p, running on iron
+
+
+[ 10907s]    INFO opentuner.search.plugin.DisplayPlugin: tests=63, best #134, cost time=57.1789, found by UniformGreedyMutation
+Final settings { 'sensitivity_correction', 0.996571777213 ,  'mask_self', 1.35288553309 ,  'mask_xn', -4.4876363657 ,  'mask_xo', 0.775502298608 ,  'mask_q', 0.206218735327 ,  'si_sigma', -0.602400929434 }
+
+Contrast fitting error = 8.61438283111
+Mean error all = 0.126782503326
+Mean error train = 0.126782503326
+Mean error test = 0.126782503326
+
+Time ratio (wait:io:computing) = (40.4:2.24:57.4)
+
+
+.Collector thread finished. Wait time = 99.9016161212%; work time = 0.0983838787734%
+Distributor thread finished. Waiting for workers = 95.6838986476%; waiting for queue = 4.09506434912%; work time = 0.221037003253%
+
+------------   job_config_marking_hdrvdp_all_det_pars_strict.txt
+Once again, but psych_func_slope=0.5441 is fixed thus time. More time for optimization. 
+
+[ 28910s]    INFO opentuner.search.plugin.DisplayPlugin: tests=152, best #280, cost time=54.6146, found by NormalGreedyMutation
+Final settings { 'sensitivity_correction', 0.940871507796 ,  'mask_self', 1.35710314938 ,  'mask_xo', 1.23117524266 ,  'mask_q', 0.129948514784 ,  'si_sigma', -0.502806518922 }
+
+Contrast fitting error = 8.36150929184
+Mean error all = 0.121096620843
+Mean error train = 0.121096620843
+Mean error test = 0.121096620843
+
+-----------  test_results/marking_hdrvdp_all_det_pars_pfslope-stdout
+
+[ 28946s]    INFO opentuner.search.plugin.DisplayPlugin: tests=139, best #477, cost time=52.3590, found by NormalGre
+edyMutation
+Final settings { 'sensitivity_correction', 1.05183336905 ,  'mask_self', 1.34667628403 ,  'mask_xo', 0.391591276031
+,  'mask_q', 0.120849659023 ,  'si_sigma', -0.504356031092 ,  'psych_func_slope', 0.364057085642 }
+
+
+-----------  test_results/marking_flicker_peak_mask-?-stdout
+This one was accidentally run on the entire side-by-side dataset
+
+== test_results/marking_flicker_peak_mask-1-final.pk:
+== test_results/marking_flicker_peak_mask-1-fit-error.txt:
+== test_results/marking_flicker_peak_mask-1-fits.txt:
+== test_results/marking_flicker_peak_mask-1-samples.csv:
+== test_results/marking_flicker_peak_mask-1-stdout:
+Final settings { 'sensitivity_correction', 0.835285094217 ,  'mask_self', 1.07066356882 ,  'mask_xo', 1.27558282092 ,  'mask_q', 0.158559127589 ,  'si_sigma', -0.501028258856 ,  'psych_func_slope', 0.349729140707 }
+Contrast fitting error = 8.33766963375
+Mean error all = 0.113037201774
+Mean error train = 0.113037201774
+Mean error test = 0.113037201774
+== test_results/marking_flicker_peak_mask-2-final.pk:
+== test_results/marking_flicker_peak_mask-2-fit-error.txt:
+== test_results/marking_flicker_peak_mask-2-fits.txt:
+== test_results/marking_flicker_peak_mask-2-samples.csv:
+== test_results/marking_flicker_peak_mask-2-stdout:
+Final settings { 'sensitivity_correction', 1.5867874838 ,  'mask_self', 2.04871542792 ,  'mask_xo', 1.11252910575 ,  'mask_q', 0.112999189599 ,  'si_sigma', -0.505352522412 ,  'psych_func_slope', 0.369561311732 }
+Contrast fitting error = 8.45764111475
+Mean error all = 0.134930204082
+Mean error train = 0.134930204082
+Mean error test = 0.134930204082
+== test_results/marking_flicker_peak_mask-3-final.pk:
+== test_results/marking_flicker_peak_mask-3-fit-error.txt:
+== test_results/marking_flicker_peak_mask-3-fits.txt:
+== test_results/marking_flicker_peak_mask-3-samples.csv:
+== test_results/marking_flicker_peak_mask-3-stdout:
+Final settings { 'sensitivity_correction', 0.887469080623 ,  'mask_self', 1.03421994387 ,  'mask_xo', 0.869151175134 ,  'mask_q', 0.228022259874 ,  'si_sigma', -0.518335353243 ,  'psych_func_slope', 0.306226560482 }
+Contrast fitting error = 8.14379135224
+Mean error all = 0.117309173034
+Mean error train = 0.117309173034
+Mean error test = 0.117309173034
+== test_results/marking_flicker_peak_mask-4-final.pk:
+== test_results/marking_flicker_peak_mask-4-fit-error.txt:
+== test_results/marking_flicker_peak_mask-4-fits.txt:
+== test_results/marking_flicker_peak_mask-4-samples.csv:
+== test_results/marking_flicker_peak_mask-4-stdout:
+Final settings { 'sensitivity_correction', 0.833254685661 ,  'mask_self', 1.00717250394 ,  'mask_xo', 1.27723547431 ,  'mask_q', 0.277753190806 ,  'si_sigma', -0.507141881476 ,  'psych_func_slope', 0.299834432649 }
+Contrast fitting error = 8.62367536897
+Mean error all = 0.115212612472
+Mean error train = 0.115212612472
+Mean error test = 0.115212612472
+== test_results/marking_flicker_peak_mask-5-final.pk:
+== test_results/marking_flicker_peak_mask-5-fit-error.txt:
+== test_results/marking_flicker_peak_mask-5-fits.txt:
+== test_results/marking_flicker_peak_mask-5-samples.csv:
+== test_results/marking_flicker_peak_mask-5-stdout:
+Final settings { 'sensitivity_correction', 1.16599924428 ,  'mask_self', 1.36137722544 ,  'mask_xo', 0.0937566856084 ,  'mask_q', 0.144919129687 ,  'si_sigma', -0.537121426096 ,  'psych_func_slope', 0.372060228976 }
+Contrast fitting error = 8.66913636081
+Mean error all = 0.138131074661
+Mean error train = 0.138131074661
+Mean error test = 0.138131074661
+
+
+
+----------  test_results/marking_flicker_peak_mask-all-stdout
+This one was sure run only on the compression_flicker dataset
+
+It is surpising that psych_func_slope=0.544281248364 which is very close to log10(3.5)
+
+[ 20034s]    INFO opentuner.search.plugin.DisplayPlugin: tests=705, best #1354, cost time=4.0407, found by NormalGreedyMutation
+
+Final settings { 'sensitivity_correction', 1.14178269059 ,  'mask_self', 1.02012293597 ,  'mask\
+_xo', 0.379489512477 ,  'mask_q', 0.188863410807 ,  'si_sigma', -0.506439499577 ,  'psych_func_\
+slope', 0.544281248364 }
+Mean time in seconds (wait:io:computing) = (4.35493:0.165182:3.8136)
+Contrast fitting error = 6.28731331481
+Mean error all = 0.0569108450704
+Mean error train = 0.0569108450704
+Mean error test = 0.0569108450704
+
