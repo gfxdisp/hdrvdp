@@ -5,23 +5,20 @@ This repository contains Matlab code of the HDR-VDP-3 - a visual
 difference predictor for high dynamic range images. This is the
 successor of the original HDR-VDP and HDR-VDP-2.
 
-Always check for the latest release of the metric at:
+The previous version of the metric (version 2.2.2) can be found at http://hdrvdp.sourceforge.net/
 
-http://hdrvdp.sourceforge.net/
-
-The current version number and the list of changes can be found in the
-ChangeLog.txt.
+The current version number and the list of changes can be found in the ChangeLog.txt.
 
 # Changes 
 
 Compared to version 2.2.2 of the metric, the current version contains the following major changes:
 
-* HDR-VDP-3 now requires an additional parameter `task`: 
- * `side-by-side` - side-by-side comparison of two images
- * `flicker` - the comparison of two images shown in the same place and swapped every 0.5 second
- * `detection` - detection of a single difference in a multiple-alternative-forced-choice task (the same task as in HDR-VDP-2)
- * `quality` - prediction of image quality
- * `civdm` - contrast invariant visual difference metric that can compare LDR and HDR images
+* HDR-VDP-3 now requires an additional parameter `task` which controls the type of image comparison: 
+  * `side-by-side` - side-by-side comparison of two images
+  * `flicker` - the comparison of two images shown in the same place and swapped every 0.5 second
+  * `detection` - detection of a single difference in a multiple-alternative-forced-choice task (the same task as in HDR-VDP-2)
+  * `quality` - prediction of image quality
+  * `civdm` - contrast invariant visual difference metric that can compare LDR and HDR images
 * CSF function has been refitted to a newer data (from 2014)
 * MTF can be disabled or switched to the CIE99 Glare Spread Function
 * The metric now accounts for the age-related effects, as described in [2]
