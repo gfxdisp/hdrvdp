@@ -97,6 +97,9 @@ From pairwise comparisons and rating to a unified quality scale.
 IEEE Transactions on Image Processing, 1–1. 
 https://doi.org/10.1109/tip.2019.2936103
 
+# Calibration reports
+
+The key feature of HDR-VDP is that it is calibrated and tested agains a large number of datasets. The peformance of the metric for the "detection" task can be checked at: https://gfxdisp.github.io/hdrvdp-reports/visibility_report/
 
 # Help and contact
 
