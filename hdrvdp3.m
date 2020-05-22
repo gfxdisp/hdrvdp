@@ -153,7 +153,7 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %       performance. For details, refer to the paper:
 %          Mantiuk, R. K., & Ramponi, G. (2018). Age-dependent predictor of 
 %          visibility in complex scenes. Journal of the Society for 
-%          Information Display, 1–21. https://doi.org/10.1002/jsid.623
+%          Information Display, 1-21. https://doi.org/10.1002/jsid.623
 %       It is recommended to use 'cie' MTF with when simulating age-related
 %       effects. 
 %
@@ -524,10 +524,15 @@ for b = 1:B_T.band_count()
     
     % accumulate masking activity across orientations (cross-orientation
     % masking)
-    mask_xo = zeros( B_T.band_size(b,1) );
-    for o=1:B_T.orient_count(b)
+    do_mask_xo = (B_T.orient_count(b)>1); % No cross-orientation masking of only one band
+
+    if do_mask_xo
+      mask_xo = zeros( B_T.band_size(b,1) );
+      for o=1:B_T.orient_count(b)
         mask_xo = mask_xo + mutual_masking( b, o );
+      end
     end
+        
     
     log_La_rs = clamp( imresize(log_La,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
     
@@ -590,7 +595,11 @@ for b = 1:B_T.band_count()
             end
             
             % correct activity for this particular channel
-            band_mask_xo = max( mask_xo - self_mask, 0 );
+            if do_mask_xo
+              band_mask_xo = max( mask_xo - self_mask, 0 );
+            else
+              band_mask_xo = 0;
+            end
             
             N_mask = (k_mask_self*(abs(self_mask)).^q + ...
                 k_mask_xo*(abs(band_mask_xo)).^q + ...

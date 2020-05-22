@@ -179,20 +179,20 @@ metric_par.csf_sr = [1.1732 1.32 1.095 0.5547 2.9899 1.8]; % rod sensitivity fun
 
 switch( task )
     case { 'side-by-side', 'sbs' }
-        % Fitted to all datasets using after all updates in HDR-VDP-3.0.6 (08/05/2020)
-        % test_results/marking_hdrvdp_all_det_pars_strict-stdout
-                
-        metric_par.base_sensitivity_correction = -0.0591; 
-        metric_par.mask_self=1.35710314938;
-        metric_par.mask_xn=-50;
-        metric_par.mask_xo=1.23117524266;
-        metric_par.mask_q=0.129948514784;
+        % Fitted to LocVisVC (http://dx.doi.org/10.1109/CVPR.2019.00558) using after all updates in HDR-VDP-3.0.6 (22/05/2020)
+        % marking_hdrvdp_all_det_pars_pfslope-2
+      
+        metric_par.base_sensitivity_correction = 0.1199616757; 
+        metric_par.mask_self=1.08681480158;
+        metric_par.mask_xn=0.42490172689;
+        metric_par.mask_xo=-50;
+        metric_par.mask_q=0.212998901666;
         
         metric_par.mask_p=0.3424;
         metric_par.do_sprob_sum=true;
-        metric_par.psych_func_slope=0.5441;
+        metric_par.psych_func_slope=0.184851804987;
         
-        metric_par.si_sigma=-0.502806518922;
+        metric_par.si_sigma=-0.646525554974;
         
         metric_par.do_robust_pdet = true;
         metric_par.do_spatial_total_pooling = false;
@@ -218,7 +218,7 @@ switch( task )
         
     case { 'quality' }        
         % The same parameters as side-by-side
-        
+      
         metric_par.base_sensitivity_correction = -0.0591; 
         metric_par.mask_self=1.35710314938;
         metric_par.mask_xn=-50;

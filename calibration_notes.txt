@@ -2824,3 +2824,38 @@ Mean error all = 0.0569108450704
 Mean error train = 0.0569108450704
 Mean error test = 0.0569108450704
 
+---------- marking_hdrvdp_all_det_pars_pfslope-1-stdout
+
+Run again on /anfs/gfxdisp/visibility_datasets/LocVisVC and using xn rather than xo masking. The latter was ineffective for s-b-s. 
+
+
+== test_results/marking_hdrvdp_all_det_pars_pfslope-1-stdout:
+Final settings { 'sensitivity_correction', 0.156589852299 ,  'mask_self', 1.42955758249 ,  'mask_xn', 1.03869967267 ,  'mask_q', 0.14658365549 ,  'si_sigma', -1.55608019892 ,  'psych_func_slope', 0.157005748215 }
+Contrast fitting error = 9.95372401638
+Mean error all = 0.223983058462
+Mean error train = 0.223983058462
+Mean error test = 0.223983058462
+== test_results/marking_hdrvdp_all_det_pars_pfslope-2-stdout:
+Final settings { 'sensitivity_correction', 0.1199616757 ,  'mask_self', 1.08681480158 ,  'mask_xn', 0.42490172689 ,  'mask_q', 0.212998901666 ,  'si_sigma', -0.646525554974 ,  'psych_func_slope', 0.184851804987 }
+Contrast fitting error = 9.40086333085
+Mean error all = 0.213041001553
+Mean error train = 0.213041001553
+Mean error test = 0.213041001553
+== test_results/marking_hdrvdp_all_det_pars_pfslope-3-stdout:
+Final settings { 'sensitivity_correction', 0.168736375069 ,  'mask_self', 1.50768792941 ,  'mask_xn', 0.171878804606 ,  'mask_q', 0.108023298143 ,  'si_sigma', -0.550948258103 ,  'psych_func_slope', 0.340167288323 }
+Contrast fitting error = 9.69601751939
+Mean error all = 0.211019917665
+Mean error train = 0.211019917665
+Mean error test = 0.211019917665
+== test_results/marking_hdrvdp_all_det_pars_pfslope-4-stdout:
+Final settings { 'sensitivity_correction', 0.810676348074 ,  'mask_self', 2.1475383255 ,  'mask_xn', -0.464688662644 ,  'mask_q', 0.130153501718 ,  'si_sigma', -0.577852495916 ,  'psych_func_slope', 0.319077109765 }
+Contrast fitting error = 10.0002628255
+Mean error all = 0.240267452713
+Mean error train = 0.240267452713
+Mean error test = 0.240267452713
+== test_results/marking_hdrvdp_all_det_pars_pfslope-5-stdout:
+Final settings { 'sensitivity_correction', 0.125930731754 ,  'mask_self', 1.51281830274 ,  'mask_xn', -0.49031855651 ,  'mask_q', 0.117084527189 ,  'si_sigma', -0.853481552764 ,  'psych_func_slope', 0.189931776268 }
+Contrast fitting error = 9.77577157571
+Mean error all = 0.23020978582
+Mean error train = 0.23020978582
+Mean error test = 0.23020978582
