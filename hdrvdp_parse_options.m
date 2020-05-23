@@ -198,27 +198,40 @@ switch( task )
         metric_par.do_spatial_total_pooling = false;
 
     case 'flicker'
-        % Fitted to compression_flicker dataset  (10/05/2020)
+        % Fitted to compression_flicker dataset  (23/05/2020)
         % test_results/marking_flicker_peak_mask-all-stdout                
-        
-        metric_par.base_sensitivity_correction = 0.14178269059; 
-        metric_par.mask_self=1.02012293597;
-        metric_par.mask_xn=-50;
-        metric_par.mask_xo=0.379489512477;
-        metric_par.mask_q=0.188863410807;
+      
+        metric_par.base_sensitivity_correction = 0.359225308021; 
+        metric_par.mask_self=1.48041073222;
+        metric_par.mask_xn=0.00886149078207;
+        metric_par.mask_xo=-50;
+        metric_par.mask_q=0.11339123107;
         
         metric_par.mask_p=0.3424;      
         metric_par.do_sprob_sum=true;
-        metric_par.psych_func_slope=0.544281248364;
+        metric_par.psych_func_slope=0.591472024776;
         
-        metric_par.si_sigma=-0.506439499577;
+        metric_par.si_sigma=-0.511779476487;
         
         metric_par.do_robust_pdet = true;
         metric_par.do_spatial_total_pooling = false;
         
     case { 'quality' }        
         % The same parameters as side-by-side
-      
+
+        metric_par.base_sensitivity_correction = 0.1199616757; 
+        metric_par.mask_self=1.08681480158;
+        metric_par.mask_xn=0.42490172689;
+        metric_par.mask_xo=-50;
+        metric_par.mask_q=0.212998901666;
+        
+        metric_par.mask_p=0.3424;
+        metric_par.do_sprob_sum=true;
+        metric_par.psych_func_slope=0.184851804987;
+        
+        metric_par.si_sigma=-0.646525554974;
+
+        if 0 % Old fit
         metric_par.base_sensitivity_correction = -0.0591; 
         metric_par.mask_self=1.35710314938;
         metric_par.mask_xn=-50;
@@ -230,6 +243,7 @@ switch( task )
         metric_par.psych_func_slope=0.5441;
         
         metric_par.si_sigma=-0.502806518922;
+        end
         
         metric_par.do_robust_pdet = true;
         metric_par.do_spatial_total_pooling = false;                

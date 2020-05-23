@@ -2859,3 +2859,11 @@ Contrast fitting error = 9.77577157571
 Mean error all = 0.23020978582
 Mean error train = 0.23020978582
 Mean error test = 0.23020978582
+
+
+== test_results/marking_flicker_peak_mask-stdout:
+Final settings { 'sensitivity_correction', 0.359225308021 ,  'mask_self', 1.48041073222 ,  'mask_xn', 0.00886149078207 ,  'mask_q', 0.11339123107 ,  'si_sigma', -0.511779476487 ,  'psych_func_slope', 0.591472024776 }
+Contrast fitting error = 7.16805327267
+Mean error all = 0.0729411408451
+Mean error train = 0.0729411408451
+Mean error test = 0.0729411408451
