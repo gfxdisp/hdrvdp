@@ -180,19 +180,19 @@ metric_par.csf_sr = [1.1732 1.32 1.095 0.5547 2.9899 1.8]; % rod sensitivity fun
 switch( task )
     case { 'side-by-side', 'sbs' }
         % Fitted to LocVisVC (http://dx.doi.org/10.1109/CVPR.2019.00558) using after all updates in HDR-VDP-3.0.6 (22/05/2020)
-        % marking_hdrvdp_all_det_pars_pfslope-2
-      
-        metric_par.base_sensitivity_correction = 0.1199616757; 
-        metric_par.mask_self=1.08681480158;
-        metric_par.mask_xn=0.42490172689;
+        % marking_hdrvdp_all_det_pars_pfslope-3
+        
+        metric_par.base_sensitivity_correction = 0.168736375069-0.0591;
+        metric_par.mask_self=1.50768792941;
+        metric_par.mask_xn=0.171878804606;
         metric_par.mask_xo=-50;
-        metric_par.mask_q=0.212998901666;
+        metric_par.mask_q=0.108023298143;
         
         metric_par.mask_p=0.3424;
         metric_par.do_sprob_sum=true;
-        metric_par.psych_func_slope=0.184851804987;
+        metric_par.psych_func_slope=0.340167288323;
         
-        metric_par.si_sigma=-0.646525554974;
+        metric_par.si_sigma=-0.550948258103;
         
         metric_par.do_robust_pdet = true;
         metric_par.do_spatial_total_pooling = false;
@@ -201,7 +201,7 @@ switch( task )
         % Fitted to compression_flicker dataset  (23/05/2020)
         % test_results/marking_flicker_peak_mask-all-stdout                
       
-        metric_par.base_sensitivity_correction = 0.359225308021; 
+        metric_par.base_sensitivity_correction = 0.359225308021 + 0.14178269059; 
         metric_par.mask_self=1.48041073222;
         metric_par.mask_xn=0.00886149078207;
         metric_par.mask_xo=-50;
