@@ -268,17 +268,17 @@ switch( task )
         metric_par.steerpyr_filter='sp3Filters';
         
     case 'civdm'
-        % This is based on the side-by-side fit to the lpyr version of the
-        % HDR-VDP
-        metric_par.base_sensitivity_correction = -1; 
-        metric_par.mask_self=-2.85377854165;
-        metric_par.mask_xn=-5;
-        metric_par.mask_xo=-5;
-        metric_par.mask_p=0.502854303151;
+        % Fitted to LocVisVC (http://dx.doi.org/10.1109/CVPR.2019.00558) using 'lpyr' (08/06/2020)        
+        % Manually adjusted
+        metric_par.base_sensitivity_correction = 0.2501039518897; 
+        metric_par.mask_self=1.05317173444;
+        metric_par.mask_xn=-0.43899877503;
+        metric_par.mask_xo=-50;
+        metric_par.mask_p=0.3424;
         metric_par.do_sprob_sum=true;
-        metric_par.mask_q=0.800895703035;
-        metric_par.psych_func_slope=0.336473690955;
-        metric_par.si_sigma=-1.02545330136 ;
+        metric_par.mask_q=0.108934275615;
+        metric_par.psych_func_slope=0.34;
+        metric_par.si_sigma=-0.502280453708;
         metric_par.do_robust_pdet = true;
         metric_par.do_spatial_total_pooling = false;
         metric_par.do_civdm = true;

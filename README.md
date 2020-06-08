@@ -19,6 +19,7 @@ Compared to version 2.2.2 of the metric, the current version contains the follow
   * `detection` - detection of a single difference in a multiple-alternative-forced-choice task (the same task as in HDR-VDP-2)
   * `quality` - prediction of image quality
   * `civdm` - contrast invariant visual difference metric that can compare LDR and HDR images
+* civdm is a new experimental metric based on the ideas from [7]. See examples/compare_hdr_vs_tonemapped.m
 * CSF function has been refitted to a newer data (from 2014)
 * MTF can be disabled or switched to the CIE99 Glare Spread Function
 * The metric now accounts for the age-related effects, as described in [2]
@@ -56,7 +57,7 @@ ACM Transactions on Graphics, 30(4), 40:1--40:14.
 https://doi.org/10.1145/2010324.1964935
 
 If you use the metric in your work/paper, please cite the above paper 
-AND the version of the metric you used, for example "HDR-VDP 3.0". Check
+AND the version of the metric you used, for example "HDR-VDP 3.0.6". Check
 ChangeLog.txt or hdrvdp_version() for the current version of the metric.
 
 The current version includes the age-adaptive components described in:
@@ -65,7 +66,6 @@ The current version includes the age-adaptive components described in:
 Age-dependent predictor of visibility in complex scenes. 
 Journal of the Society for Information Display, 1–21. 
 https://doi.org/10.1002/jsid.623
-
 
 and a model of local adaptation from:
 
@@ -89,13 +89,20 @@ Predicting Visible Image Differences Under Varying Display Brightness and Viewin
 2019 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 5429–5437. 
 https://doi.org/10.1109/CVPR.2019.00558
 
-
 The task `quality` has been calibrated on a new UPIQ dataset (publication in review), which has been scaled using the methods from: 
 
 [6] Perez-Ortiz, M., Mikhailiuk, A., Zerman, E., Hulusic, V., Valenzise, G., & Mantiuk, R. K. (2019). 
 From pairwise comparisons and rating to a unified quality scale. 
-IEEE Transactions on Image Processing, 1–1. 
+IEEE Transactions on Image Processing, 29, 1139�1151. 
 https://doi.org/10.1109/tip.2019.2936103
+
+The 'civdm' metric is experimental (paper in preparation) and based on the ideas from:
+
+[7] Aydin, T. O., Mantiuk, R., Myszkowski, K., & Seidel, H.-P. (2008). 
+Dynamic range independent image quality assessment. 
+ACM Transactions on Graphics (Proc. of SIGGRAPH), 27(3), 69. 
+https://doi.org/10.1145/1360612.1360668
+
 
 # Calibration reports
 
