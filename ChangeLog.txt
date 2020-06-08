@@ -1,4 +1,4 @@
-(internal) HDR-VDP 3.0.6
+08 June 2020 HDR-VDP 3.0.6
    * Refitted the CSF function. 
    * Can now easily switch between different MTFs of the eye (with minimum impact on the predictions).
    * "peak_sensitivity" replaced with more intuitive "sensitivity_correction". 

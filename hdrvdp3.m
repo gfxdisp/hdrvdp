@@ -9,7 +9,7 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %     'flicker' - the comparison of two images shown in the same place and
 %                 swapped every 0.5 second.
 %     'detection' - detection of a single difference in
-%                 multiple-alternative-forced-choice task (the same task as 
+%                 multiple-alternative-forced-choice task (the same task as
 %                 in HDR-VDP-2).
 %     'quality' - prediction of image quality (Q and Q_JOD)
 %     'civdm' - contrast invariant visual difference metric that can compare LDR
@@ -148,14 +148,14 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %       (this is done by a mirror reflection of the pixels outside the
 %       image)
 %
-%   'age' - (default 24) age of the observer in years. 
+%   'age' - (default 24) age of the observer in years.
 %       HDR-VDP simulates age-related loss of sensitivity and optical
 %       performance. For details, refer to the paper:
-%          Mantiuk, R. K., & Ramponi, G. (2018). Age-dependent predictor of 
-%          visibility in complex scenes. Journal of the Society for 
+%          Mantiuk, R. K., & Ramponi, G. (2018). Age-dependent predictor of
+%          visibility in complex scenes. Journal of the Society for
 %          Information Display, 1-21. https://doi.org/10.1002/jsid.623
 %       It is recommended to use 'cie' MTF with when simulating age-related
-%       effects. 
+%       effects.
 %
 %   'spectral_emission' - name of the comma separated file that contains
 %      spectral emission curves of color channels of reference and test
@@ -168,8 +168,8 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %                   report (CIE 135/1-6 Disability Glare)
 %         'none' - do not use any glare model
 %      MTF models scattering of the light in the eye's optics (glare). The
-%      effect is very relevant for high-contrast HDR images. But this is also 
-%      computationally expensive step of the metric. 
+%      effect is very relevant for high-contrast HDR images. But this is also
+%      computationally expensive step of the metric.
 %
 %   'rgb_display' - use this option to specify one of the
 %      predefined emission spectra for typical displays. Available options
@@ -190,7 +190,7 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %   'sensitivity_correction' - relative correction of the absolute
 %              sensitivity. Positive value (e.g. 0.2) will make the metric
 %              more sensitive, negative values, less sensitive. The default value
-%              is 0. 
+%              is 0.
 %   'mask_p' - excitation of the visual contrast masking model
 %   'mask_q' - inhibition of the visual contrast masking model
 %
@@ -465,7 +465,7 @@ if( metric_par.do_asl )
     ASL_lut = [.0  .078  .156  .234  .312  .39];
     
     asl = interp1( age_lut, ASL_lut, clamp( metric_par.age, age_lut(1), age_lut(end) ) );
-    metric_par.sensitivity_correction = metric_par.sensitivity_correction - asl;    
+    metric_par.sensitivity_correction = metric_par.sensitivity_correction - asl;
 end
 
 switch( metric_par.ms_decomp )
@@ -500,217 +500,219 @@ log_La = log10(clamp( L_mean_adapt, CSF.csf_la(1), CSF.csf_la(end) ));
 
 %log_La = log10(clamp( L_adapt, csf_la(1), csf_la(end) ));
 
-% Pixels that are actually different
-diff_mask = any((abs( test-reference ) ./ reference) > 0.001, 3);
-if( isfield( metric_par, 'cmp_mask' ) )
-    diff_mask = diff_mask .* metric_par.cmp_mask;
-end
-
-if( metric_par.do_quality_raw_data )
-    qres = quality_pred_init();
-end
-
-D_bands = B_T;
-
-Q_err = 0; % Error measure used for quality predictions
-
-% For each band
-for b = 1:B_T.band_count()
-    
-    %masking params
-    p = 10.^metric_par.mask_p;
-    q = 10.^metric_par.mask_q;
-    pf = (10.^metric_par.psych_func_slope)/p;
-    
-    % accumulate masking activity across orientations (cross-orientation
-    % masking)
-    do_mask_xo = (B_T.orient_count(b)>1); % No cross-orientation masking of only one band
-
-    if do_mask_xo
-      mask_xo = zeros( B_T.band_size(b,1) );
-      for o=1:B_T.orient_count(b)
-        mask_xo = mask_xo + mutual_masking( b, o );
-      end
-    end
-        
-    
-    log_La_rs = clamp( imresize(log_La,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
-    
-    % per-pixel contrast sensitivity
-    CSF_b = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_rs );
-    
-    % REMOVED: Transform CSF linear sensitivity to the non-linear space of the
-    % photoreceptor response
-    %    CSF_b = CSF_b .* 1./hdrvdp_joint_rod_cone_sens_diff( 10.^log_La_rs, metric_par );
-    
-    for o=1:B_T.orient_count(b)
-        
-        band_diff = B_T.get_band(b,o) - B_R.get_band(b,o);
-        
-        if( b == B_T.band_count() )
-            % base band
-            
-            band_freq = B_T.get_freqs();
-                
-            % Find the dominant frequency and use the sensitivity for
-            % that frequency (more robust than fft filtering used
-            % before)
-            rho_bb = create_cycdeg_image( size(band_diff), band_freq(end)*2*2 );
-            band_diff_f = fft2( band_diff );
-            band_diff_f(1,1) = 0; % Ignore DC
-            ind = find( abs(band_diff_f(:))==max(abs(band_diff_f(:))), 1 );
-            bb_freq = rho_bb(ind);
-            
-            L_mean = 10.^mean( log_La_rs(:) );
-                
-            N_nCSF = 1./hdrvdp_ncsf( bb_freq, L_mean, metric_par );                
-        else
-            N_nCSF = (1./CSF_b);
-        end
-        
-        %excitation difference
-        ex_diff = sign_pow(band_diff, p);
-        
-        if ~isempty( metric_par.ignore_freqs_lower_than ) && band_freq(b) < metric_par.ignore_freqs_lower_than
-            % An option to ignore low-freq bands
-            D_bands = D_bands.set_band( b, o, zeros(size(ex_diff)) );
-            
-        elseif metric_par.do_masking 
-            
-            k_mask_self = 10.^metric_par.mask_self; % self-masking
-            k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
-            k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
-            
-            
-            do_mask_xn = (metric_par.mask_xn>-10); % skip if the effect is too weak
-            
-            self_mask = mutual_masking( b, o );
-            
-            mask_xn = zeros( size( self_mask ) );
-            if( b > 1 && do_mask_xn)
-                mask_xn = max( imresize( mutual_masking( b-1, o ), size( self_mask ) ), 0 );
-            end
-            if( b < (B_T.band_count()-1) && do_mask_xn )
-                mask_xn = mask_xn + max( imresize( mutual_masking( b+1, o ), size( self_mask ) ), 0 );
-            end
-            
-            % correct activity for this particular channel
-            if do_mask_xo
-              band_mask_xo = max( mask_xo - self_mask, 0 );
-            else
-              band_mask_xo = 0;
-            end
-            
-            N_mask = (k_mask_self*(abs(self_mask)).^q + ...
-                k_mask_xo*(abs(band_mask_xo)).^q + ...
-                k_mask_xn*(abs(mask_xn)).^q);
-            
-            D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
-            
-            D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
-            
-            %fprintf( 1, 'b = %d, o = %d, freq = %g, ampl = %g\n', ...
-            %             b, o, band_freq(b), max(abs(D(:))) )
-            
-        else
-            % NO masking
-            D = ex_diff./N_nCSF.^p;
-            D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
-        end
-        
-        
-        % Quality prediction
-        w_f = interp1( metric_par.quality_band_freq, metric_par.quality_band_w, ...
-            clamp( band_freq(b), metric_par.quality_band_freq(end), metric_par.quality_band_freq(1) ) );
-        epsilon = 1e-12;
-        
-        % Mask the pixels that are almost identical in test and
-        % reference images. Improves predictions for small localized
-        % differences.
-        diff_mask_b = imresize( double(diff_mask), size( D ) );
-        D_p = D .* diff_mask_b;
-        
-        % Per-band error used for quality predictions
-        Q_err = Q_err + minkowski_sum( D_p(:), 0.8 )/B_T.band_count();
-        
-        if( metric_par.do_quality_raw_data )
-            qres = quality_pred_band( qres, D_p, b, o );
-        end
-        
-    end
-    
-end
-
-S_map = abs(D_bands.reconstruct( ));
-
-if( metric_par.do_spatial_total_pooling )
-    S_map = sum(S_map(:))/(max(S_map(:))+1e-12)*S_map;
-end
-
-% TODO: localized distortions may cause prediction of visibilble differences
-% in other parts of an image because they affect low frequencies. This is
-% especially apparent for super-threshold differences. A mechanism to
-% restrict location of such changes is needed.
-%
-%S_map = S_map .* double(diff_mask);
-
-res.P_map = 1 - exp( log(0.5)*S_map );
-
-% TODO: this seems to be redundant - similar as C_max
-% Find the maximum in a low-pass filetered map - more robust
-si_sigma = 10^metric_par.si_sigma * metric_par.pix_per_deg;
-S_map_si = fast_gauss( S_map, si_sigma, true, 0 );
-res.S_max = max( S_map_si(:) );
-
-% Spatial probability summation - integrate probabilities within a small
-% area
-if( metric_par.do_sprob_sum )
-    si_sigma = 10^metric_par.si_sigma * metric_par.pix_per_deg;
-    res.P_map = 1 - exp(fast_gauss( log(1-res.P_map+1e-4), si_sigma, true, 0 ));
-end
-
-if( metric_par.do_pixel_threshold )
-    m_thr = 0.01;
-    is_diff = 1 - exp( log(0.5)*(abs(L_adapt_reference-L_adapt_test)./L_adapt_reference / m_thr).^3.5 );
-    res.P_map = res.P_map.*is_diff;
-end
-
-if( metric_par.do_robust_pdet )
-    % Since max operator will pick up the maximum prediction error, a more robust estimate is given if
-    % P_map is gauss-filtered before computing max.
-    rpd_sigma = 0.25 * metric_par.pix_per_deg;
-    pm = fast_gauss( res.P_map, rpd_sigma, true, 0 );
-    res.P_det = max( pm(:) );
-    cm = fast_gauss( S_map, rpd_sigma, true, 0 );
-    res.C_max = max( cm(:) );
-else
-    res.P_det = max( res.P_map(:) );
-    res.C_max = max( S_map(:) );
-end
-
-
-res.C_map = S_map;
-
-quality_floor = -4; % The minimum difference to consider in the log domain
-max_q = 10; % The maximum quality value
-res.Q = max_q+quality_floor-log(exp(quality_floor)+Q_err);
-
-% Mapping the quality correlate to approximate JODs
-jod_pars = [0.5236 1.2896];
-res.Q_JOD = 10-jod_pars(1)*max(10-res.Q,0).^jod_pars(2);
 
 if( metric_par.do_civdm )
     res.civdm = civdm( B_T, L_adapt_test, B_R, L_adapt_reference, CSF, metric_par );
+else
+    
+    % Pixels that are actually different
+    diff_mask = any((abs( test-reference ) ./ reference) > 0.001, 3);
+    if( isfield( metric_par, 'cmp_mask' ) )
+        diff_mask = diff_mask .* metric_par.cmp_mask;
+    end
+    
+    if( metric_par.do_quality_raw_data )
+        qres = quality_pred_init();
+    end
+    
+    D_bands = B_T;
+    
+    Q_err = 0; % Error measure used for quality predictions
+    
+    % For each band
+    for b = 1:B_T.band_count()
+        
+        %masking params
+        p = 10.^metric_par.mask_p;
+        q = 10.^metric_par.mask_q;
+        pf = (10.^metric_par.psych_func_slope)/p;
+        
+        % accumulate masking activity across orientations (cross-orientation
+        % masking)
+        do_mask_xo = (B_T.orient_count(b)>1); % No cross-orientation masking of only one band
+        
+        if do_mask_xo
+            mask_xo = zeros( B_T.band_size(b,1) );
+            for o=1:B_T.orient_count(b)
+                mask_xo = mask_xo + mutual_masking( b, o );
+            end
+        end
+        
+        
+        log_La_rs = clamp( imresize(log_La,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
+        
+        % per-pixel contrast sensitivity
+        CSF_b = interp1( CSF.csf_log_la, CSF.S(:,b), log_La_rs );
+        
+        % REMOVED: Transform CSF linear sensitivity to the non-linear space of the
+        % photoreceptor response
+        %    CSF_b = CSF_b .* 1./hdrvdp_joint_rod_cone_sens_diff( 10.^log_La_rs, metric_par );
+        
+        for o=1:B_T.orient_count(b)
+            
+            band_diff = B_T.get_band(b,o) - B_R.get_band(b,o);
+            
+            if( b == B_T.band_count() )
+                % base band
+                
+                band_freq = B_T.get_freqs();
+                
+                % Find the dominant frequency and use the sensitivity for
+                % that frequency (more robust than fft filtering used
+                % before)
+                rho_bb = create_cycdeg_image( size(band_diff), band_freq(end)*2*2 );
+                band_diff_f = fft2( band_diff );
+                band_diff_f(1,1) = 0; % Ignore DC
+                ind = find( abs(band_diff_f(:))==max(abs(band_diff_f(:))), 1 );
+                bb_freq = rho_bb(ind);
+                
+                L_mean = 10.^mean( log_La_rs(:) );
+                
+                N_nCSF = 1./hdrvdp_ncsf( bb_freq, L_mean, metric_par );
+            else
+                N_nCSF = (1./CSF_b);
+            end
+            
+            %excitation difference
+            ex_diff = sign_pow(band_diff, p);
+            
+            if ~isempty( metric_par.ignore_freqs_lower_than ) && band_freq(b) < metric_par.ignore_freqs_lower_than
+                % An option to ignore low-freq bands
+                D_bands = D_bands.set_band( b, o, zeros(size(ex_diff)) );
+                
+            elseif metric_par.do_masking
+                
+                k_mask_self = 10.^metric_par.mask_self; % self-masking
+                k_mask_xo = 10.^metric_par.mask_xo;     % masking across orientations
+                k_mask_xn = 10.^metric_par.mask_xn;     % masking across neighboring bands
+                
+                
+                do_mask_xn = (metric_par.mask_xn>-10); % skip if the effect is too weak
+                
+                self_mask = mutual_masking( b, o );
+                
+                mask_xn = zeros( size( self_mask ) );
+                if( b > 1 && do_mask_xn)
+                    mask_xn = max( imresize( mutual_masking( b-1, o ), size( self_mask ) ), 0 );
+                end
+                if( b < (B_T.band_count()-1) && do_mask_xn )
+                    mask_xn = mask_xn + max( imresize( mutual_masking( b+1, o ), size( self_mask ) ), 0 );
+                end
+                
+                % correct activity for this particular channel
+                if do_mask_xo
+                    band_mask_xo = max( mask_xo - self_mask, 0 );
+                else
+                    band_mask_xo = 0;
+                end
+                
+                N_mask = (k_mask_self*(abs(self_mask)).^q + ...
+                    k_mask_xo*(abs(band_mask_xo)).^q + ...
+                    k_mask_xn*(abs(mask_xn)).^q);
+                
+                D = ex_diff./sqrt( N_nCSF.^(2*p) + N_mask.^2 );
+                
+                D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
+                
+                %fprintf( 1, 'b = %d, o = %d, freq = %g, ampl = %g\n', ...
+                %             b, o, band_freq(b), max(abs(D(:))) )
+                
+            else
+                % NO masking
+                D = ex_diff./N_nCSF.^p;
+                D_bands = D_bands.set_band( b, o, sign_pow(D, pf) );
+            end
+            
+            
+            % Quality prediction
+            w_f = interp1( metric_par.quality_band_freq, metric_par.quality_band_w, ...
+                clamp( band_freq(b), metric_par.quality_band_freq(end), metric_par.quality_band_freq(1) ) );
+            epsilon = 1e-12;
+            
+            % Mask the pixels that are almost identical in test and
+            % reference images. Improves predictions for small localized
+            % differences.
+            diff_mask_b = imresize( double(diff_mask), size( D ) );
+            D_p = D .* diff_mask_b;
+            
+            % Per-band error used for quality predictions
+            Q_err = Q_err + minkowski_sum( D_p(:), 0.8 )/B_T.band_count();
+            
+            if( metric_par.do_quality_raw_data )
+                qres = quality_pred_band( qres, D_p, b, o );
+            end
+            
+        end
+        
+    end
+    
+    S_map = abs(D_bands.reconstruct( ));
+    
+    if( metric_par.do_spatial_total_pooling )
+        S_map = sum(S_map(:))/(max(S_map(:))+1e-12)*S_map;
+    end
+    
+    % TODO: localized distortions may cause prediction of visibilble differences
+    % in other parts of an image because they affect low frequencies. This is
+    % especially apparent for super-threshold differences. A mechanism to
+    % restrict location of such changes is needed.
+    %
+    %S_map = S_map .* double(diff_mask);
+    
+    res.P_map = 1 - exp( log(0.5)*S_map );
+    
+    % TODO: this seems to be redundant - similar as C_max
+    % Find the maximum in a low-pass filetered map - more robust
+    si_sigma = 10^metric_par.si_sigma * metric_par.pix_per_deg;
+    S_map_si = fast_gauss( S_map, si_sigma, true, 0 );
+    res.S_max = max( S_map_si(:) );
+    
+    % Spatial probability summation - integrate probabilities within a small
+    % area
+    if( metric_par.do_sprob_sum )
+        si_sigma = 10^metric_par.si_sigma * metric_par.pix_per_deg;
+        res.P_map = 1 - exp(fast_gauss( log(1-res.P_map+1e-4), si_sigma, true, 0 ));
+    end
+    
+    if( metric_par.do_pixel_threshold )
+        m_thr = 0.01;
+        is_diff = 1 - exp( log(0.5)*(abs(L_adapt_reference-L_adapt_test)./L_adapt_reference / m_thr).^3.5 );
+        res.P_map = res.P_map.*is_diff;
+    end
+    
+    if( metric_par.do_robust_pdet )
+        % Since max operator will pick up the maximum prediction error, a more robust estimate is given if
+        % P_map is gauss-filtered before computing max.
+        rpd_sigma = 0.25 * metric_par.pix_per_deg;
+        pm = fast_gauss( res.P_map, rpd_sigma, true, 0 );
+        res.P_det = max( pm(:) );
+        cm = fast_gauss( S_map, rpd_sigma, true, 0 );
+        res.C_max = max( cm(:) );
+    else
+        res.P_det = max( res.P_map(:) );
+        res.C_max = max( S_map(:) );
+    end
+    
+    
+    res.C_map = S_map;
+    
+    quality_floor = -4; % The minimum difference to consider in the log domain
+    max_q = 10; % The maximum quality value
+    res.Q = max_q+quality_floor-log(exp(quality_floor)+Q_err);
+    
+    % Mapping the quality correlate to approximate JODs
+    jod_pars = [0.5200    1.2812];
+    res.Q_JOD = 10-jod_pars(1)*max(10-res.Q,0).^jod_pars(2);
+    
+    if( metric_par.do_quality_raw_data )
+        res.qres = qres;
+    end
+    
 end
-
-if( metric_par.do_quality_raw_data )
-    res.qres = qres;
-end
-
     function m = mutual_masking( b, o )
         
         test_band = B_T.get_band(b,o);
-        reference_band = B_R.get_band(b,o);                
+        reference_band = B_R.get_band(b,o);
         
         m = min( abs(test_band), abs(reference_band) );
         
@@ -934,7 +936,7 @@ end
 
 function d = minkowski_sum( X, p )
 
- d = sum( abs(X).^p / numel(X) ).^(1/p);
- 
+d = sum( abs(X).^p / numel(X) ).^(1/p);
+
 end
 
