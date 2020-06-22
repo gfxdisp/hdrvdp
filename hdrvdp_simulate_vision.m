@@ -1,0 +1,108 @@
+function sim_img = hdrvdp_simulate_vision( img, color_encoding, pixels_per_degree, options )
+% For now img must be in the rec709 linear RGB color space
+
+if( ~exist( 'reconSpyr', 'file' ) )
+    % If matlabPyrTools not in the path, add them now
+    
+    % Get the path to the hdrvdp directory
+    [pathstr, name, ext] = fileparts(mfilename( 'fullpath' ));
+    
+    addpath( fullfile( pathstr, 'matlabPyrTools_1.4_fixed' ) );
+    addpath( fullfile( pathstr, 'utils' ) );
+    addpath( fullfile( pathstr, 'data' ) );
+    
+    % Re-check if everything went OK
+    if( ~exist( 'reconSpyr', 'file' ) )
+        error( 'Failed to add matlabPyrTools to the path.' );
+    end
+end
+
+if ~exist( 'options', 'var' )
+    options = {};
+end
+
+metric_par = hdrvdp_parse_options( 'simulate', options );
+metric_par.pad_value = hdrvdp_determine_padding( img, metric_par );
+
+img_ch = size(img,3);
+img_sz = [size(img,1) size(img,2)];
+
+% ===== Step 1: the simulation of glare
+if ~strcmp( metric_par.mtf, 'none' )    
+    rho2 = create_cycdeg_image( img_sz*2, pixels_per_degree ); % spatial frequency for each FFT coefficient, for 2x image size
+    img_rgb_glare = zeros( size(img) );
+    
+    % We want to apply glare only to values that are greated than the
+    % display peak luminance
+    img_pre_glare = img;
+    in_disp_gamut = (img_pre_glare<metric_par.display_peak_Y);
+    img_pre_glare(in_disp_gamut) = 0;
+    
+    for k=1:img_ch  % for each color channel
+        % Use per-channel or one per all channels surround value
+        if ischar( metric_par.pad_value )
+            pad_value = metric_par.pad_value;
+        else
+            pad_value = metric_par.pad_value( k );
+        end
+        
+        mtf_filter = hdrvdp_mtf( rho2, metric_par );        
+        
+        img_rgb_glare(:,:,k) =  clamp( fast_conv_fft( double(img_pre_glare(:,:,k)), mtf_filter, pad_value ), 1e-5, 1e10 );
+    end
+    % We need to add back the values in the display gamut that we have
+    % removed
+    img_rgb_glare(in_disp_gamut) = img_rgb_glare(in_disp_gamut) + img(in_disp_gamut);
+else
+    % NO mtf
+    img_rgb_glare = img;
+end
+
+
+% ===== Step 2: thresholding
+
+img_lms = xyz2lms2006( rgb2xyz( img_rgb_glare ) ); % from rec709 to LMS - a quick hack for now
+img_dkl = lms2dkl_d65( img_lms );
+
+mult_scale = hdrvdp_lpyr_dec();
+
+sccsf = SCCSF_ConeContrastMat();
+
+% Note that the decomposition is done in the linear space without computing
+% contrast. This could be bad choice of HDR images. 
+sim_img_dkl = zeros(size(img_dkl));
+
+for cc=1:3
+    LP = mult_scale.decompose( img_dkl(:,:,cc), pixels_per_degree );
+    
+    band_freqs = LP.get_freqs();
+    
+    %    base_band = LP.get_band(B_T.band_count(),1);
+    
+    % For each band
+    for b = 1:(LP.band_count()-1)
+        band = LP.get_band(b, 1);
+        
+        lms_bkg = imresize( img_lms, size(band), 'box' );
+        lms_bkg_vec = reshape( lms_bkg, [numel(band) 3] );
+        
+        % Using SC-CSF from the CIE submission - perhaps we need to replace
+        % with Maliha's model that is age-adaptive. 
+        [~,LMS_delta_thr,~,~,LMS_delta] = sccsf.sensitivity_coldir( band_freqs(b), lms_bkg_vec, cc, 1 );
+        
+        % This should approximate the threshold for the color directions
+        % used in the model. 
+        t = LMS_delta_thr(:,1)/LMS_delta(:,1); 
+        band_thr = band;
+        band_thr(abs(band_thr(:))<t) = 0;
+        
+        LP = LP.set_band(b, 1, band_thr);
+    end
+    
+    sim_img_dkl(:,:,cc) = LP.reconstruct();
+end
+
+
+sim_img = xyz2rgb( lms2006_2xyz( dkl2lms_d65( sim_img_dkl ) ) );
+
+end

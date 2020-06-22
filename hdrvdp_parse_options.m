@@ -283,6 +283,12 @@ switch( task )
         metric_par.do_spatial_total_pooling = false;
         metric_par.do_civdm = true;
         metric_par.ms_decomp='lpyr';
+        
+    case 'simulate'
+        metric_par.base_sensitivity_correction = 0; 
+        metric_par.mtf = 'cie';        
+        metric_par.display_peak_Y = 100;
+        
     otherwise
         error( 'Unknown task "%s"', task );
         

@@ -49,6 +49,7 @@ gamma = 2.2;
 L_peak = 200; 
 
 clf
+figure(1);
 subplot( 2, 3, 1 );
 imshow( (I_test_noise/L_peak).^(1/gamma) );
 title( 'Noisy image' );

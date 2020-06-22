@@ -20,7 +20,7 @@ switch metric_par.mtf
     case 'none'
         % When MTF disabled, the modulation is 1
         MTF=ones(size(rho));
-    case 'cie'
+    case { 'cie', 'cie99' }
         % Age-adative CIE99 Glare Spread Function
         MTF = hdrvdp_otf_cie99( rho, metric_par.age );        
     case 'hdrvdp'

@@ -164,7 +164,7 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %   'mtf' - modulation transfer function of the eye optics. The options
 %      are:
 %         'hdrvdp' - (default) MTF fitted to glare data
-%         'cie99' - age-adaptive glare-spread-function (GSF) from the CIE
+%         'cie' - age-adaptive glare-spread-function (GSF) from the CIE
 %                   report (CIE 135/1-6 Disability Glare)
 %         'none' - do not use any glare model
 %      MTF models scattering of the light in the eye's optics (glare). The
@@ -390,24 +390,7 @@ switch lower( metric_par.color_encoding )
         error( 'Unknown color encoding "%s"', metric_par.color_encoding );
 end
 
-if ischar( metric_par.surround )
-    switch metric_par.surround
-        case 'none'
-            metric_par.pad_value = 'symmetric';
-        case 'mean'
-            metric_par.pad_value = geomean( reshape( reference, [size(reference,1)*size(reference,2) size(reference,3)] ) );
-        otherwise
-            error( 'Unrecognized "surround" setting' );
-    end
-else
-    if( length(metric_par.surround) == 1 )
-        metric_par.pad_value = repmat( metric_par.surround, [1 img_channels] );
-    elseif( length(metric_par.surround) == img_channels )
-        metric_par.pad_value = metric_par.surround;
-    else
-        error( 'The length of the "surround" vector should be 1 or equal to the number of channels' );
-    end
-end
+metric_par.pad_value = hdrvdp_determine_padding( reference, metric_par );
 
 if( img_channels == 3 && ~isfield( metric_par, 'rgb_display' ) )
     metric_par.rgb_display = 'ccfl-lcd';
