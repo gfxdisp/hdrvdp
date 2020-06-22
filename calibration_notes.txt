@@ -2861,9 +2861,60 @@ Mean error train = 0.23020978582
 Mean error test = 0.23020978582
 
 
+This one is currently used:
+
 == test_results/marking_flicker_peak_mask-stdout:
 Final settings { 'sensitivity_correction', 0.359225308021 ,  'mask_self', 1.48041073222 ,  'mask_xn', 0.00886149078207 ,  'mask_q', 0.11339123107 ,  'si_sigma', -0.511779476487 ,  'psych_func_slope', 0.591472024776 }
 Contrast fitting error = 7.16805327267
 Mean error all = 0.0729411408451
 Mean error train = 0.0729411408451
 Mean error test = 0.0729411408451
+
+
+------------------------------------------ 24/05/2020
+This time refitted to the entire dataset, using base_sensitivity_correction.
+
+
+== test_results/marking_2020_05_sbs-stdout:
+Final settings { 'base_sensitivity_correction', 0.203943775672 ,  'mask_self', 1.41846291721 ,  'mask_xn', 0.136877512403 ,  'mask_q', 0.108934275615 ,  'si_sigma', -0.502280453708 }
+Contrast fitting error = 9.24542116957
+Mean error all = 0.204073017052
+Mean error train = 0.204073017052
+Mean error test = 0.204073017052
+
+---------------------------------------- 04/06/2020
+Flicker run again - all looks wrong as hit the minimum masking level. Not sure why.
+
+== test_results/marking_2020_05_flicker_sim_sbs-stdout:
+Final settings { 'base_sensitivity_correction', -0.0613215379561 ,  'mask_self', 1.0 ,  'mask_xn', -0.5 }
+Contrast fitting error = 8.35275523258
+Mean error all = 0.125427098592
+Mean error train = 0.125427098592
+Mean error test = 0.125427098592
+
+== test_results/marking_2020_05_flicker-stdout:
+Final settings { 'base_sensitivity_correction', -0.407569543019 ,  'mask_self', 1.00000004076 ,  'mask_xn', -0.499999537388 ,  'mask_q', 0.100000031953 ,  'si_sigma', -0.562066419109 }
+Contrast fitting error = 8.04851003693
+Mean error all = 0.123300211268
+Mean error train = 0.123300211268
+Mean error test = 0.123300211268
+
+== test_results/marking_2020_05_civdm-stdout:
+Final settings { 'base_sensitivity_correction', 0.970621905254 ,  'mask_self', 1.05990002082 ,  'mask_xn', -0.5 }
+Contrast fitting error = 8.80014024205
+Mean error all = 0.182568034105
+Mean error train = 0.182568034105
+Mean error test = 0.182568034105
+
+---------------------------------------- 07/06/2020
+Rerun of the flicker calibration - more degrees of freedom
+
+== test_results/marking_flicker_peak_mask-stdout:
+Final settings { 'base_sensitivity_correction', -0.715092092451 ,  'mask_self', 1.03352598849 ,  'mask_xn', 0.0142312031255 ,  'mask_q', 0.166500073413 ,  'si_sigma', -0.500037972559 ,  'psych_func_slope', 0.589109206393 }
+Contrast fitting error = 7.18386849474
+Mean error all = 0.0852451549296
+Mean error train = 0.0852451549296
+Mean error test = 0.0852451549296
+
+The previous one looks more plausible. We do not have enough data to properly constrain the model.
+
