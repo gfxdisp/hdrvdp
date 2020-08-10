@@ -8,6 +8,7 @@ classdef hdrvdp_lpyr_dec < hdrvdp_multscale
         base_ppd;
         img_sz;
         band_freqs;        
+        height;
     end
     
     methods
@@ -15,43 +16,49 @@ classdef hdrvdp_lpyr_dec < hdrvdp_multscale
         function ms = decompose( ms, I, ppd )
             
             ms.ppd = ppd;
-%            ms.base_ppd = 2^ceil(log2(ppd));
-            ms.img_sz = size(I);
-            
-            % We want the minimum frequency the band of 2cpd or higher
-%            height = max( ceil(log2(ppd))-2, 1 );
-%            ms.band_freqs = 2.^-(0:(height)) * ms.base_ppd / 2;
+            ms.img_sz = size(I);            
  
-           height = max( ceil(log2(ppd))-2, 1 );
-           ms.band_freqs = 2.^-(0:(height)) * ms.ppd / 2;
-             
-            % Resample to fix the frequency of the bands
-%            I_res = imresize( I, ms.base_ppd/ms.ppd, 'bilinear' );
+           % We want the minimum frequency the band of 0.5cpd or higher
+           ms.height = max( ceil(log2(ppd)), 1 );
+           
+           % Corrected frequency peaks of each band
+           ms.band_freqs = [1 0.3228*2.^-(0:(ms.height-1))] * ms.ppd/2;
+           
+%           ms.band_freqs = 2.^-(0:(height)) * ms.ppd / 2;            
             
-            ms.P = laplacian_pyramid_dec( I, height+1 );
+            ms.P = laplacian_pyramid_dec( I, ms.height+1 );
         end
         
         function I = reconstruct( ms )
-%            I = zeros( ms.img_sz );
 
             I = ms.P{end};
             for i=(length(ms.P)-1):-1:1
-                I = imresize( I, size(ms.P{i}), 'bilinear' );
+                I = imresize( I, size(ms.P{i}), 'bicubic' );
                 I = I + ms.P{i};
             end
             
-%            for kk=1:length(ms.P)
-%                I = I + imresize( ms.P{kk}, ms.img_sz, 'bilinear' );
-%            end
-%            I = imresize( I, ms.img_sz );            
         end
         
         function B = get_band( ms, band, o )
-            B = ms.P{band};
+            
+            if band == 1 || band == length(ms.P)
+                band_mult = 1;
+            else
+                band_mult = 2;
+            end
+            
+            B = ms.P{band} * band_mult;
         end
             
         function ms = set_band( ms, band, o, B )
-            ms.P{band} = B;
+            
+            if band == 1 || band == length(ms.P)
+                band_mult = 1;
+            else
+                band_mult = 2;
+            end
+            
+            ms.P{band} = B/band_mult;
         end
                     
         function bc = band_count( ms )
