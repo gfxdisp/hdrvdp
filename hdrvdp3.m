@@ -190,7 +190,9 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %   'sensitivity_correction' - relative correction of the absolute
 %              sensitivity. Positive value (e.g. 0.2) will make the metric
 %              more sensitive, negative values, less sensitive. The default value
-%              is 0.
+%              is 0. The units are log-10 units of contrast sensitivity.
+%              For example, to decrease sensitivity by 3 db, set the senitivity_correction to 
+%              -3/20.
 %   'mask_p' - excitation of the visual contrast masking model
 %   'mask_q' - inhibition of the visual contrast masking model
 %

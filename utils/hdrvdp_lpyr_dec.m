@@ -1,5 +1,5 @@
 classdef hdrvdp_lpyr_dec < hdrvdp_multscale
-% Decimated laplacian pyramid
+    % Decimated laplacian pyramid
     
     properties
         P;
@@ -7,33 +7,34 @@ classdef hdrvdp_lpyr_dec < hdrvdp_multscale
         ppd;
         base_ppd;
         img_sz;
-        band_freqs;        
+        band_freqs;
         height;
     end
     
     methods
-               
+        
         function ms = decompose( ms, I, ppd )
             
             ms.ppd = ppd;
-            ms.img_sz = size(I);            
- 
-           % We want the minimum frequency the band of 0.5cpd or higher
-           ms.height = max( ceil(log2(ppd)), 1 );
-           
-           % Corrected frequency peaks of each band
-           ms.band_freqs = [1 0.3228*2.^-(0:(ms.height-1))] * ms.ppd/2;
-           
-%           ms.band_freqs = 2.^-(0:(height)) * ms.ppd / 2;            
+            ms.img_sz = size(I);
+            
+            % The maximum number of levels we can have
+            max_levels = floor(log2(min(size(I,1),size(I,2))))-1;
+            
+            % We want the minimum frequency the band of 0.5cpd or higher
+            ms.height = clamp( ceil(log2(ppd)), 1, max_levels );
+            
+            % Frequency peaks of each band
+            ms.band_freqs = [1 0.3228*2.^-(0:(ms.height-1))] * ms.ppd/2;
             
             ms.P = laplacian_pyramid_dec( I, ms.height+1 );
         end
         
         function I = reconstruct( ms )
-
+            
             I = ms.P{end};
             for i=(length(ms.P)-1):-1:1
-                I = imresize( I, size(ms.P{i}), 'bicubic' );
+                I = gausspyr_expand( I, size(ms.P{i}) );
                 I = I + ms.P{i};
             end
             
@@ -49,7 +50,7 @@ classdef hdrvdp_lpyr_dec < hdrvdp_multscale
             
             B = ms.P{band} * band_mult;
         end
-            
+        
         function ms = set_band( ms, band, o, B )
             
             if band == 1 || band == length(ms.P)
@@ -60,7 +61,7 @@ classdef hdrvdp_lpyr_dec < hdrvdp_multscale
             
             ms.P{band} = B/band_mult;
         end
-                    
+        
         function bc = band_count( ms )
             bc = length(ms.P);
         end
@@ -72,7 +73,7 @@ classdef hdrvdp_lpyr_dec < hdrvdp_multscale
         function sz = band_size( ms, band, o )
             sz = size( ms.P{band} );
         end
-
+        
         function bf = get_freqs( ms )
             bf = ms.band_freqs;
         end

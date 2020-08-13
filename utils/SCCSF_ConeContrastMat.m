@@ -1,7 +1,6 @@
 classdef SCCSF_ConeContrastMat < SCCSF
-    %SCCSF_PostReceptContrast Spatio-chromatic CSF - model based on
-    %postreceptoral contrast
-    %   See also the superclass docuentation.
+    %SCCSF_ConeContrastMat 
+    % Cone contrast model
     
     properties( Constant )
         % which entries in the meachism matrix should be fixed to 1
@@ -44,7 +43,7 @@ classdef SCCSF_ConeContrastMat < SCCSF
             % Predict the probility of detecting a Gabour patch of certain chromatic
             % direction and amplitide
             %
-            % [P, C] = camliv_colour_difference( freq, LMS_mean, LMS_delta, area, params )
+            % [P, C] = pdet( obj, freq, LMS_mean, LMS_delta, area )
             %
             % freq - spatial frequency in cpd
             % LMS_mean - LMS of the background colour (CIE2006 CMF)
@@ -53,14 +52,7 @@ classdef SCCSF_ConeContrastMat < SCCSF
             %
             % The method returns:
             % P - The probability of detection
-            % C - Normalized detection contrast (1 when P=0.5)
-            
-            
-            %            M_lms2acc = [ 1.0000    1.0000         0
-            %                1.0000   -2.3112         0
-            %                -1.0000   -1.0000   50.9875 ];
-            
-            
+            % C - Normalized detection contrast (1 when P=0.5)                        
             
             M_lms2acc = obj.get_lms2acc();
             
@@ -69,18 +61,16 @@ classdef SCCSF_ConeContrastMat < SCCSF
             CC_LMS = LMS_delta ./ LMS_mean;
             
             CC_ACC = CC_LMS * M_lms2acc';
-            
+                        
             C_A = abs(CC_ACC(:,1));
             C_R = abs(CC_ACC(:,2));
             C_Y = abs(CC_ACC(:,3));
-            
-            beta = obj.beta;
             
             C_A_n = C_A.*obj.csf_freq_size_lum( freq, area, 1, lum );
             C_R_n = C_R.*obj.csf_freq_size_lum( freq, area, 2, lum );
             C_Y_n = C_Y.*obj.csf_freq_size_lum( freq, area, 3, lum );
             
-            C = (C_A_n.^beta + C_R_n.^beta + C_Y_n.^beta).^(1/beta);
+            C = (C_A_n.^obj.beta + C_R_n.^obj.beta + C_Y_n.^obj.beta).^(1/obj.beta);
             
             P = 1 - exp( log(0.5)*C );
             

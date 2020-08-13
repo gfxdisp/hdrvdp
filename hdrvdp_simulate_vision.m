@@ -1,5 +1,7 @@
 function sim_img = hdrvdp_simulate_vision( img, color_encoding, pixels_per_degree, options )
-% For now img must be in the rec709 linear RGB color space
+% For now img must be in the native linear RGB color space
+
+assert( strcmp( color_encoding, 'native-rgb' ) );
 
 if( ~exist( 'reconSpyr', 'file' ) )
     % If matlabPyrTools not in the path, add them now
@@ -16,6 +18,7 @@ if( ~exist( 'reconSpyr', 'file' ) )
         error( 'Failed to add matlabPyrTools to the path.' );
     end
 end
+
 
 if ~exist( 'options', 'var' )
     options = {};
@@ -72,7 +75,7 @@ sccsf = SCCSF_ConeContrastMat();
 % contrast. This could be bad choice of HDR images. 
 sim_img_dkl = zeros(size(img_dkl));
 
-for cc=1:3
+for cc=1:3 % For each colour channel in the DKL space
     LP = mult_scale.decompose( img_dkl(:,:,cc), pixels_per_degree );
     
     band_freqs = LP.get_freqs();
@@ -92,7 +95,7 @@ for cc=1:3
         
         % This should approximate the threshold for the color directions
         % used in the model. 
-        t = LMS_delta_thr(:,1)/LMS_delta(:,1); 
+        t = LMS_delta_thr(:,1)/LMS_delta(:,1) / (10^metric_par.sensitivity_correction * hdrvdp_aesl( band_freqs(b), metric_par )); 
         band_thr = band;
         band_thr(abs(band_thr(:))<t) = 0;
         

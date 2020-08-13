@@ -22,7 +22,9 @@ classdef hdrvdp_lpyr < hdrvdp_multscale
             
             % We want the minimum frequency the band of 2cpd or higher
             height = max( ceil(log2(ppd))-2, 1 );
-            ms.band_freqs = 2.^-(0:(height)) * ms.ppd / 2;
+            
+            % Frequency peaks of each band
+            ms.band_freqs = [1 0.3228*2.^-(0:(height-1))] * ms.ppd/2;            
                         
             ms.P = laplacian_pyramid( I, height+1 );
         end
