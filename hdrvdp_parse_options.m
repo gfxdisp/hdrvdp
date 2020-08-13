@@ -43,6 +43,8 @@ metric_par.do_sprob_sum = false;
 
 metric_par.mtf = 'hdrvdp';
 
+metric_par.use_gpu = true;
+
 metric_par.ignore_freqs_lower_than = [];
 
 % Peak contrast from Daly's CSF for L_adapt = 30 cd/m^2

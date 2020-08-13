@@ -34,7 +34,7 @@ function [bands, L_adapt, bb_padvalue, P] = hdrvdp_visual_pathway( img, name, me
 % (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 % SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-global hdrvdp_cache;
+%global hdrvdp_cache;
 
 if( any( isnan( img(:) ) ) )
     warning( 'hdrvdp:BadImageData', '%s image contains NaN pixel values', name );
@@ -283,17 +283,17 @@ bands = metric_par.mult_scale.decompose( P, metric_par.pix_per_deg );
 BB = bands.get_band( bands.band_count(), 1 );
 bands = bands.set_band( bands.band_count(), 1, BB - mean(BB(:)) );
 
-    function item = cache_get( item_name, item_signature, compute_func )
-        sign_name = [ item_name '_sign' ];
-        if( isfield( hdrvdp_cache, sign_name ) && all( hdrvdp_cache.( sign_name ) == item_signature) )  % caching
-            item = hdrvdp_cache.( item_name );
-        else
-            item = compute_func();
-            hdrvdp_cache.( sign_name ) = zeros(size(item_signature)); % in case of breaking at this point
-            hdrvdp_cache.( item_name ) = item;
-            hdrvdp_cache.( sign_name ) = item_signature;
-        end
-    end
+%    function item = cache_get( item_name, item_signature, compute_func )
+%        sign_name = [ item_name '_sign' ];
+%        if( isfield( hdrvdp_cache, sign_name ) && all( hdrvdp_cache.( sign_name ) == item_signature) )  % caching
+%            item = hdrvdp_cache.( item_name );
+%        else
+%            item = compute_func();
+%            hdrvdp_cache.( sign_name ) = zeros(size(item_signature)); % in case of breaking at this point
+%            hdrvdp_cache.( item_name ) = item;
+%            hdrvdp_cache.( sign_name ) = item_signature;
+%        end
+%    end
 
 end
 

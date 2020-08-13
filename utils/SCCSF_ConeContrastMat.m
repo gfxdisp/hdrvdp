@@ -150,10 +150,10 @@ classdef SCCSF_ConeContrastMat < SCCSF
             assert( length(lum)==1 || all( size(lum)==[N 1] ) );
             
             Nl = length(lum);
-            S_max = zeros(Nl,1);
-            f_max = zeros(Nl,1);
-            bw = zeros(Nl,1);
-            gamma = zeros(Nl,1);
+            S_max = zeros(Nl,1, class(lum));
+            f_max = zeros(Nl,1, class(lum));
+            bw = zeros(Nl,1, class(lum));
+            gamma = zeros(Nl,1, class(lum));
             %eta = zeros(Nl,1);
             
             if length(color_dir)==1 && Nl>1

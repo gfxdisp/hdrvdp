@@ -30,10 +30,21 @@ metric_par.pad_value = hdrvdp_determine_padding( img, metric_par );
 img_ch = size(img,3);
 img_sz = [size(img,1) size(img,2)];
 
+if metric_par.use_gpu
+    img = gpuArray( single(img) );
+end
+
 % ===== Step 1: the simulation of glare
 if ~strcmp( metric_par.mtf, 'none' )    
-    rho2 = create_cycdeg_image( img_sz*2, pixels_per_degree ); % spatial frequency for each FFT coefficient, for 2x image size
-    img_rgb_glare = zeros( size(img) );
+    
+    mtf_filter = hdrvdp_get_from_cache( 'mtf_filter', [img_sz pixels_per_degree metric_par.age], @get_mtf_filter );
+
+    if metric_par.use_gpu
+        img_rgb_glare = zeros( size(img), 'gpuArray' );
+        mtf_filter = gpuArray( single(mtf_filter) );
+    else
+        img_rgb_glare = zeros( size(img) );
+    end
     
     % We want to apply glare only to values that are greated than the
     % display peak luminance
@@ -47,11 +58,9 @@ if ~strcmp( metric_par.mtf, 'none' )
             pad_value = metric_par.pad_value;
         else
             pad_value = metric_par.pad_value( k );
-        end
-        
-        mtf_filter = hdrvdp_mtf( rho2, metric_par );        
-        
-        img_rgb_glare(:,:,k) =  clamp( fast_conv_fft( double(img_pre_glare(:,:,k)), mtf_filter, pad_value ), 1e-5, 1e10 );
+        end        
+                
+        img_rgb_glare(:,:,k) =  clamp( fast_conv_fft( img_pre_glare(:,:,k), mtf_filter, pad_value ), 1e-5, 1e10 );
     end
     % We need to add back the values in the display gamut that we have
     % removed
@@ -73,7 +82,7 @@ sccsf = SCCSF_ConeContrastMat();
 
 % Note that the decomposition is done in the linear space without computing
 % contrast. This could be bad choice of HDR images. 
-sim_img_dkl = zeros(size(img_dkl));
+sim_img_dkl = zeros(size(img_dkl), class(img));
 
 for cc=1:3 % For each colour channel in the DKL space
     LP = mult_scale.decompose( img_dkl(:,:,cc), pixels_per_degree );
@@ -86,7 +95,7 @@ for cc=1:3 % For each colour channel in the DKL space
     for b = 1:(LP.band_count()-1)
         band = LP.get_band(b, 1);
         
-        lms_bkg = imresize( img_lms, size(band), 'box' );
+        lms_bkg = max( imresize( img_lms, size(band), 'bicubic' ), 1e-6 );
         lms_bkg_vec = reshape( lms_bkg, [numel(band) 3] );
         
         % Using SC-CSF from the CIE submission - perhaps we need to replace
@@ -107,5 +116,14 @@ end
 
 
 sim_img = xyz2rgb( lms2006_2xyz( dkl2lms_d65( sim_img_dkl ) ) );
+
+if metric_par.use_gpu
+    sim_img = gather( sim_img );
+end
+
+    function mtf_filter = get_mtf_filter()
+        rho2 = create_cycdeg_image( img_sz*2, pixels_per_degree ); % spatial frequency for each FFT coefficient, for 2x image size
+        mtf_filter = hdrvdp_mtf( rho2, metric_par );
+    end
 
 end
