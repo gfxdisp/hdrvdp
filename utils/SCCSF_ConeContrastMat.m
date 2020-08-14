@@ -1,5 +1,5 @@
 classdef SCCSF_ConeContrastMat < SCCSF
-    %SCCSF_ConeContrastMat 
+    %SCCSF_ConeContrastMat
     % Cone contrast model
     
     properties( Constant )
@@ -52,7 +52,7 @@ classdef SCCSF_ConeContrastMat < SCCSF
             %
             % The method returns:
             % P - The probability of detection
-            % C - Normalized detection contrast (1 when P=0.5)                        
+            % C - Normalized detection contrast (1 when P=0.5)
             
             M_lms2acc = obj.get_lms2acc();
             
@@ -61,7 +61,7 @@ classdef SCCSF_ConeContrastMat < SCCSF
             CC_LMS = LMS_delta ./ LMS_mean;
             
             CC_ACC = CC_LMS * M_lms2acc';
-                        
+            
             C_A = abs(CC_ACC(:,1));
             C_R = abs(CC_ACC(:,2));
             C_Y = abs(CC_ACC(:,3));
@@ -225,32 +225,29 @@ classdef SCCSF_ConeContrastMat < SCCSF
             
             p = SCCSF.get_dataset_par();
             
-            % Fitted on 22/05/2020 after using the corrected spectra for Xu
-            % et al. dataset            
-            p.cm(1).S_max = [ 363.838 4.87918 0.257523 137881 0.169205 ];
-            p.cm(1).f_max = [ 1.94073 1304.39 0.176849 ];
-            p.cm(1).bw = 0.912709;
-            p.cm(1).gamma = 1.11808;
-            p.cm(1).Ac_prime = 85.6804;
-            
-            p.cm(2).S_max = [ 508.832 8.34206 0.520791 ];
-            p.cm(2).f_max = 0.0389594;
-            p.cm(2).bw = 3.27485;
-            p.cm(2).gamma = 1.57393;
-            p.cm(2).Ac_prime = 3.01206;
-            
-            p.cm(3).S_max = [ 530.846 64.9132 0.383428 ];
-            p.cm(3).f_max = 0.000446959;
-            p.cm(3).bw = 4.20327;
-            p.cm(3).gamma = 1.51058;
-            p.cm(3).Ac_prime = 0.195308;
-            
-            p.colmat = [ 0.00168388 0.76846 1.06093 1.43633 6.45915e-07 0.0103109 ];
+            % Fitted on 14/08/2020 after adding 4-centres and fixing the bug
+            % related to the wrong scaling of the LMS
+            p.cm(1).S_max = [ 346170 5.64888 0.319293 1.8663e+06 7.57549e-05 ];
+            p.cm(1).f_max = [ 2.12365 2289.53 0.186249 ];
+            p.cm(1).bw = 1.09076;
+            p.cm(1).gamma = 1.11387;
+            p.cm(1).Ac_prime = 52.3184;
+            p.cm(2).S_max = [ 439.738 22.4193 0.479041 ];
+            p.cm(2).f_max = 0.119941;
+            p.cm(2).bw = 2.70798;
+            p.cm(2).gamma = 1.73378;
+            p.cm(2).Ac_prime = 1.25741;
+            p.cm(3).S_max = [ 11867.2 253.395 0.33456 ];
+            p.cm(3).f_max = 7.74728e-08;
+            p.cm(3).bw = 5.33398;
+            p.cm(3).gamma = 1.47414;
+            p.cm(3).Ac_prime = 0.28267;
+            p.colmat = [ 0.00135758 0.210461 0.936788 1.13497 6.43059e-07 0.00631996 ];
             
             p.ds.xuqiang = 1.67697;
             p.ds.sw = 1.3611;
             p.ds.kim2013_ach = 1.75397;
-            p.ds.kim2013_ch = 0.743978;            
+            p.ds.kim2013_ch = 0.743978;
             
         end
         
