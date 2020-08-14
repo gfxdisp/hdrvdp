@@ -287,7 +287,7 @@ switch( task )
         metric_par.ms_decomp='lpyr';
         
     case 'simulate'
-        metric_par.base_sensitivity_correction = 0; 
+        metric_par.base_sensitivity_correction = 0.5; 
         metric_par.mtf = 'cie';        
         metric_par.display_peak_Y = 100;
         

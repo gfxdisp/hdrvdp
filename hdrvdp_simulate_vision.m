@@ -35,10 +35,10 @@ if metric_par.use_gpu
 end
 
 % ===== Step 1: the simulation of glare
-if ~strcmp( metric_par.mtf, 'none' )    
+if ~strcmp( metric_par.mtf, 'none' )
     
     mtf_filter = hdrvdp_get_from_cache( 'mtf_filter', [img_sz pixels_per_degree metric_par.age], @get_mtf_filter );
-
+    
     if metric_par.use_gpu
         img_rgb_glare = zeros( size(img), 'gpuArray' );
         mtf_filter = gpuArray( single(mtf_filter) );
@@ -58,8 +58,8 @@ if ~strcmp( metric_par.mtf, 'none' )
             pad_value = metric_par.pad_value;
         else
             pad_value = metric_par.pad_value( k );
-        end        
-                
+        end
+        
         img_rgb_glare(:,:,k) =  clamp( fast_conv_fft( img_pre_glare(:,:,k), mtf_filter, pad_value ), 1e-5, 1e10 );
     end
     % We need to add back the values in the display gamut that we have
@@ -77,43 +77,70 @@ img_lms = xyz2lms2006( rgb2xyz( img_rgb_glare ) ); % from rec709 to LMS - a quic
 img_dkl = lms2dkl_d65( img_lms );
 
 mult_scale = hdrvdp_lpyr_dec();
+mult_scale.do_gauss = true;
 
 sccsf = SCCSF_ConeContrastMat();
 
 % Note that the decomposition is done in the linear space without computing
-% contrast. This could be bad choice of HDR images. 
-sim_img_dkl = zeros(size(img_dkl), class(img));
+% contrast. This could be bad choice of HDR images.
+%sim_img_dkl = zeros(size(img_dkl), class(img));
 
-for cc=1:3 % For each colour channel in the DKL space
-    LP = mult_scale.decompose( img_dkl(:,:,cc), pixels_per_degree );
+LP = mult_scale.decompose( img_dkl, pixels_per_degree );
+
+
+%LP = mult_scale.decompose( img_dkl(:,:,cc), pixels_per_degree );
+
+band_freqs = LP.get_freqs();
+
+%    base_band = LP.get_band(B_T.band_count(),1);
+
+% For each band
+for b = 1:(LP.band_count()-1)
+    band_dkl = LP.get_band(b, 1);
     
-    band_freqs = LP.get_freqs();
+    band_sz = [size(band_dkl,1) size(band_dkl,2)];
+    lms_bkg = max( imresize( dkl2lms_d65( LP.get_gauss_band(b+1,1) ), band_sz, 'bicubic' ), 1e-6 );
     
-    %    base_band = LP.get_band(B_T.band_count(),1);
-    
-    % For each band
-    for b = 1:(LP.band_count()-1)
-        band = LP.get_band(b, 1);
-        
-        lms_bkg = max( imresize( img_lms, size(band), 'bicubic' ), 1e-6 );
+    band_dkl_thr = zeros(size(band_dkl), class(band_dkl));
+    for cc=1:3 % For each colour channel in the DKL space
+        band = band_dkl(:,:,cc);
+                
+        %        lms_bkg = max( imresize( img_lms, size(band), 'bicubic' ), 1e-6 );
         lms_bkg_vec = reshape( lms_bkg, [numel(band) 3] );
         
         % Using SC-CSF from the CIE submission - perhaps we need to replace
-        % with Maliha's model that is age-adaptive. 
-        [~,LMS_delta_thr,~,~,LMS_delta] = sccsf.sensitivity_coldir( band_freqs(b), lms_bkg_vec, cc, 1 );
+        % with Maliha's model that is age-adaptive.
+        %lambda = 5;
+        %area = pi*(lambda / band_freqs(b)).^2;
+        area = pi*(1).^2;
+        [~,LMS_delta_thr,~,~,LMS_delta] = sccsf.sensitivity_coldir( band_freqs(b), lms_bkg_vec, cc, area );
         
         % This should approximate the threshold for the color directions
-        % used in the model. 
-        t = LMS_delta_thr(:,1)/LMS_delta(:,1) / (10^metric_par.sensitivity_correction * hdrvdp_aesl( band_freqs(b), metric_par )); 
-        band_thr = band;
-        band_thr(abs(band_thr(:))<t) = 0;
+        % used in the model.
+        t = LMS_delta_thr(:,cc)/LMS_delta(:,cc) / (10^metric_par.sensitivity_correction * hdrvdp_aesl( band_freqs(b), metric_par ));
+        %band_thr = band;
+        %band_thr(abs(band_thr(:))<t) = 0;
         
-        LP = LP.set_band(b, 1, band_thr);
+        % Soft threshold
+        t = reshape( t, size(band) );
+        beta = 2;
+        epsilon = 1e-5;
+        P_det = 1 - exp( log(0.5)*(abs(band)./(t+epsilon)).^beta );
+        band_thr = P_det.*band;
+        
+        
+        % Subtracting threshold does not work - colour changes
+        %t = reshape( t, size(band) );
+        %band_thr = sign(band).*max( 0, abs(band) - t );
+        
+        band_dkl_thr(:,:,cc) = band_thr;
+        
     end
+    LP = LP.set_band(b, 1, band_dkl_thr);
     
-    sim_img_dkl(:,:,cc) = LP.reconstruct();
 end
 
+sim_img_dkl = LP.reconstruct();
 
 sim_img = xyz2rgb( lms2006_2xyz( dkl2lms_d65( sim_img_dkl ) ) );
 

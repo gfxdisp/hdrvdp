@@ -47,7 +47,12 @@ for tt=1:length(test_dim) % For each test dimension
 
     fprintf( ht.fh, '<p>Switch to \n' );
     for ll=1:length(test_dim) % For each test dimension
-        fprintf( ht.fh, '<a href="../%s/index.html">%s</a> \n', test_dim(ll).short_name, test_dim(ll).name );        
+        if ll==tt
+            cls_name = 'sel_button';
+        else
+            cls_name = 'button';
+        end
+        fprintf( ht.fh, '<a class="%s" href="../%s/index.html">%s</a> \n', cls_name, test_dim(ll).short_name, test_dim(ll).name );        
     end
     fprintf( ht.fh, '</p>\n' );
     
@@ -76,7 +81,7 @@ for tt=1:length(test_dim) % For each test dimension
         
         ref_fname = strcat( 'ref_', D(rr).name );
         html_insert_image( ht, img_ref_gamma, { 'dest_file_name', ref_fname, ...
-            'title', 'Original image' } )
+            'title', sprintf( 'Original image "%s"', D(rr).name ) } )
         
         html_table_cell_end(ht);
         
@@ -104,7 +109,7 @@ for tt=1:length(test_dim) % For each test dimension
                     error( 'Undefined test dimension %s', test_dim(tt).shortname );
             end
             
-            img_sim_lin = hdrvdp_simulate_vision( img_lin, 'native-rgb', ppd, { 'age', age, 'sensitivity_correction', sensitivity_correction } );
+            img_sim_lin = hdrvdp_simulate_vision( img_lin, 'native-rgb', ppd, { 'age', age, 'sensitivity_correction', sensitivity_correction, 'mtf', 'none' } );
             
             img_sim_gamma = hdrvdp_gog_inv_display_model( img_sim_lin, Y_peak, contrast, gamma, E_ambient );
             

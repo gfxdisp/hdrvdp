@@ -3,12 +3,14 @@ classdef hdrvdp_lpyr_dec < hdrvdp_multscale
     
     properties
         P;
+        P_gauss;
         
         ppd;
         base_ppd;
         img_sz;
         band_freqs;
         height;
+        do_gauss = false;
     end
     
     methods
@@ -26,15 +28,19 @@ classdef hdrvdp_lpyr_dec < hdrvdp_multscale
             
             % Frequency peaks of each band
             ms.band_freqs = [1 0.3228*2.^-(0:(ms.height-1))] * ms.ppd/2;
-            
-            ms.P = laplacian_pyramid_dec( I, ms.height+1 );
+                            
+            if ms.do_gauss
+                [ms.P, ms.P_gauss] = laplacian_pyramid_dec( I, ms.height+1 );
+            else
+                ms.P = laplacian_pyramid_dec( I, ms.height+1 );
+            end
         end
         
         function I = reconstruct( ms )
             
             I = ms.P{end};
             for i=(length(ms.P)-1):-1:1
-                I = gausspyr_expand( I, size(ms.P{i}) );
+                I = gausspyr_expand( I, [size(ms.P{i},1) size(ms.P{i},2)] );
                 I = I + ms.P{i};
             end
             
@@ -49,6 +55,15 @@ classdef hdrvdp_lpyr_dec < hdrvdp_multscale
             end
             
             B = ms.P{band} * band_mult;
+        end
+
+        function B = get_gauss_band( ms, band, o )
+            
+            if ~ms.do_gauss
+                error( 'do_gauss property needs to be set to true' );
+            end
+                        
+            B = ms.P_gauss{band};
         end
         
         function ms = set_band( ms, band, o, B )
