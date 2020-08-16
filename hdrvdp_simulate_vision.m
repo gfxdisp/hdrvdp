@@ -118,16 +118,26 @@ for b = 1:(LP.band_count()-1)
         % This should approximate the threshold for the color directions
         % used in the model.
         t = LMS_delta_thr(:,cc)/LMS_delta(:,cc) / (10^metric_par.sensitivity_correction * hdrvdp_aesl( band_freqs(b), metric_par ));
-        %band_thr = band;
-        %band_thr(abs(band_thr(:))<t) = 0;
         
+        if 1
+        % Hard threshold
+        band_thr = band;
+        band_thr(abs(band_thr(:))<t) = 0;
+        end
+        
+        if 0
         % Soft threshold
         t = reshape( t, size(band) );
-        beta = 2;
+        beta = 3.5;
         epsilon = 1e-5;
         P_det = 1 - exp( log(0.5)*(abs(band)./(t+epsilon)).^beta );
         band_thr = P_det.*band;
+        end
         
+        
+        if isfield( metric_par, 'band_callback' )
+            metric_par.band_callback( cc, b, band_freqs(b), band, band_thr, t, lms_bkg );
+        end
         
         % Subtracting threshold does not work - colour changes
         %t = reshape( t, size(band) );

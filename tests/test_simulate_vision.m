@@ -82,6 +82,10 @@ for tt=1:length(test_dim) % For each test dimension
         ref_fname = strcat( 'ref_', D(rr).name );
         html_insert_image( ht, img_ref_gamma, { 'dest_file_name', ref_fname, ...
             'title', sprintf( 'Original image "%s"', D(rr).name ) } )
+
+        % Image compression test
+        bpp = compression_bpp_test( img_ref_gamma, 'png' );
+        fprintf( ht.fh, 'PNG: %.4g bpp', bpp );
         
         html_table_cell_end(ht);
         
@@ -108,8 +112,13 @@ for tt=1:length(test_dim) % For each test dimension
                 otherwise
                     error( 'Undefined test dimension %s', test_dim(tt).shortname );
             end
+           
+            clf
+            html_change_figure_print_size( gcf, 20, 10 );
             
-            img_sim_lin = hdrvdp_simulate_vision( img_lin, 'native-rgb', ppd, { 'age', age, 'sensitivity_correction', sensitivity_correction, 'mtf', 'none' } );
+            img_sim_lin = hdrvdp_simulate_vision( img_lin, 'native-rgb', ppd, ...
+                { 'age', age, 'sensitivity_correction', sensitivity_correction, 'mtf', 'none', ...
+                  'band_callback', @band_callback } );
             
             img_sim_gamma = hdrvdp_gog_inv_display_model( img_sim_lin, Y_peak, contrast, gamma, E_ambient );
             
@@ -120,6 +129,14 @@ for tt=1:length(test_dim) % For each test dimension
                 'mousedown_title', 'Original', ...
                 } );
             
+            % Image compression test
+            bpp = compression_bpp_test( img_sim_gamma, 'png' );
+            fprintf( ht.fh, 'PNG: %.4g bpp', bpp );
+            %fprintf( ht.fh, 'JPEG @Q95 = %.4g bpp', bpp );
+            
+            fig_fname = strcat( strrep( sprintf( 'fig_%03g_', values(cc) ), '.', '_' ), D(rr).name );
+            html_insert_figure( ht, gcf, fig_fname );
+            
             html_table_cell_end(ht);
         end        
         
@@ -129,6 +146,45 @@ for tt=1:length(test_dim) % For each test dimension
     
     html_close( ht );
     
+end
+
+function band_callback( c, b, band_freqs, band, band_thr, t, lms_bkg )
+
+max_b = 6;
+
+if b>max_b
+    return;
+end
+
+t = reshape( t, size(band) );
+
+subplot( max_b, 3, (b-1)*3+c );
+
+Y = sum(lms_bkg(:,:,[1 2]), 3);
+
+bins = logspace( -3, 0 );
+
+h1 = histogram( abs(band)./Y, bins, 'Normalization', 'pdf' );
+hold on
+histogram( abs(band_thr)./Y, bins, 'Normalization', 'pdf' );
+histogram( t./Y, bins, 'Normalization', 'pdf' );
+hold off
+
+ylim( [0 max(h1.Values)] )
+set( gca, 'XScale', 'log' )
+
+if b~=max_b
+    set( gca, 'XTickLabel', [] );
+end
+
+if b==1
+    title( sprintf( 'C%d', c ) );
+end
+
+if c==1
+    ylabel( sprintf( '%.3g cpd', band_freqs ) );
+end
+
 end
 
 
