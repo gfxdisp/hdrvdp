@@ -52,8 +52,12 @@ if( sigma >= 4.3 ) % Experimentally found threshold when FFT is faster
         K = K/(sum(K(:))/numel(K));
     end
     
-    Y = zeros( size(X) );
-    for cc=1:size(X,3)
+    if isa( X, 'gpuArray' )
+        K = gpuArray( K );
+    end
+    
+    Y = zeros( size(X), class(X) );
+    for cc=1:size(X,3)        
         Y(:,:,cc) = fast_conv_fft( X(:,:,cc), K, pad_value );
     end        
     

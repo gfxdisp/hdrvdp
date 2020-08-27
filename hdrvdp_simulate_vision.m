@@ -74,6 +74,17 @@ end
 % ===== Step 2: thresholding
 
 img_lms = xyz2lms2006( rgb2xyz( img_rgb_glare ) ); % from rec709 to LMS - a quick hack for now
+
+L_adapt = hdrvdp_local_adapt( img_lms(:,:,1) + img_lms(:,:,2), pixels_per_degree );
+
+%img_Y = img_lms(:,:,1) + img_lms(:,:,2); % Luminance
+%sigma_la = 0.5; % deg
+%L_adapt = fast_gauss(max(img_Y,1e-6), sigma_la * pixels_per_degree );
+
+illum_reduction = hdrvdp_senile_miosis( L_adapt, metric_par.age );
+
+img_lms = img_lms .* repmat( illum_reduction, [1 1 3] );
+
 img_dkl = lms2dkl_d65( img_lms );
 
 mult_scale = hdrvdp_lpyr_dec();
@@ -119,13 +130,13 @@ for b = 1:(LP.band_count()-1)
         % used in the model.
         t = LMS_delta_thr(:,cc)/LMS_delta(:,cc) / (10^metric_par.sensitivity_correction * hdrvdp_aesl( band_freqs(b), metric_par ));
         
-        if 1
+        if 0
         % Hard threshold
         band_thr = band;
         band_thr(abs(band_thr(:))<t) = 0;
         end
         
-        if 0
+        if 1
         % Soft threshold
         t = reshape( t, size(band) );
         beta = 3.5;
@@ -150,7 +161,7 @@ for b = 1:(LP.band_count()-1)
     
 end
 
-sim_img_dkl = LP.reconstruct();
+sim_img_dkl = LP.reconstruct() ./ repmat( illum_reduction, [1 1 3] );
 
 sim_img = xyz2rgb( lms2006_2xyz( dkl2lms_d65( sim_img_dkl ) ) );
 

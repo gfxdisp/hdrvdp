@@ -20,8 +20,8 @@ ppd = hdrvdp_pix_per_deg( 30, [1920 1200], 0.5 );
 % Find the detection threshold for two images shown side by size. The
 % images are shown on the background of 13 cd/m^2. Note that "test" and 
 % "reference" images contain absolute luminance in cd/m^2 (nit). 
-res = hdrvdp3( 'side-by-side', test, reference, 'luminance', ppd, { 'surround', 13 } );
-%res = hdrvdp3( 'detection', test, reference, 'luminance', ppd, { 'surround', 13, 'sensitivity_correction', 0.1, 'mtf', 'cie', 'age', 80 } );
+%res = hdrvdp3( 'side-by-side', test, reference, 'luminance', ppd, { 'surround', 13 } );
+res = hdrvdp3( 'detection', test, reference, 'luminance', ppd, { 'surround', 13, 'sensitivity_correction', 0.1, 'mtf', 'cie', 'age', 80 } );
 
 clf;
 

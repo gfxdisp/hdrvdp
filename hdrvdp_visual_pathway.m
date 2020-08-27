@@ -188,12 +188,9 @@ L_adapt = hdrvdp_local_adapt( R_LMSR(:,:,1) + R_LMSR(:,:,2), metric_par.pix_per_
 
 if( metric_par.do_sl )
     % light reduction due to senile miosis
-    L_a = geomean( L_adapt(:) );
-    d = 4.6 - 2.8*tanh(0.4 * log10(0.625*L_a));   % pupil diam. (as in barten_csf)
-    dslope = -.05 ./ (1 + ((.0025 .* L_a).^.5)); % Watson Fig.15b
-    lum_reduction = ( d + dslope.*(clamp( metric_par.age, 20, 80 )-20) ).^2 ./ d.^2;
     
-    R_LMSR = R_LMSR * lum_reduction;    
+    lum_reduction = hdrvdp_senile_miosis( L_adapt, metric_par.age );    
+    R_LMSR = R_LMSR .* repmat( lum_reduction, [1 1 4] );    
 end
 
 if( metric_par.do_slum )
