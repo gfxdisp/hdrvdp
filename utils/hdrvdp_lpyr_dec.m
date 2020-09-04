@@ -11,6 +11,7 @@ classdef hdrvdp_lpyr_dec < hdrvdp_multscale
         band_freqs;
         height;
         do_gauss = false;
+        min_freq = 0.5;
     end
     
     methods
@@ -23,8 +24,13 @@ classdef hdrvdp_lpyr_dec < hdrvdp_multscale
             % The maximum number of levels we can have
             max_levels = floor(log2(min(size(I,1),size(I,2))))-1;
             
-            % We want the minimum frequency the band of 0.5cpd or higher
-            ms.height = clamp( ceil(log2(ppd)), 1, max_levels );
+            % We want the minimum frequency the band to be min_freq
+            max_band = find( [1 0.3228*2.^-(0:14)] * ms.ppd/2 <= ms.min_freq, 1 );
+            if isempty(max_band)
+                max_band=max_levels;
+            end
+            
+            ms.height = clamp( max_band, 1, max_levels );
             
             % Frequency peaks of each band
             ms.band_freqs = [1 0.3228*2.^-(0:(ms.height-1))] * ms.ppd/2;

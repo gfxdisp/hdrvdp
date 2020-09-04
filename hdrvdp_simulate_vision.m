@@ -89,6 +89,7 @@ img_dkl = lms2dkl_d65( img_lms );
 
 mult_scale = hdrvdp_lpyr_dec();
 mult_scale.do_gauss = true;
+mult_scale.min_freq = 0.01;
 
 sccsf = SCCSF_ConeContrastMat();
 
@@ -98,19 +99,18 @@ sccsf = SCCSF_ConeContrastMat();
 
 LP = mult_scale.decompose( img_dkl, pixels_per_degree );
 
-
 %LP = mult_scale.decompose( img_dkl(:,:,cc), pixels_per_degree );
 
 band_freqs = LP.get_freqs();
 
 %    base_band = LP.get_band(B_T.band_count(),1);
 
-% For each band
+% For each band except the base band
 for b = 1:(LP.band_count()-1)
     band_dkl = LP.get_band(b, 1);
     
     band_sz = [size(band_dkl,1) size(band_dkl,2)];
-    lms_bkg = max( imresize( dkl2lms_d65( LP.get_gauss_band(b+1,1) ), band_sz, 'bicubic' ), 1e-6 );
+    lms_bkg = max( dkl2lms_d65( gausspyr_expand( LP.get_gauss_band(b+1,1), band_sz ) ), 1e-6 );
     
     band_dkl_thr = zeros(size(band_dkl), class(band_dkl));
     for cc=1:3 % For each colour channel in the DKL space
@@ -143,8 +143,7 @@ for b = 1:(LP.band_count()-1)
         epsilon = 1e-5;
         P_det = 1 - exp( log(0.5)*(abs(band)./(t+epsilon)).^beta );
         band_thr = P_det.*band;
-        end
-        
+        end        
         
         if isfield( metric_par, 'band_callback' )
             metric_par.band_callback( cc, b, band_freqs(b), band, band_thr, t, lms_bkg );
@@ -155,10 +154,10 @@ for b = 1:(LP.band_count()-1)
         %band_thr = sign(band).*max( 0, abs(band) - t );
         
         band_dkl_thr(:,:,cc) = band_thr;
-        
+                
     end
     LP = LP.set_band(b, 1, band_dkl_thr);
-    
+     
 end
 
 sim_img_dkl = LP.reconstruct() ./ repmat( illum_reduction, [1 1 3] );
