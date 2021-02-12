@@ -290,6 +290,7 @@ switch( task )
         metric_par.base_sensitivity_correction = 0.5; 
         metric_par.mtf = 'cie';        
         metric_par.display_peak_Y = 100;
+        metric_par.do_rms_contrast = true;
         
     otherwise
         error( 'Unknown task "%s"', task );

@@ -2,7 +2,7 @@
 % generate an HTML report
 
 img_dir = 'C:\Users\manti\Dropbox\db_projects\2020_aging_vision_simulation\xrite_images';
-report_dir_base = 'simualte_vision_report';
+report_dir_base = 'simualte_vision_report_tmp';
 
 if ~exist( 'hdrvdp3', 'file' )
     addpath( fullfile( pwd, '..') );

@@ -89,7 +89,7 @@ img_dkl = lms2dkl_d65( img_lms );
 
 mult_scale = hdrvdp_lpyr_dec();
 mult_scale.do_gauss = true;
-mult_scale.min_freq = 0.01;
+mult_scale.min_freq = 1; 
 
 sccsf = SCCSF_ConeContrastMat();
 
@@ -111,13 +111,22 @@ for b = 1:(LP.band_count()-1)
     
     band_sz = [size(band_dkl,1) size(band_dkl,2)];
     lms_bkg = max( dkl2lms_d65( gausspyr_expand( LP.get_gauss_band(b+1,1), band_sz ) ), 1e-6 );
+    lms_bkg_vec = reshape( lms_bkg, [numel(band_dkl)/3 3] );
     
     band_dkl_thr = zeros(size(band_dkl), class(band_dkl));
+    
+    if metric_par.do_rms_contrast
+        sigma = 2;
+        img_mu = imgaussfilt( band_dkl, sigma, 'padding', 'replicate' );
+        sigma_sq = max(0, imgaussfilt( band_dkl.^2, sigma, 'padding', 'replicate' ) - img_mu.^2);
+        cont_dkl = sqrt( sigma_sq );
+    else
+        cont_dkl = abs(band_dkl);
+    end
+    
     for cc=1:3 % For each colour channel in the DKL space
-        band = band_dkl(:,:,cc);
                 
         %        lms_bkg = max( imresize( img_lms, size(band), 'bicubic' ), 1e-6 );
-        lms_bkg_vec = reshape( lms_bkg, [numel(band) 3] );
         
         % Using SC-CSF from the CIE submission - perhaps we need to replace
         % with Maliha's model that is age-adaptive.
@@ -129,11 +138,14 @@ for b = 1:(LP.band_count()-1)
         % This should approximate the threshold for the color directions
         % used in the model.
         t = LMS_delta_thr(:,cc)/LMS_delta(:,cc) / (10^metric_par.sensitivity_correction * hdrvdp_aesl( band_freqs(b), metric_par ));
+                
+        band = band_dkl(:,:,cc);
+        cont_band = cont_dkl(:,:,cc);
         
         if 0
         % Hard threshold
         band_thr = band;
-        band_thr(abs(band_thr(:))<t) = 0;
+        band_thr(cont_band(:)<t) = 0;
         end
         
         if 1
@@ -141,7 +153,7 @@ for b = 1:(LP.band_count()-1)
         t = reshape( t, size(band) );
         beta = 3.5;
         epsilon = 1e-5;
-        P_det = 1 - exp( log(0.5)*(abs(band)./(t+epsilon)).^beta );
+        P_det = 1 - exp( log(0.5)*(cont_band./(t+epsilon)).^beta );
         band_thr = P_det.*band;
         end        
         
