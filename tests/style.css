@@ -1,0 +1,20 @@
+body {background-color: #f0f0f0;}
+
+h1   {color: black;}
+.border_table { 
+padding: 20px;
+background-color: #ffffff;
+border: 1px solid black;
+}
+
+.button { 
+padding: 5px;
+background-color: #ffffff;
+border: 1px solid black;
+}
+
+.sel_button { 
+padding: 5px;
+background-color: #f0fff0;
+border: 1px solid black;
+}
