@@ -89,7 +89,7 @@ img_dkl = lms2dkl_d65( img_lms );
 
 mult_scale = hdrvdp_lpyr_dec();
 mult_scale.do_gauss = true;
-mult_scale.min_freq = 0.01;
+mult_scale.min_freq = 1; 
 
 sccsf = SCCSF_ConeContrastMat();
 
@@ -111,29 +111,43 @@ for b = 1:(LP.band_count()-1)
     
     band_sz = [size(band_dkl,1) size(band_dkl,2)];
     lms_bkg = max( dkl2lms_d65( gausspyr_expand( LP.get_gauss_band(b+1,1), band_sz ) ), 1e-6 );
+    lms_bkg_vec = reshape( lms_bkg, [numel(band_dkl)/3 3] );
     
     band_dkl_thr = zeros(size(band_dkl), class(band_dkl));
+        
+    rf_size_deg = 1.5/band_freqs(b); % receptive field size in deg
+    area = pi*(rf_size_deg/2).^2;
+    
+    ds_factor = band_sz(1)/size(img,1); % downscaling factor
+    sigma_int = rf_size_deg/2 * ds_factor * pixels_per_degree; % Sigma of spatial integration
+    band_dkl_resp = imgaussfilt( abs(band_dkl), sigma_int ) * sigma_int*sqrt(2*pi);
+    
+%     if metric_par.do_rms_contrast
+%         sigma = 2;
+%         img_mu = imgaussfilt( band_dkl, sigma, 'padding', 'replicate' );
+%         sigma_sq = max(0, imgaussfilt( band_dkl.^2, sigma, 'padding', 'replicate' ) - img_mu.^2);
+%         cont_dkl = sqrt( sigma_sq );
+%     else
+%         cont_dkl = abs(band_dkl);
+%     end
+    
     for cc=1:3 % For each colour channel in the DKL space
-        band = band_dkl(:,:,cc);
                 
         %        lms_bkg = max( imresize( img_lms, size(band), 'bicubic' ), 1e-6 );
-        lms_bkg_vec = reshape( lms_bkg, [numel(band) 3] );
         
         % Using SC-CSF from the CIE submission - perhaps we need to replace
         % with Maliha's model that is age-adaptive.
         %lambda = 5;
         %area = pi*(lambda / band_freqs(b)).^2;
-        rf_size_deg = 1.5/band_freqs(b); % receptive field size in deg
-        area = pi*(rf_size_deg/2).^2;
+        
         [~,LMS_delta_thr,~,~,LMS_delta] = sccsf.sensitivity_coldir( band_freqs(b), lms_bkg_vec, cc, area );
         
         % This should approximate the threshold for the color directions
         % used in the model.
         t = LMS_delta_thr(:,cc)/LMS_delta(:,cc) / (10^metric_par.sensitivity_correction * hdrvdp_aesl( band_freqs(b), metric_par ));
-        
-        ds_factor = size(band,1)/size(img,1); % downscaling factor
-        sigma_int = rf_size_deg/2 * ds_factor * pixels_per_degree; % Sigma of spatial integration
-        band_resp = imgaussfilt( abs(band), sigma_int ) * sigma_int*sqrt(2*pi);
+                
+        band = band_dkl(:,:,cc);
+        band_resp = band_dkl_resp(:,:,cc);        
         
         if 0
         % Hard threshold
