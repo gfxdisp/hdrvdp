@@ -708,7 +708,7 @@ end
             
         else
             if( metric_par.do_pu_dilate )
-                m = imdilate( m, strel('disk', metric_par.pu_dilate) );
+                m = imdilate( m, strel('disk', metric_par.pu_dilate, 0) );
             else
                 F = ones( metric_par.masking_pool_size, metric_par.masking_pool_size);
                 masking_norm = 10^metric_par.masking_norm;
@@ -785,8 +785,8 @@ for b = 1:B_T.band_count()
         
         % Dilation helps to reduce false predictions due to the size of the
         % band-bass filter.
-        test_dil = imdilate( abs(test), strel('disk', 3*2^(b-1)) );
-        ref_dil = imdilate( abs(ref), strel('disk', 3*2^(b-1)) );
+        test_dil = imdilate( abs(test), strel('disk', 3*2^(b-1), 0) );
+        ref_dil = imdilate( abs(ref), strel('disk', 3*2^(b-1), 0) );
         
         epsilon = 1e-8;
         P_thr = 0.5;
@@ -826,8 +826,8 @@ R.ampl = 1-exp(-abs(P_ampl.reconstruct()));
 R.rev = 1-exp(-abs(P_rev.reconstruct()));
 
 
-%R.loss = imopen( R.loss, strel('disk', 3) );
-%R.ampl = imopen( R.ampl, strel('disk', 3) );
+%R.loss = imopen( R.loss, strel('disk', 3, 0) );
+%R.ampl = imopen( R.ampl, strel('disk', 3, 0) );
 
 %     function P = local_correlation( x, y, pix_per_deg )
 %

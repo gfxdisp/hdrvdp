@@ -1,3 +1,6 @@
+? HDR-VDP 3.0.7
+   * Code now compiles and run from Octave (thanks to Harald Sanftmann)
+
 08 June 2020 HDR-VDP 3.0.6
    * Refitted the CSF function. 
    * Can now easily switch between different MTFs of the eye (with minimum impact on the predictions).

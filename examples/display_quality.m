@@ -39,10 +39,10 @@ for kk=1:length(PPDs)
     fprintf( 1, 'Processing PPD=%g ...\n', PPDs(kk) );
     
     % Downsample first using a good quality filter
-    I_d = imresize( I, 1/ds(kk), 'lanczos2' );
+    I_d = imresize( I, 1/ds(kk), 'spline' );
     
     % Then upsample, simulating square pixels
-    I_t = clamp( imresize( I_d, [size(I,1) size(I,2)], 'box' ), 0, 1 );
+    I_t = clamp( imresize( I_d, [size(I,1) size(I,2)], 'nearest' ), 0, 1 );
 
     L_test = hdrvdp_gog_display_model( I_t, Y_peak, contrast, gamma, E_ambient );
     

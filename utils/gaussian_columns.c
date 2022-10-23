@@ -1,5 +1,4 @@
 #include "mex.h"
-#include "math.h"
 /* function which take matrix and apply discret gaussian blur on each column with given kernel and size of jump */
 void mexFunction(int nlhs, mxArray *plhs[ ],int nrhs, const mxArray *prhs[ ]) 
 {
@@ -17,7 +16,7 @@ void mexFunction(int nlhs, mxArray *plhs[ ],int nrhs, const mxArray *prhs[ ])
     double *jump = mxGetPr(prhs[2]);
 
     if(!mxIsDouble(prhs[0])){
-        printf("Matrix has to contain double numbers!\n");
+        mexPrintf("Matrix has to contain double numbers!\n");
         plhs[0] = mxCreateDoubleMatrix(0,0,mxREAL);
         double *output = mxGetPr(plhs[0]);
         return;

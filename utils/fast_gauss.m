@@ -94,7 +94,7 @@ pad_size = (size(fH)-size(X));
 
 fX = fft2( padarray( X, pad_size, pad_value, 'post' ) );
 
-Yl = real(ifft2( fX.*fH, size(fX,1), size(fX,2), 'symmetric' ));
+Yl = real(ifft2( fX.*fH, size(fX,1), size(fX,2) ));
 
 Y = Yl(1:size(X,1),1:size(X,2));
 
