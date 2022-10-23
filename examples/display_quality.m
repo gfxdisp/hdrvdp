@@ -9,6 +9,7 @@
 
 if ~exist( 'hdrvdp3', 'file' )
     addpath( fullfile( pwd, '..') );
+    addpath( fullfile( pwd, '../utils') );
 end
 
 % The input SDR images must have its peak value at 1.

@@ -11,6 +11,7 @@
 
 if ~exist( 'hdrvdp3', 'file' )
     addpath( fullfile( pwd, '..') );
+    addpath( fullfile( pwd, '../utils') );
 end
 
 % Display parameters
