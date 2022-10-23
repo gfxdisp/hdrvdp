@@ -332,7 +332,7 @@ if isfield( metric_par, 'surround_l' )
 end
 
 if isfield( metric_par, 'peak_sensitivity' )
-    error( '"peak_sensitivity" option is no longer supported. Use "sensitivity_correctin" instead.' );
+    error( '"peak_sensitivity" option is no longer supported. Use "sensitivity_correction" instead.' );
 end
 
 end

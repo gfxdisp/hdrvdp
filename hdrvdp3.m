@@ -66,7 +66,7 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %
 % 'luma-display' - images contain grayscale pixel values, sometimes known
 % as gamma-corrected luminance. The images must contain exactly one color
-% channel and the maximum pixel value must be 1 (not 256).
+% channel and the maximum pixel value must be 1 (not 255).
 % It corresponds to a gray-scale channel in
 % YCrCb color spaces used for video encoding. Because 'luma' alone does not
 % specify luminance, HDR-VDP-2 assumes the following display model:
@@ -198,7 +198,7 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %
 % CIVDM
 %
-% When the "target" parametyer is set to 'civdm', the metric runs a modern
+% When the "target" parameter is set to 'civdm', the metric runs a modern
 % implementation of the dynamic range independent metric from:
 %
 % T. O. Aydin, R. Mantiuk, K. Myszkowski, and H.-P. Seidel,

@@ -115,12 +115,13 @@ for b = 1:(LP.band_count()-1)
     
     band_dkl_thr = zeros(size(band_dkl), class(band_dkl));
         
-    rf_size_deg = 1.5/band_freqs(b); % receptive field size in deg
+    rf_size_deg = 3*1.5/band_freqs(b); % receptive field size in deg
     area = pi*(rf_size_deg/2).^2;
     
     ds_factor = band_sz(1)/size(img,1); % downscaling factor
     sigma_int = rf_size_deg/2 * ds_factor * pixels_per_degree; % Sigma of spatial integration
-    band_dkl_resp = imgaussfilt( abs(band_dkl), sigma_int ) * sigma_int*sqrt(2*pi);
+    beta = 1;
+    band_dkl_resp = (imgaussfilt( abs(band_dkl).^beta, sigma_int )).^(1/beta) * sigma_int*sqrt(2*pi);
     
 %     if metric_par.do_rms_contrast
 %         sigma = 2;

@@ -1,10 +1,10 @@
 % Test hdrvdp_simulate_vision on a set of SDR images in a given directory,
 % generate an HTML report
 
-img_dir = 'C:\Users\manti\Dropbox\db_projects\2020_aging_vision_simulation\xrite_images';
-%img_dir = 'simple_stimuli';
+%img_dir = 'C:\Users\manti\Dropbox\db_projects\2020_aging_vision_simulation\xrite_images';
+img_dir = 'simple_stimuli';
 %report_dir_base = 'simualte_vision_report_checkerboard2';
-report_dir_base = 'simualte_vision_report';
+report_dir_base = 'simualte_vision_report_simple_stimuli';
 
 if ~exist( 'hdrvdp3', 'file' )
     addpath( fullfile( pwd, '..') );
@@ -75,6 +75,9 @@ for tt=1:length(test_dim) % For each test dimension
         html_table_cell_beg(ht);
         
         img_gamma = imread2double( fullfile( img_dir, D(rr).name ) );
+        if size(img_gamma,3)==1 % grayscale to colour
+            img_gamma = repmat( img_gamma, [1 1 3] );
+        end
         
         img_lin = hdrvdp_gog_display_model( img_gamma, Y_peak, contrast, gamma, E_ambient );
         
@@ -102,7 +105,7 @@ for tt=1:length(test_dim) % For each test dimension
             % 30" 4K monitor seen from a given distance in meters
             ppd = hdrvdp_pix_per_deg( 30, [3840 2160], 0.5 );
             age = 24;
-            sensitivity_correction = 0.5;
+            sensitivity_correction = 0;
             
             switch( test_dim(tt).short_name )
                 case 'view_dist'
