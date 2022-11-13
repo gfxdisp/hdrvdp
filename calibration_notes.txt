@@ -2918,3 +2918,21 @@ Mean error test = 0.0852451549296
 
 The previous one looks more plausible. We do not have enough data to properly constrain the model.
 
+---------------------------------------- 08/06/2020
+
+This looks OK and will be used for civdm:
+
+== test_results/marking_2020_05_civdm_2-stdout:
+Final settings { 'base_sensitivity_correction', 0.0501039518897 ,  'mask_self', 1.05317173444 ,  'mask_xn', -0.43899877503 }
+Contrast fitting error = 8.80372097728
+Mean error all = 0.182623940317
+Mean error train = 0.182623940317
+Mean error test = 0.182623940317
+
+
+Final settings { 'base_sensitivity_correction', 0.397511105 ,  'mask_self', 1.09437209259 ,  'mask_xn', -1.69134674244 ,  'mask_q', 0.111843780819 ,  'si_sigma', -0.545881889654 }
+Contrast fitting error = 8.80434535556
+Mean error all = 0.183082805116
+Mean error train = 0.183082805116
+Mean error test = 0.183082805116
+
