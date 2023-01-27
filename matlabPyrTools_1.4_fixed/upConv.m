@@ -37,7 +37,7 @@ function result = upConv(im,filt,edges,step,start,stop,res)
 
 %% THIS CODE IS NOT ACTUALLY USED! (MEX FILE IS CALLED INSTEAD)
 
-fprintf(1,'WARNING: You should compile the MEX version of "upConv.c",\n         found in the MEX subdirectory of matlabPyrTools, and put it in your matlab path.  It is MUCH faster, and provides more boundary-handling options.\n');
+% fprintf(1,'WARNING: You should compile the MEX version of "upConv.c",\n         found in the MEX subdirectory of matlabPyrTools, and put it in your matlab path.  It is MUCH faster, and provides more boundary-handling options.\n');
 
 %------------------------------------------------------------
 %% OPTIONAL ARGS:
@@ -58,7 +58,7 @@ end
 
 % A multiple of step
 if (exist('stop') ~= 1)
-  stop = step .* (floor((start-ones(size(start)))./step)+size(im))
+  stop = step .* (floor((start-ones(size(start)))./step)+size(im));
 end	
 
 if ( ceil((stop(1)+1-start(1)) / step(1)) ~= size(im,1) )
@@ -74,7 +74,7 @@ end
 
 %------------------------------------------------------------
 
-tmp = zeros(size(res));
+tmp = zeros(size(res), 'like', im);
 tmp(start(1):step(1):stop(1),start(2):step(2):stop(2)) = im;
 
 result = rconv2(tmp,filt) + res;

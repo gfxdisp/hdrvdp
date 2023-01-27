@@ -1,4 +1,9 @@
-function D = create_cycdeg_image( im_size, pix_per_deg )
+function D = create_cycdeg_image( im_size, pix_per_deg, use_gpu )
+arguments
+    im_size
+    pix_per_deg
+    use_gpu = false
+end
 % CREATE_CYCDEG_IMAGE (internal) create matrix that contains frequencies,
 % given in cycles per degree.
 %
@@ -18,6 +23,11 @@ KX0 = (mod(1/2 + (0:(im_size(2)-1))/im_size(2), 1) - 1/2);
 KX1 = KX0 * nyquist_freq * 2;
 KY0 = (mod(1/2 + (0:(im_size(1)-1))/im_size(1), 1) - 1/2);
 KY1 = KY0 * nyquist_freq * 2;
+
+if use_gpu 
+    KX1 = gpuArray(KX1);
+    KY1 = gpuArray(KY1);
+end
 
 [XX, YY] = meshgrid( KX1, KY1 );
 

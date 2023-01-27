@@ -320,6 +320,16 @@ end
 
 metric_par = hdrvdp_parse_options( task, options );
 
+if metric_par.use_gpu && gpuDeviceCount==0
+    metric_par.use_gpu = false;
+    warning( 'No CUDA detected. The metric will use CPU but the computation will be much slower. Pass the option { ''use_gpu'', false } to disable this warning message.' );
+end
+
+if metric_par.use_gpu
+    test = gpuArray(test);
+    reference = gpuArray(reference);
+end
+
 % The parameters overwrite the options
 if( ~isempty( pixels_per_degree ) )
     metric_par.pix_per_deg = pixels_per_degree;
@@ -521,8 +531,7 @@ else
             for o=1:B_T.orient_count(b)
                 mask_xo = mask_xo + mutual_masking( b, o );
             end
-        end
-        
+        end        
         
         log_La_rs = clamp( imresize(log_La,B_T.band_size(b,1)), CSF.csf_log_la(1), CSF.csf_log_la(end) );
         

@@ -52,7 +52,7 @@ height = size(img,1);
 img_sz = [height width]; % image size
 img_ch = size(img,3); % number of color channels
 
-rho2 = create_cycdeg_image( img_sz*2, metric_par.pix_per_deg ); % spatial frequency for each FFT coefficient, for 2x image size
+rho2 = create_cycdeg_image( img_sz*2, metric_par.pix_per_deg, metric_par.use_gpu ); % spatial frequency for each FFT coefficient, for 2x image size
 
 % Load spectral sensitivity curves
 [lambda, LMSR_S] = load_spectral_resp( 'log_cone_smith_pokorny_1975.csv' );
@@ -77,7 +77,7 @@ pn.jnd{2} = pn.jnd{2} * 10.^metric_par.sensitivity_correction;
 % Optical Transfer Function
 % =================================
 
-L_O = zeros( size(img) );
+L_O = zeros( size(img), 'like', img );
 for k=1:img_ch  % for each color channel
     if ~strcmp( metric_par.mtf, 'none' ) 
         % Use per-channel or one per all channels surround value
@@ -87,7 +87,8 @@ for k=1:img_ch  % for each color channel
             pad_value = metric_par.pad_value( k );
         end
         mtf_filter = hdrvdp_mtf( rho2, metric_par );
-        L_O(:,:,k) =  clamp( fast_conv_fft( double(img(:,:,k)), mtf_filter, pad_value ), 1e-5, 1e10 );
+        %L_O(:,:,k) =  clamp( fast_conv_fft( double(img(:,:,k)), mtf_filter, pad_value ), 1e-5, 1e10 );
+        L_O(:,:,k) =  clamp( fast_conv_fft( img(:,:,k), mtf_filter, pad_value ), 1e-5, 1e10 );
     else
         % NO mtf
         L_O(:,:,k) =  img(:,:,k);
@@ -216,7 +217,7 @@ end
 
 %La = mean( L_adapt(:) );
 
-P_LMR = zeros(height, width, 4);
+P_LMR = zeros(height, width, 4, 'like', R_LMSR );
 %surround_P_LMR = zeros(1,4);
 for k=[1:2 4] % ignore S - does not influence luminance   
     if( k==4 )
@@ -227,11 +228,11 @@ for k=[1:2 4] % ignore S - does not influence luminance
         ii = k;
     end
     
-    P_LMR(:,:,ii) = pointOp( log10( clamp(R_LMSR(:,:,k), 10^pn.Y{ph_type}(1), 10^pn.Y{ph_type}(end)) ), ...
-        pn.jnd{ph_type}, pn.Y{ph_type}(1), pn.Y{ph_type}(2)-pn.Y{ph_type}(1), 0 );
+%     P_LMR(:,:,ii) = pointOp( log10( clamp(R_LMSR(:,:,k), 10^pn.Y{ph_type}(1), 10^pn.Y{ph_type}(end)) ), ...
+%         pn.jnd{ph_type}, pn.Y{ph_type}(1), pn.Y{ph_type}(2)-pn.Y{ph_type}(1), 0 );
     
-%    surround_P_LMR(ii) = interp1( pn_Y{ph_type}, pn_jnd{ph_type}, ...
-%        log10( clamp(surround_LMSR(k), 10^pn_Y{ph_type}(1), 10^pn_Y{ph_type}(end)) ) );
+    P_LMR(:,:,ii) = interp1( pn.Y{ph_type}, pn.jnd{ph_type}, ...
+       log10( clamp(R_LMSR(:,:,k), 10^pn.Y{ph_type}(1), 10^pn.Y{ph_type}(end)) ) );
 end
 
 if( ~metric_par.debug )
@@ -274,6 +275,7 @@ end
 % Multi-channel decomposition
 % =================================
 
+% TODO: Decomposition should also run on the GPU
 bands = metric_par.mult_scale.decompose( P, metric_par.pix_per_deg );
 
 % Remove DC from the base-band - this is important for contrast masking

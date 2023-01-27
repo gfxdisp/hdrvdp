@@ -36,7 +36,7 @@ if any(levs > 1)
 
 else
 
-  res = zeros(res_sz);
+  res = zeros(res_sz, 'like', pyr);
 
 end
 	
