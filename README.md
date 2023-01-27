@@ -39,6 +39,11 @@ automatically to the Matlab path. If you already have matlabPyrTools in
 the path, the metric may fail, as HDR-VDP-3 requires a patched version of 
 that toolbox. 
 
+# Octave
+
+octave-image
+
+
 # Using the metric
 
 To run the metric:
