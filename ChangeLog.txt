@@ -1,6 +1,7 @@
 ? HDR-VDP 3.0.7
    * Code now compiles and run from Octave (thanks to Harald Sanftmann)
    * Added support for GPU/CUDA. GPU is used by default if CUDA is available. 
+   * Added 'quiet' option.
 
 08 June 2020 HDR-VDP 3.0.6
    * Refitted the CSF function. 

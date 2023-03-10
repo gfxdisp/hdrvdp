@@ -35,6 +35,8 @@ metric_par.debug = false;
 
 metric_par.use_gpu = true;
 
+metric_par.quiet = false; % Disable warning messages
+
 metric_par.base_dir = ''; % Used for calibration
 metric_par.threshold_p = 0.75;
 metric_par.p_obs = 0.8;

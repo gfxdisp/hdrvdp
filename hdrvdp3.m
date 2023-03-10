@@ -184,6 +184,7 @@ function res = hdrvdp3( task, test, reference, color_encoding, pixels_per_degree
 %     the image contains colors that are out of color gamut of the
 %     specified display, those colors will be clamped and a warning message
 %     will be shown if at least 1% of the pixels was clipped.
+%   'quiet' - disable all warning messages
 %
 % The following are the most important options used to fine-tune and calibrate
 % HDR-VDP:
@@ -322,7 +323,9 @@ metric_par = hdrvdp_parse_options( task, options );
 
 if metric_par.use_gpu && gpuDeviceCount==0
     metric_par.use_gpu = false;
-    warning( 'No CUDA detected. The metric will use CPU but the computation will be much slower. Pass the option { ''use_gpu'', false } to disable this warning message.' );
+    if ~metric_par.quiet
+        warning( 'No CUDA detected. The metric will use CPU but the computation will be much slower. Pass the option { ''use_gpu'', false } to disable this warning message.' );
+    end
 end
 
 if metric_par.use_gpu
@@ -897,7 +900,7 @@ function check_if_values_plausible( img, metric_par )
 % This is because the metric is often misused and used for with
 % non-absolute luminace data.
 
-if( ~metric_par.disable_lowvals_warning )
+if( ~metric_par.disable_lowvals_warning && ~metric_par.quiet)
     if( max(img(:)) <= 1 )
         warning( 'hdrvdp:lowvals', [ 'The images contain very low physical values, below 1 cd/m^2. ' ...
             'The passed values are most probably not scaled in absolute units, as requied for this color encoding. ' ...
@@ -915,7 +918,7 @@ min_v = 1e-6;
 clamp_pix = nnz( any( RGB_in < min_v, 3 ) );
 total_pix = size(RGB_in,1)*size(RGB_in,2);
 if clamp_pix > 0
-    if ~metric_par.disable_lowvals_warning && (clamp_pix/total_pix>=0.01)
+    if ~metric_par.disable_lowvals_warning && (clamp_pix/total_pix>=0.01) && ~metric_par.quiet
         warning( 'hdrvdp:lowvals', cat( 2, 'Image contains values that are out of the native colour gamut of the display. ', ...
             sprintf( '%.2f percent of pixels will be clamped. ', clamp_pix/total_pix*100 ), ...
             'Consider using different "rgb_display" or "native" color space. ', ...
