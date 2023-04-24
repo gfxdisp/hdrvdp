@@ -39,7 +39,7 @@ for kk=1:length(PPDs)
     fprintf( 1, 'Processing PPD=%g ...\n', PPDs(kk) );
     
     % Downsample first using a good quality filter
-    I_d = imresize( I, 1/ds(kk), 'spline' );
+    I_d = imresize( I, 1/ds(kk), 'lanczos3' );
     
     % Then upsample, simulating square pixels
     I_t = clamp( imresize( I_d, [size(I,1) size(I,2)], 'nearest' ), 0, 1 );

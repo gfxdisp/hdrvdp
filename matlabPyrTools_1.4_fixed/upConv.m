@@ -74,7 +74,8 @@ end
 
 %------------------------------------------------------------
 
-tmp = zeros(size(res), 'like', im);
+%tmp = zeros(size(res), 'like', im);
+tmp = zeros_like_sz( size(res), im);
 tmp(start(1):step(1):stop(1),start(2):step(2):stop(2)) = im;
 
 result = rconv2(tmp,filt) + res;

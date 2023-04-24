@@ -1,9 +1,10 @@
 function D = create_cycdeg_image( im_size, pix_per_deg, use_gpu )
-arguments
-    im_size
-    pix_per_deg
-    use_gpu = false
-end
+% arguments - this syntax does not work with Octave
+%     im_size
+%     pix_per_deg
+%     use_gpu = false
+% end
+
 % CREATE_CYCDEG_IMAGE (internal) create matrix that contains frequencies,
 % given in cycles per degree.
 %
@@ -16,6 +17,10 @@ end
 %
 % (C) Rafal Mantiuk <mantiuk@gmail.com>
 % This is an experimental code for internal use. Do not redistribute.
+
+if ~exist( 'use_gpu', 'var' )
+    use_gpu = false;
+end
 
 nyquist_freq = 0.5 * pix_per_deg;
 

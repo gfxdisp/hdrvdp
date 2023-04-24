@@ -77,7 +77,8 @@ pn.jnd{2} = pn.jnd{2} * 10.^metric_par.sensitivity_correction;
 % Optical Transfer Function
 % =================================
 
-L_O = zeros( size(img), 'like', img );
+%L_O = zeros( size(img), 'like', img );
+L_O = zeros_like(img);
 for k=1:img_ch  % for each color channel
     if ~strcmp( metric_par.mtf, 'none' ) 
         % Use per-channel or one per all channels surround value
@@ -217,7 +218,8 @@ end
 
 %La = mean( L_adapt(:) );
 
-P_LMR = zeros(height, width, 4, 'like', R_LMSR );
+%P_LMR = zeros(height, width, 4, 'like', R_LMSR );
+P_LMR = zeros_like( R_LMSR );
 %surround_P_LMR = zeros(1,4);
 for k=[1:2 4] % ignore S - does not influence luminance   
     if( k==4 )

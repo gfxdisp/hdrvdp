@@ -321,11 +321,18 @@ end
 
 metric_par = hdrvdp_parse_options( task, options );
 
-if metric_par.use_gpu && gpuDeviceCount==0
+if metric_par.use_gpu && (~exist('gpuDeviceCount', 'file') || gpuDeviceCount==0)
     metric_par.use_gpu = false;
     if ~metric_par.quiet
         warning( 'No CUDA detected. The metric will use CPU but the computation will be much slower. Pass the option { ''use_gpu'', false } to disable this warning message.' );
     end
+end
+
+if ~metric_par.quiet
+    fprintf( 1, 'When reporting metric results, please include the following information:\n' );
+    ver_str = sprintf( '%g', hdrvdp_version );
+    ver_str = strcat( ver_str(1:(end-1)), '.', ver_str(end) );
+    fprintf( 1, 'HDR-VDP v%s, %.4g [pix/deg]\n', ver_str, pixels_per_degree );
 end
 
 if metric_par.use_gpu
