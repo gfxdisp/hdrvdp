@@ -309,7 +309,7 @@ if( ~exist( 'reconSpyr', 'file' ) )
     % Get the path to the hdrvdp directory
     [pathstr, name, ext] = fileparts(mfilename( 'fullpath' ));
     
-    addpath( fullfile( pathstr, 'matlabPyrTools_1.4_fixed' ) );
+    addpath( fullfile( pathstr, 'matlabPyrTools' ) );
     addpath( fullfile( pathstr, 'utils' ) );
     addpath( fullfile( pathstr, 'data' ) );
     
@@ -324,7 +324,11 @@ metric_par = hdrvdp_parse_options( task, options );
 if metric_par.use_gpu && (~exist('gpuDeviceCount', 'file') || gpuDeviceCount==0)
     metric_par.use_gpu = false;
     if ~metric_par.quiet
-        warning( 'No CUDA detected. The metric will use CPU but the computation will be much slower. Pass the option { ''use_gpu'', false } to disable this warning message.' );
+        if is_octave()
+            warning( 'GPU/CUDA processing not available in Octave. Pass the option { ''use_gpu'', false } to disable this warning message.' );
+        else
+            warning( 'No CUDA detected. The metric will use CPU but the computation will be much slower. Pass the option { ''use_gpu'', false } to disable this warning message.' );
+        end
     end
 end
 
@@ -332,7 +336,12 @@ if ~metric_par.quiet
     fprintf( 1, 'When reporting metric results, please include the following information:\n' );
     ver_str = sprintf( '%g', hdrvdp_version );
     ver_str = strcat( ver_str(1:(end-1)), '.', ver_str(end) );
-    fprintf( 1, 'HDR-VDP v%s, %.4g [pix/deg]\n', ver_str, pixels_per_degree );
+    if metric_par.use_gpu
+        gpucpu = 'gpu';
+    else
+        gpucpu = 'cpu';
+    end
+    fprintf( 1, 'HDR-VDP v%s, %.4g [pix/deg], (%s)\n', ver_str, pixels_per_degree, gpucpu );
 end
 
 if metric_par.use_gpu

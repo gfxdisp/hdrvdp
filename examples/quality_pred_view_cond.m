@@ -81,7 +81,7 @@ for kk=1:length(display_peak_Ys)
     L_ref = hdrvdp_gog_display_model( I_ref, Y_peak, contrast, gamma, E_ambient );
     L_test_noise = hdrvdp_gog_display_model( I_test_noise, Y_peak, contrast, gamma, E_ambient );    
     
-    res = hdrvdp3( 'quality', L_test_noise, L_ref, 'rgb-native', ppd, { 'disable_lowvals_warning', 'true' } );
+    res = hdrvdp3( 'quality', L_test_noise, L_ref, 'rgb-native', ppd, { 'disable_lowvals_warning', true } );
     
     Q_JOD(kk) = res.Q_JOD;
 end    
