@@ -59,7 +59,7 @@ function res = gaussian_pyramid(img,levels,kernel_a)
     end
 
 function res = gaussian_2D(X,K,jump)
-    res2=gaussian_columns(X,K,jump);
+    res2=gaussian_columns(double(X),K,jump);
     res2=res2';
     res2=gaussian_columns(res2,K,jump);
     res=res2';

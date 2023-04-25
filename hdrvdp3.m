@@ -321,11 +321,13 @@ end
 
 metric_par = hdrvdp_parse_options( task, options );
 
-if metric_par.use_gpu && (~exist('gpuDeviceCount', 'file') || gpuDeviceCount==0)
+if metric_par.use_gpu && (~exist('gpuDeviceCount', 'file') || gpuDeviceCount==0 || strcmp( 'civdm', task ))
     metric_par.use_gpu = false;
     if ~metric_par.quiet
         if is_octave()
             warning( 'GPU/CUDA processing not available in Octave. Pass the option { ''use_gpu'', false } to disable this warning message.' );
+        elseif strcmp( 'civdm', task )
+            warning( 'GPU/CUDA processing unsupported when task=''civdm''. Pass the option { ''use_gpu'', false } to disable this warning message.' );            
         else
             warning( 'No CUDA detected. The metric will use CPU but the computation will be much slower. Pass the option { ''use_gpu'', false } to disable this warning message.' );
         end

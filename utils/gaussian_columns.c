@@ -24,6 +24,7 @@ void mexFunction(int nlhs, mxArray *plhs[ ],int nrhs, const mxArray *prhs[ ])
     
     /*output*/
     plhs[0] = mxCreateDoubleMatrix(height,width,mxREAL);
+    if (plhs[0] == NULL) mexErrMsgTxt("Cannot allocate result matrix");
     double *output = mxGetPr(plhs[0]);
         
     /*gaussian in columns*/

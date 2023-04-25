@@ -38,7 +38,7 @@ for kk=1:length(I_tmo)
     Y_tone_mapped = hdrvdp_gog_display_model( I_tmo{kk}, 200 );
     
     tic;
-    res{kk} = hdrvdp3( 'civdm', Y_tone_mapped, I_hdr, 'rgb-native', ppd );
+    res{kk} = hdrvdp3( 'civdm', Y_tone_mapped, I_hdr, 'rgb-native', ppd, { 'use_gpu', false } );
     toc
    
     vis{kk} = hdrvdp_visualize( 'civdm', res{kk}.civdm, I_hdr );
