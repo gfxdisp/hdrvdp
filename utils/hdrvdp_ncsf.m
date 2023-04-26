@@ -47,7 +47,7 @@ S = S ./ hdrvdp_mtf(rho, metric_par);
 S(rho<=1e-4) = 0;
 
 if( metric_par.do_aesl )
-    S = S .* hdrvdp_aesl( rho, metric_par );    
+    S = S .* hdrvdp_aesl( rho, metric_par );
 end
 
 end

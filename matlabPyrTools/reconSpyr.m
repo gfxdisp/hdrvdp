@@ -46,7 +46,7 @@ end
 
 %%------------------------------------------------------------
 
-if (isstr(filtfile) & (exist(filtfile) == 2))
+if (ischar(filtfile) & (exist(filtfile) == 2))
    [lo0filt,hi0filt,lofilt,bfilts,steermtx,harmonics] = eval(filtfile);
    nbands = spyrNumBands(pind);
    if ((nbands > 0) & (size(bfilts,2) ~= nbands))

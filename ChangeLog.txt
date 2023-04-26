@@ -1,5 +1,5 @@
 24 April 2023 HDR-VDP 3.0.7
-   * Code now compiles and run from Octave (thanks to Harald Sanftmann)
+   * Code now compiles and run from Octave (thanks to Harald Sanftmann). See examples/example_octave.m
    * Added support for GPU/CUDA. GPU is used by default if CUDA is available. 
    * Added 'quiet' option.
    * Added an example showing how to run the metric on HDR video (e.g. LIVE HDR dataset) - examples/hdr_video_pq_eotf.m

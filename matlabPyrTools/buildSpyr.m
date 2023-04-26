@@ -34,7 +34,7 @@ if (exist('edges') ~= 1)
   edges= 'reflect1';
 end
 
-if (isstr(filtfile) & (exist(filtfile) == 2))
+if (ischar(filtfile) & (exist(filtfile) == 2))
    [lo0filt,hi0filt,lofilt,bfilts,steermtx,harmonics] = eval(filtfile);
 else
   fprintf(1,'\nUse buildSFpyr for pyramids with arbitrary numbers of orientation bands.\n');

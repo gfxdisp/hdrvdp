@@ -44,7 +44,7 @@ res_blur_flicker = hdrvdp3( 'flicker', I_test_blur, I_ref, 'rgb-native', ppd, {}
 I_context = get_luminance( I_ref );
 
 % Visualize images assuming 200 cd/m^2 display
-% This size is not going to be correct because we are using subplot
+% Image size is not going to be correct because we are using subplot
 gamma = 2.2;
 L_peak = 200; 
 

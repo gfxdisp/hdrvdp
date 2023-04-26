@@ -68,7 +68,7 @@ res_blur_flicker = hdrvdp3( 'flicker', L_test_blur, L_ref, 'rgb-native', ppd, {}
 I_context = L_ref;
 
 % Visualize images
-% This size is not going to be correct because we are using subplot
+% Image size is not going to be correct because we are using subplot
 
 clf
 subplot( 2, 3, 1 );

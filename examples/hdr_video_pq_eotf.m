@@ -57,7 +57,7 @@ for kk=1:30:N_frames
     dis_L = min( pq2lin(dis_frame) + L_refl, L_max + L_refl);
     ref_L = min( pq2lin(ref_frame) + L_refl, L_max + L_refl);
 
-    res = hdrvdp3( 'quality', dis_L, ref_L, colorspace, ppd);
+    res = hdrvdp3( 'quality', dis_L, ref_L, colorspace, ppd, { 'quiet', true } );
     Q_JOD_sum = Q_JOD_sum + res.Q_JOD;
     n = n+1;
 end

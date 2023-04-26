@@ -55,11 +55,11 @@ img_ch = size(img,3); % number of color channels
 rho2 = create_cycdeg_image( img_sz*2, metric_par.pix_per_deg, metric_par.use_gpu ); % spatial frequency for each FFT coefficient, for 2x image size
 
 % Load spectral sensitivity curves
-[lambda, LMSR_S] = load_spectral_resp( 'log_cone_smith_pokorny_1975.csv' );
+[lambda, LMSR_S] = load_spectral_resp( fullfile( metric_par.base_dir, 'data', 'log_cone_smith_pokorny_1975.csv' ) );
 LMSR_S(LMSR_S==0) = min(LMSR_S(:));
 LMSR_S = 10.^LMSR_S;
 
-[~, ROD_S] = load_spectral_resp( 'cie_scotopic_lum.txt' );
+[~, ROD_S] = load_spectral_resp( fullfile( metric_par.base_dir, 'data', 'cie_scotopic_lum.txt' ) );
 LMSR_S(:,4) = ROD_S;
 
 IMG_E = metric_par.spectral_emission;

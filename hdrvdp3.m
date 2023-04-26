@@ -307,16 +307,22 @@ if( ~exist( 'reconSpyr', 'file' ) )
     % If matlabPyrTools not in the path, add them now
     
     % Get the path to the hdrvdp directory
-    [pathstr, name, ext] = fileparts(mfilename( 'fullpath' ));
+    [pathstr, ~, ~] = fileparts(mfilename( 'fullpath' ));
     
+    metric_par.base_dir = pathstr;
     addpath( fullfile( pathstr, 'matlabPyrTools' ) );
     addpath( fullfile( pathstr, 'utils' ) );
-    addpath( fullfile( pathstr, 'data' ) );
+    %addpath( fullfile( pathstr, 'data' ) ); % now replaced with direct
+    %paths
     
     % Re-check if everything went OK
     if( ~exist( 'reconSpyr', 'file' ) )
         error( 'Failed to add matlabPyrTools to the path.' );
     end
+end
+
+if is_octave()
+    warning('off', 'Octave:data-file-in-path');
 end
 
 metric_par = hdrvdp_parse_options( task, options );
@@ -432,9 +438,9 @@ end
 if( ~isempty( metric_par.spectral_emission ) )
     [tmp, IMG_E] = load_spectral_resp( fullfile(metric_par.base_dir, metric_par.spectral_emission) );
 elseif( isfield( metric_par, 'rgb_display' ) )
-    [tmp, IMG_E] = load_spectral_resp( sprintf( 'emission_spectra_%s.csv', metric_par.rgb_display ) );
+    [tmp, IMG_E] = load_spectral_resp( fullfile(metric_par.base_dir, 'data', sprintf( 'emission_spectra_%s.csv', metric_par.rgb_display ) ));
 elseif( img_channels == 1 )
-    [tmp, IMG_E] = load_spectral_resp( 'd65.csv' );
+    [tmp, IMG_E] = load_spectral_resp( fullfile(metric_par.base_dir, 'data', 'd65.csv' ) );
 else
     error( '"spectral_emission" option needs to be specified' );
 end

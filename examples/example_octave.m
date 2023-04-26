@@ -1,13 +1,7 @@
-% This example demonstrates how HDR-VDP can be used to detect impairments
-% in SDR images. The results are shown separately for side-by-side and
-% flicker detection tasks. The example shows how to use 
-% hdrvdp_gog_display_model() to account for display brightness and
-% contrast.
-%
-% Note that the predicted visibility of introduced distortions may not
-% match the visibility of those seen on the screen. To match the visibility, 
-% you may need to adjust the parameters, such as the peak luminance of the
-% display, viewing distance, screen resolution, and others. 
+% This example is meant to be run from Octave instead of Matlab. It shows
+% how to load the required libraries. 
+% 
+% The example is based on impairment_detection_sdr.m
 
 pkg load statistics
 pkg load image
@@ -47,8 +41,8 @@ L_test_noise = hdrvdp_gog_display_model( I_test_noise, Y_peak, contrast, gamma, 
 
 % Note that the color encoding is set to 'rgb-native' since SDR images have
 % been converted to absolute linear RGB color space. 
-res_noise_sbs = hdrvdp3( 'side-by-side', L_test_noise, L_ref, 'rgb-native', ppd );
-res_noise_flicker = hdrvdp3( 'flicker', L_test_noise, L_ref, 'rgb-native', ppd );
+res_noise_sbs = hdrvdp3( 'side-by-side', L_test_noise, L_ref, 'rgb-native', ppd, { 'use_gpu', false } );
+res_noise_flicker = hdrvdp3( 'flicker', L_test_noise, L_ref, 'rgb-native', ppd, { 'use_gpu', false } );
 
 I_context = L_ref;
 
@@ -56,34 +50,20 @@ display( res_noise_sbs.Q_JOD )
 display( res_noise_flicker.Q_JOD )
 
 
-return
-
 % Visualize images
-% This size is not going to be correct because we are using subplot
-
+% The image size is not going to be correct because we are using subplot
 clf
-subplot( 2, 3, 1 );
+subplot( 1, 3, 1 );
 imshow( I_test_noise );
 title( 'Noisy image' );
 
-subplot( 2, 3, 2 );
+subplot( 1, 3, 2 );
 imshow( hdrvdp_visualize( res_noise_sbs.P_map, I_context ) );
 title( 'Noise, task: side-by-side' );
 
-subplot( 2, 3, 3 );
+subplot( 1, 3, 3 );
 imshow( hdrvdp_visualize( res_noise_flicker.P_map, I_context ) );
 title( 'Noise, task: flicker' );
 
-
-subplot( 2, 3, 4 );
-imshow( I_test_blur );
-title( 'Blurry image' );
-
-subplot( 2, 3, 5 );
-imshow( hdrvdp_visualize( res_blur_sbs.P_map, I_context ) );
-title( 'Blur, task: side-by-side' );
-
-subplot( 2, 3, 6 );
-imshow( hdrvdp_visualize( res_blur_flicker.P_map, I_context ) );
-title( 'Blur, task: flicker' );
+waitforbuttonpress();
 
