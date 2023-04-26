@@ -1,4 +1,4 @@
-24 April 2023 HDR-VDP 3.0.7
+26 April 2023 HDR-VDP 3.0.7
    * Code now compiles and run from Octave (thanks to Harald Sanftmann). See examples/example_octave.m
    * Added support for GPU/CUDA. GPU is used by default if CUDA is available. 
    * Added 'quiet' option.
