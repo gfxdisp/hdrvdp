@@ -27,7 +27,9 @@ Compared to version 2.2.2 of the metric, the current version contains the follow
 * The tasks `side-by-side` and `flicker` have been calibrated on large datasets from [4] and [5].
 * The task `quality` has been recalibrated using a new UPIQ dataset with other 4000 SDR and HDR images, all scaled in JOD units. 
 * Added multiple examples in the `examples` folder
-* The code has been re-organized and tested to run on a recent version of Matlab (2019a)
+* The code has been re-organized and tested to run on a recent version of Matlab (2022a).
+* The code runs in Octave.
+* The code run on a GPU (in Matlab, if CUDA available).
 
 # Installation
 
@@ -41,8 +43,14 @@ that toolbox.
 
 # Octave
 
-octave-image
+Before you run the metric, import the packages:
 
+```
+pkg load statistics
+pkg load image
+```
+
+See `examples/example_octave.m`.
 
 # Using the metric
 
