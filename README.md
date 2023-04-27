@@ -62,16 +62,23 @@ The metric accounts for many more factors than typical image quality metrics, su
 
 # References
 
-The paper describing version 3 of the metric is in preparation. In the meantime, please refer to the original HDR-VDP-2 paper: 
+Version 3 of the metric is described in the short paper:
+
+HDR-VDP-3: A multi-metric for predicting image differences, quality and contrast distortions in high dynamic range and regular content
+Rafal K. Mantiuk, Dounia Hammou, Param Hanji
+https://arxiv.org/abs/2304.13625
+
+
+More detailed description can be found in the paper, which explains version 2 of the metric. 
 
 [1] Mantiuk, R., Kim, K. J., Rempel, A. G., & Heidrich, W. (2011). 
 HDR-VDP-2: A calibrated visual metric for visibility and quality predictions in all luminance conditions. 
 ACM Transactions on Graphics, 30(4), 40:1--40:14. 
 https://doi.org/10.1145/2010324.1964935
 
-If you use the metric in your work/paper, please cite the above paper 
-AND the version of the metric you used, for example "HDR-VDP 3.0.6". Check
-ChangeLog.txt or hdrvdp_version() for the current version of the metric.
+If you use the metric in your work/paper, please cite one of the above papers 
+AND the version of the metric you used, for example "HDR-VDP 3.0.7". The best is to quote
+the full string, with the version number and the PPD, which HDR-VDP-3 reports when it is run. 
 
 The current version includes the age-adaptive components described in:
 
@@ -106,7 +113,7 @@ The task `quality` has been calibrated on a new UPIQ dataset (publication in rev
 
 [6] Perez-Ortiz, M., Mikhailiuk, A., Zerman, E., Hulusic, V., Valenzise, G., & Mantiuk, R. K. (2019). 
 From pairwise comparisons and rating to a unified quality scale. 
-IEEE Transactions on Image Processing, 29, 1139–1151. 
+IEEE Transactions on Image Processing, 29, 1139ï¿½1151. 
 https://doi.org/10.1109/tip.2019.2936103
 
 The 'civdm' metric is experimental (paper in preparation) and based on the ideas from:
