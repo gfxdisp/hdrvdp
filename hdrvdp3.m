@@ -303,13 +303,15 @@ if( ~exist( 'options', 'var' ) )
     options = {};
 end
 
+metric_par = hdrvdp_parse_options( task, options );
+
+[pathstr, ~, ~] = fileparts(mfilename( 'fullpath' ));
+metric_par.base_dir = pathstr;
+
 if( ~exist( 'reconSpyr', 'file' ) )
     % If matlabPyrTools not in the path, add them now
     
     % Get the path to the hdrvdp directory
-    [pathstr, ~, ~] = fileparts(mfilename( 'fullpath' ));
-    
-    metric_par.base_dir = pathstr;
     addpath( fullfile( pathstr, 'matlabPyrTools' ) );
     addpath( fullfile( pathstr, 'utils' ) );
     %addpath( fullfile( pathstr, 'data' ) ); % now replaced with direct
@@ -324,8 +326,6 @@ end
 if is_octave()
     warning('off', 'Octave:data-file-in-path');
 end
-
-metric_par = hdrvdp_parse_options( task, options );
 
 if metric_par.use_gpu && (~exist('gpuDeviceCount', 'file') || gpuDeviceCount==0 || strcmp( 'civdm', task ))
     metric_par.use_gpu = false;

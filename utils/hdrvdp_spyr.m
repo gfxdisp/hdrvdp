@@ -28,7 +28,8 @@ classdef hdrvdp_spyr < hdrvdp_multscale
             [~,~,lofilt] = eval(ms.steerpyr_filter);
             pyr_height = min( ceil(log2(ppd))-2, maxPyrHt(ms.img_sz,size(lofilt)) );
             ms.band_freqs = 2.^-(0:(pyr_height+1)) * ms.ppd / 2;
-                        
+
+            %fprintf( 2, "SPfilt: %s\n", ms.steerpyr_filter );
             [ms.pyr,ms.pind] = buildSpyr( I, pyr_height, ms.steerpyr_filter );
             ms.sz = ones( spyrHt( ms.pind ) + 2, 1 );
             ms.sz(2:end-1) = spyrNumBands( ms.pind );
