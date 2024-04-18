@@ -3,7 +3,8 @@ function M = hdrvdp_iturgb2native( itu_standard, IMG_E )
 % into the native color space of the display, given its emission spectra.
 % The matrix operates on relative values: RGB=[1 1 1] result in Y=1
 
-[lambda, XYZ_cmf] = load_spectral_resp( 'ciexyz31.csv' );
+[pathstr, ~, ~] = fileparts(mfilename( 'fullpath' ));
+[lambda, XYZ_cmf] = load_spectral_resp( fullfile(pathstr, '..', 'data', 'ciexyz31.csv' ) );
 
 M_native2XYZ = zeros(3,3);
 for rr=1:3
