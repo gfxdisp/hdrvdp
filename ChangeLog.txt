@@ -1,4 +1,5 @@
 30 April 2023 HDR-VDP 3.0.7
+   * Fixed bug in the frequencies assigned to each band on the Laplacian pyramid (affects only civdm).
    * Code now compiles and run from Octave (thanks to Harald Sanftmann). See examples/example_octave.m
    * Added support for GPU/CUDA. GPU is used by default if CUDA is available. 
    * Added 'quiet' option.
