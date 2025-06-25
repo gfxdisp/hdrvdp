@@ -1,5 +1,6 @@
-HDR-VDP-3: A calibrated visual metric for visibility and quality
-predictions in all luminance conditions
+# HDR-VDP-3: A calibrated visual metric for visibility and quality predictions in all luminance conditions
+
+![HDR-VDP logo](data/HDR-VDPlogo_256.png)
 
 This repository contains Matlab code of the HDR-VDP-3 - a visual
 difference predictor for high dynamic range images. This is the
@@ -129,12 +130,6 @@ The key feature of HDR-VDP is that it is calibrated and tested agains a large nu
 
 # Help and contact
 
-Please refer to [FAQ](./FAQ.md) section first.
+Please refer to [FAQ](./FAQ.md) section first. Then use "Issues" tab in GitHub.
 
-If possible, please post your question to the [google group](https://groups.google.com/group/hdrvdp)
-
-If the communication needs to be confidential, contact me
-directly. Please include "[n0t5pam]" in the subject line so that your
-e-mail is not filtered out by the SPAM filter).
-
-Rafal Mantiuk <mantiuk@gmail.com>
+There is an old [google group](https://groups.google.com/group/hdrvdp) that contains some answers to the problems, but it is no longer active.
