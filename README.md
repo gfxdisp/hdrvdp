@@ -34,7 +34,7 @@ Compared to version 2.2.2 of the metric, the current version contains the follow
 
 # Installation
 
-To install the metric just add the hdrvdp directory to the Matlab path. 
+To install the metric just add the `hdrvdp` directory to the Matlab path. 
 
 HDR-VDP requires matlabPyrTools (http://www.cns.nyu.edu/~lcv/software.html).
 The first invocation of the hdrvdp3() function will add matlabPyrTools 
@@ -55,11 +55,35 @@ See `examples/example_octave.m`.
 
 # Using the metric
 
-To run the metric:
+Running HDR-VDP-3 from Matlab:
+```Matlab
+% The reference image is a luminance gradient from 0.1 to 1000 cd/m^2
+reference = logspace( log10(0.1), log10(1000), 512 )' * ones( 1, 512 );
 
-Please check the "examples" folder and consult also the documentation for hdrvdp3.m before running the metric. 
+% The test image is the reference image with added relative (multiplicative)
+% noise. 
+noise_contrast = 0.05;
+test = reference .* (1 + (rand( 512, 512 )-0.5)*2*noise_contrast);
 
-The metric accounts for many more factors than typical image quality metrics, such as PSNR or SSIM. Because of that, the metric requires fairly precise specification of viewing conditions: display resolution, viewing distance, display peak brightness. HDR images must be provided in the absolute photometric units (cd/m^2) to account for the screen brightness. If those paramaters are not set correctly, the predictions are likely to be inaccurate. 
+% Find the angular resolution in pixels per visual degree:
+% 24" HD monitor seen from 0.5 meters
+ppd = hdrvdp_pix_per_deg( 30, [1920 1200], 0.5 );
+
+% Find the detection threshold for two images shown side by size. The
+% images are shown on the background of 13 cd/m^2. Note that "test" and 
+% "reference" images contain absolute luminance in cd/m^2 (nit). 
+res = hdrvdp3( 'detection', test, reference, 'luminance', ppd, { 'surround', 13, 'sensitivity_correction', 0.1, 'mtf', 'cie', 'age', 80, 'use_gpu', false } );
+
+clf;
+
+% Show the visualization of the differences. Note that the noise is more
+% visible in the brighter part (bottom of the image). 
+imshow( hdrvdp_visualize( 'pmap', res.P_map ) );
+```
+
+For more examples, check the [examples](./examples/) folder and consult also the documentation for [hdrvdp3.m](./hdrvdp3.m) before running the metric. 
+
+The metric accounts for many more factors than typical image quality metrics, such as PSNR or SSIM. Because of that, the metric requires fairly precise specification of viewing conditions: display resolution, viewing distance, display peak brightness. HDR images must be provided in the absolute photometric units (cd/m^2) to account for the screen brightness. If those paramaters are not set correctly, the predictions are likely to be inaccurate. See also [FAQ](./FAQ.md) section.
 
 # References
 
