@@ -66,33 +66,32 @@ Version 3 of the metric is described in the short paper:
 
 HDR-VDP-3: A multi-metric for predicting image differences, quality and contrast distortions in high dynamic range and regular content
 Rafal K. Mantiuk, Dounia Hammou, Param Hanji
-https://arxiv.org/abs/2304.13625
+[arXiv](https://arxiv.org/abs/2304.13625)
 
 
 More detailed description can be found in the paper, which explains version 2 of the metric. 
 
 [1] Mantiuk, R., Kim, K. J., Rempel, A. G., & Heidrich, W. (2011). 
 HDR-VDP-2: A calibrated visual metric for visibility and quality predictions in all luminance conditions. 
-ACM Transactions on Graphics, 30(4), 40:1--40:14. 
-https://doi.org/10.1145/2010324.1964935
+ACM Transactions on Graphics, 30(4), 40:1-40:14. 
+[DOI](https://doi.org/10.1145/2010324.1964935)
 
 If you use the metric in your work/paper, please cite one of the above papers 
-AND the version of the metric you used, for example "HDR-VDP 3.0.7". The best is to quote
-the full string, with the version number and the PPD, which HDR-VDP-3 reports when it is run. 
+AND the version of the metric you used, for example "HDR-VDP 3.0.7". The best is to quote the full string, with the version number and the PPD, which HDR-VDP-3 reports when it is run. 
 
 The current version includes the age-adaptive components described in:
 
 [2] Mantiuk, R. K., & Ramponi, G. (2018). 
 Age-dependent predictor of visibility in complex scenes. 
 Journal of the Society for Information Display, 1–21. 
-https://doi.org/10.1002/jsid.623
+[DOI](https://doi.org/10.1002/jsid.623)
 
 and a model of local adaptation from:
 
 [3] Vangorp, P., Myszkowski, K., Graf, E. W., & Mantiuk, R. K. (2015). 
 A model of local adaptation. 
 ACM Transactions on Graphics, 34(6), 1–13. 
-https://doi.org/10.1145/2816795.2818086
+[DOI](https://doi.org/10.1145/2816795.2818086)
 
 
 The tasks `side-by-side` and `flicker` have been calibrated on a large datasets from:
@@ -100,28 +99,28 @@ The tasks `side-by-side` and `flicker` have been calibrated on a large datasets 
 [4] Wolski, K., Giunchi, D., Ye, N., Didyk, P., Myszkowski, K., Mantiuk, R., … Mantiuk, R. K. (2018). 
 Dataset and Metrics for Predicting Local Visible Differences. 
 ACM Transactions on Graphics, 37(5), 1–14. 
-https://doi.org/10.1145/3196493
+[DOI](https://doi.org/10.1145/3196493)
 
 and
 
 [5] Ye, N., Wolski, K., & Mantiuk, R. K. (2019). 
 Predicting Visible Image Differences Under Varying Display Brightness and Viewing Distance. 
 2019 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 5429–5437. 
-https://doi.org/10.1109/CVPR.2019.00558
+[DOI](https://doi.org/10.1109/CVPR.2019.00558)
 
 The task `quality` has been calibrated on a new UPIQ dataset (publication in review), which has been scaled using the methods from: 
 
 [6] Perez-Ortiz, M., Mikhailiuk, A., Zerman, E., Hulusic, V., Valenzise, G., & Mantiuk, R. K. (2019). 
 From pairwise comparisons and rating to a unified quality scale. 
-IEEE Transactions on Image Processing, 29, 1139�1151. 
-https://doi.org/10.1109/tip.2019.2936103
+IEEE Transactions on Image Processing, 29, 1139-1151. 
+[DOI](https://doi.org/10.1109/tip.2019.2936103)
 
 The 'civdm' metric is experimental (paper in preparation) and based on the ideas from:
 
 [7] Aydin, T. O., Mantiuk, R., Myszkowski, K., & Seidel, H.-P. (2008). 
 Dynamic range independent image quality assessment. 
 ACM Transactions on Graphics (Proc. of SIGGRAPH), 27(3), 69. 
-https://doi.org/10.1145/1360612.1360668
+[DOI](https://doi.org/10.1145/1360612.1360668)
 
 
 # Calibration reports
@@ -130,14 +129,12 @@ The key feature of HDR-VDP is that it is calibrated and tested agains a large nu
 
 # Help and contact
 
-If possible, please post your question to the google group:
-http://groups.google.com/group/hdrvdp
+Please refer to [FAQ](./FAQ.md) section first.
+
+If possible, please post your question to the [google group](https://groups.google.com/group/hdrvdp)
 
 If the communication needs to be confidential, contact me
 directly. Please include "[n0t5pam]" in the subject line so that your
 e-mail is not filtered out by the SPAM filter).
 
 Rafal Mantiuk <mantiuk@gmail.com>
-
-For more more information, refer to the project web-site:
-http://hdrvdp.sourceforge.net/

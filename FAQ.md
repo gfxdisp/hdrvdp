@@ -1,8 +1,8 @@
 # Frequently Asked Questions
 
-* Does HDR-VDP-2 work with any pair of HDR images?
+* Does HDR-VDP-3 work with any pair of HDR images?
 
-  No. The images passed to the HDR-VDP-2 must be (approximately calibrated in absolute luminance units.
+  No. The images passed to the HDR-VDP-3 must be (approximately calibrated in absolute luminance units.
 
   Most of the HDR images in public databases are represented in relative units (relative trichromatic RGB color values). This means that luminance computed from those values ($Y = 0.2126 R + 0.7152 G + 0.0722 B$) is NOT absolute luminance in cd/m^2, but relative luminance. To transform images to absolute units, the RGB values must be multiplied by an appropriate constant. Such a constant will depend on an application and the brightness at which the scenes or images are going to be seen.
 
@@ -12,11 +12,11 @@
 
   The HDR content stored using PQ OETF must be converted to the linear colour space before passing those images to HDR-VDP-3. Note that PQ gives absolute colorimetric values, which can be passed to HDR-VDP-3 without scaling.
 
-* Why do HDR images need to be calibrated in absolute units before they can be used with HDR-VDP-2?
+* Why do HDR images need to be calibrated in absolute units before they can be used with HDR-VDP-3?
 
-  Images shown on a bright display will reveal more distortions than images shown on a dark display. HDR-VDP-2 accounts for this effect and reduces the visibility for low absolute luminance values.
+  Images shown on a bright display will reveal more distortions than images shown on a dark display. HDR-VDP-3 accounts for this effect and reduces the visibility for low absolute luminance values.
 
-   If an image is uncalibrated and all values are less than 1 (which is not uncommon for some HDR images), HDR-VDP-2 will assume that the image is very dark (luminance below 1 cd/m^2) and is seen mostly using rod vision. Since rod vision is less sensitive than cone vision (in terms of contrast sensitivity), fewer distortions will be detected.
+   If an image is uncalibrated and all values are less than 1 (which is not uncommon for some HDR images), HDR-VDP-3 will assume that the image is very dark (luminance below 1 cd/m^2) and is seen mostly using rod vision. Since rod vision is less sensitive than cone vision (in terms of contrast sensitivity), fewer distortions will be detected.
 
    You can check this paper for a more extensive discussion of why it is necessary to calibrate an image in absolute units (or simulate a display). [DOI](http://dx.doi.org/10.1109/ICIP.2016.7532488) [PDF](https://www.cl.cam.ac.uk/~rkm38/pdfs/mantiuk2016prac_hdr_metrics.pdf)
 
@@ -26,7 +26,7 @@
 
    You can use [ColorVideoVDP](https://github.com/gfxdisp/ColorVideoVDP) to measure the differences in colour. 
 
-* Does HDR-VDP-2 work with ordinary (LDR/SDR) images?
+* Does HDR-VDP-3 work with ordinary (LDR/SDR) images?
 
   Yes. You need to specify `sRGB-display` as the `color_encoding` parameter and pass an RGB image in which the values in the range from 0 to 1. This colour encoding assumes that the peak luminance of the display is 100 cd/m^2. Note that the Matlab function `imread` will return a matrix of `uint8` or `unit16`, which needs to be converted to the normalized floating point matrix: `single(img)/2^8` or `single(img)/2^16`.
 
@@ -36,7 +36,7 @@
 
   The main advantage of JODs is that they (a) should be linearly related to the perceived magnitude of the distortion, and (b) the difference of JODs can be interpreted as the preference prediction across the population. For example, if method A produces a video with the quality score of 8 JOD and method B gives the quality score of 9 JOD, it means that 75% of the population will choose method B over A. Refer to the plots on the [ColorVideoVDP web-page](https://github.com/gfxdisp/ColorVideoVDP?tab=readme-ov-file#predicted-quality-scores) for more information on how to interpret the differences in the JOD values. 
 
-  Note that HDR-VDP-2 uses a different quality scale, which is not directly comparable to that of HDR-VDP-3. 
+  Note that HDR-VDP-3 uses a different quality scale, which is not directly comparable to that of HDR-VDP-3. 
 
 * Can HDR-VDP-3 be used to assess video quality?
 
@@ -76,3 +76,6 @@
 
   The HDR-VDP-3 analyzes a full range of spatial frequencies when predicting visibility. When the differences affect lower frequencies, the distortion cannot be precisely localized,  and the visible differences tend to "spill over" the boundary of the affected region. This is the current limitation of the HDR-VDP-3.
 
+* Where to find more information on HDR-VDP-3?
+
+  The [2023 arXiv paper](https://arxiv.org/abs/2304.13625) explains the differences between HDR-VDP-2 and HDR-VDP-3. For the detailed description of the model used in the metric, you need to refer to [2011 SIGGRAPH paper](http://dx.doi.org/10.1145/1964921.1964935).

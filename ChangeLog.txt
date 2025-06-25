@@ -1,10 +1,10 @@
 30 April 2023 HDR-VDP 3.0.7
    * Fixed bug in the frequencies assigned to each band on the Laplacian pyramid (affects only civdm).
-   * Code now compiles and run from Octave (thanks to Harald Sanftmann). See examples/example_octave.m
+   * Code now compiles and runs from Octave (thanks to Harald Sanftmann). See examples/example_octave.m
    * Added support for GPU/CUDA. GPU is used by default if CUDA is available. 
    * Added 'quiet' option.
    * Added an example showing how to run the metric on HDR video (e.g. LIVE HDR dataset) - examples/hdr_video_pq_eotf.m
-   * Updated to a newer version of matlabPyrTools. Removed all MEX files as the code runs faster on the .m files.
+   * Updated to a newer version of matlahebPyrTools. Removed all MEX files as the code runs faster on the .m files.
 
 08 June 2020 HDR-VDP 3.0.6
    * Refitted the CSF function. 
@@ -43,7 +43,7 @@
    * Calibrated on the dataset from: http://dx.doi.org/10.1145/3196493, http://visibility-metrics.mpi-inf.mpg.de/
    * The metric includes age-dependent components from the paper: http://dx.doi.org/10.1002/jsid.623     
    * Added Contrast Invariant Visible Difference Metric (a.k.a.) Dynamic Range Independent Metrics
-      - This metric is not identical to the one in the original paper. See the documentation of hdrvdp3() for details/ 
+      - This metric is not identical to the one in the original paper. See the documentation of hdrvdp3() for details. 
 
 (internal) HDR-VDP 2.2.2
    * Added an experimental "cmp_mask" option
