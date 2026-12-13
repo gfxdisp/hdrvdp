@@ -152,6 +152,28 @@ ACM Transactions on Graphics (Proc. of SIGGRAPH), 27(3), 69.
 
 The key feature of HDR-VDP is that it is calibrated and tested agains a large number of datasets. The peformance of the metric for the "detection" task can be checked at: https://gfxdisp.github.io/hdrvdp-reports/visibility_report/
 
+# Datasets 
+
+The datasets used to calibrate the `detection` task can be found [here](https://doi.org/10.17863/CAM.137647).
+
+The `quality` task was calibrated on the [UPIQ dataset](https://doi.org/10.17863/CAM.68372), which is explained in [this paper](http://dx.doi.org/10.1109/TMM.2021.3076298).
+
+# Other VDP metrics
+
+We have released a series of VDP metrics, each with different features and strengths:
+
+| Metric | Predicts | Features | Prog. language |
+|--------|----------|----------|----------------|
+| [HDR-VDP](https://github.com/gfxdisp/hdrvdp) | Image quality, visibility, contrast distortions | glare, aging | Matlab |
+| [FovVideoVDP](https://github.com/gfxdisp/FovVideoVDP) | Image/Video quality | Foveated and non-foveated viewing | Matlab, Python (PyTorch) |
+| [ColorVideoVDP](https://github.com/gfxdisp/ColorVideoVDP) | Image/Video quality, tone mapping quality | Colour modeling | Python (PyTorch), [C++/Halide](https://github.com/gfxdisp/ColorVideoVDP-halide) |
+
+Each of the above metrics works on both standard- and high-dynamic-range content (SDR/HDR). ColorVideoVDP is the latest metric. It is also the fastest, especially the Halide version. 
+
+# Awards
+
+HDR-VDP-3 won the 1st place in the [HDR Video Quality Measurement Grand Challenge](https://t.co/SOiCGRaQuO?ref_src=twsrc%5Etfw%7Ctwcamp%5Eembeddedtimeline%7Ctwterm%5Escreen-name%3Ahdrsci%7Ctwcon%5Es1_c14) (2023) in the full-reference category.
+
 # Help and contact
 
 Please refer to [FAQ](./FAQ.md) section first. Then use "Issues" tab in GitHub.
