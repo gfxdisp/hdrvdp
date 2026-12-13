@@ -158,17 +158,17 @@ The datasets used to calibrate the `detection` task can be found [here](https://
 
 The `quality` task was calibrated on the [UPIQ dataset](https://doi.org/10.17863/CAM.68372), which is explained in [this paper](http://dx.doi.org/10.1109/TMM.2021.3076298).
 
-# Other VDP metrics
+# The family of VDP metrics
 
 We have released a series of VDP metrics, each with different features and strengths:
 
 | Metric | Predicts | Features | Prog. language |
 |--------|----------|----------|----------------|
-| [HDR-VDP](https://github.com/gfxdisp/hdrvdp) | Image quality, visibility, contrast distortions | glare, aging | Matlab |
+| [HDR-VDP](https://github.com/gfxdisp/hdrvdp) | Image quality, visibility, contrast distortions | Glare, aging | Matlab |
 | [FovVideoVDP](https://github.com/gfxdisp/FovVideoVDP) | Image/Video quality | Foveated and non-foveated viewing | Matlab, Python (PyTorch) |
-| [ColorVideoVDP](https://github.com/gfxdisp/ColorVideoVDP) | Image/Video quality, tone mapping quality | Colour modeling | Python (PyTorch), [C++/Halide](https://github.com/gfxdisp/ColorVideoVDP-halide) |
+| [ColorVideoVDP](https://github.com/gfxdisp/ColorVideoVDP) | Image/Video quality, tone mapping quality | Colour (chromatic CSF) | Python (PyTorch), [C++/Halide](https://github.com/gfxdisp/ColorVideoVDP-halide), Matlab wrapper |
 
-Each of the above metrics works on both standard- and high-dynamic-range content (SDR/HDR). ColorVideoVDP is the latest metric. It is also the fastest, especially the Halide version. 
+Each of the above metrics works on both standard- and high-dynamic-range content (SDR/HDR). ColorVideoVDP is the latest metric. It is also the fastest, especially the Halide version. HDR-VDP is the most feature-rich but it is also the slowest and not recommended for video. 
 
 # Awards
 
